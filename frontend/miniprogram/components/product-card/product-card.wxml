@@ -1,0 +1,18 @@
+<!-- product-card.wxml 商品卡片 -->
+<view class="product-card" bindtap="onTap">
+  <view class="cover-wrap">
+    <image class="cover" src="{{item.coverUrl || '/images/placeholder.png'}}" mode="aspectFill" />
+    <view class="sold-out" wx:if="{{item.stock !== undefined && item.stock <= 0}}">已售罄</view>
+  </view>
+  <view class="info">
+    <view class="title ellipsis-2">{{item.name}}</view>
+    <view class="sub ellipsis" wx:if="{{item.categoryName}}">{{item.categoryName}}</view>
+    <view class="footer">
+      <view class="price">
+        <text class="price-symbol">￥</text>
+        <text class="price-value">{{item.priceText}}</text>
+      </view>
+      <view class="sales" wx:if="{{item.sales !== undefined}}">已售{{item.sales}}</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,106 @@
+<!-- 我的奖品页面 -->
+<view class="container">
+  <!-- 筛选标签 -->
+  <view class="tabs">
+    <view 
+      class="tab {{currentTab === 0 ? 'active' : ''}}" 
+      bindtap="switchTab"
+      data-tab="0"
+    >
+      <text>全部</text>
+    </view>
+    <view 
+      class="tab {{currentTab === 1 ? 'active' : ''}}" 
+      bindtap="switchTab"
+      data-tab="1"
+    >
+      <text>待领取</text>
+    </view>
+    <view 
+      class="tab {{currentTab === 2 ? 'active' : ''}}" 
+      bindtap="switchTab"
+      data-tab="2"
+    >
+      <text>已领取</text>
+    </view>
+    <view 
+      class="tab {{currentTab === 3 ? 'active' : ''}}" 
+      bindtap="switchTab"
+      data-tab="3"
+    >
+      <text>未中奖</text>
+    </view>
+  </view>
+
+  <!-- 奖品列表 -->
+  <view class="prize-list" wx:if="{{records.length > 0}}">
+    <view class="prize-card {{item.isWin ? 'win' : 'lose'}}" wx:for="{{records}}" wx:key="id">
+      <view class="prize-header">
+        <image class="prize-img" src="{{item.prizeImage || '/images/prize-default.png'}}" mode="aspectFill" />
+        <view class="prize-info">
+          <text class="prize-name">{{item.prizeName || '谢谢参与'}}</text>
+          <text class="activity-title">{{item.activityTitle}}</text>
+          <view class="prize-meta">
+            <text class="time-label" wx:if="{{item.enrollTime}}">报名: {{item.enrollTime}}</text>
+            <text class="time-label" wx:if="{{item.winTime}}">开奖: {{item.winTime}}</text>
+          </view>
+        </view>
+        <!-- 中奖/未中奖标识 -->
+        <view class="result-badge {{item.isWin ? 'win' : 'lose'}}">
+          <text wx:if="{{item.isWin}}">🎉 中奖</text>
+          <text wx:else>😢 未中奖</text>
+        </view>
+      </view>
+
+      <!-- 状态区域 -->
+      <view class="status-section" wx:if="{{item.type === 2}}">
+        <view class="status-badge status-{{item.status}}">
+          {{item.statusDesc}}
+        </view>
+        
+        <view class="action-area" wx:if="{{item.status === 1}}">
+          <button class="claim-btn" bindtap="claimPrize" data-id="{{item.id}}">领取奖品</button>
+        </view>
+        <view class="action-area" wx:elif="{{item.status === 2}}">
+          <text class="claimed-text">✓ 已领取</text>
+        </view>
+      </view>
+
+      <!-- 未开奖状态 -->
+      <view class="pending-section" wx:if="{{item.type === 1 && item.status === 0}}">
+        <text class="pending-text">⏳ 等待开奖中...</text>
+      </view>
+
+      <!-- 已使用/已失效标记 -->
+      <view class="expired-tag" wx:if="{{item.status === 0 && item.type === 2}}">
+        <text>已失效</text>
+      </view>
+      <view class="used-tag" wx:if="{{item.status === 3}}">
+        <text>已使用</text>
+      </view>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{hasMore}}">
+      <text>上拉加载更多</text>
+    </view>
+
+    <!-- 没有更多数据 -->
+    <view class="no-more" wx:if="{{!hasMore && records.length > 0}}">
+      <text>— 没有更多了 —</text>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty" wx:if="{{records.length === 0 && !loading}}">
+    <image class="empty-icon" src="/images/empty-prize.png" mode="aspectFit" />
+    <text class="empty-text">还没有抽奖记录</text>
+    <text class="empty-tip">完成比赛达标后即可报名抽奖</text>
+    <button class="go-draw-btn" bindtap="goBack">去报名</button>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+</view>

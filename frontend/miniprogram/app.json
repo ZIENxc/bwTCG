@@ -1,0 +1,55 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/login/login",
+    "pages/profile/profile",
+    "pages/activity/list/list",
+    "pages/activity/detail/detail",
+    "pages/activity/enrollment/enrollment",
+    "pages/activity/checkin/checkin",
+    "pages/activity/ranking/ranking",
+    "pages/activity/lottery/lottery",
+    "pages/activity/my-prizes/my-prizes",
+    "pages/product/list/list",
+    "pages/product/detail/detail",
+    "pages/cart/cart",
+    "pages/order/confirm/confirm",
+    "pages/order/list/list",
+    "pages/order/detail/detail"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#1a1a1a",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "TCG卡牌店",
+    "backgroundColor": "#1a1a1a",
+    "backgroundTextStyle": "light",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#e6a23c",
+    "backgroundColor": "#1a1a1a",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/activity/list/list",
+        "text": "活动"
+      },
+      {
+        "pagePath": "pages/product/list/list",
+        "text": "商城"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

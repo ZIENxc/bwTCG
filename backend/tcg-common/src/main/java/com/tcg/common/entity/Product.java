@@ -1,0 +1,82 @@
+package com.tcg.common.entity;
+
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.math.BigDecimal;
+
+/**
+ * 商品实体类
+ * 对应数据库表：product
+ * 支持多规格商品
+ *
+ * @author TCG Team
+ * @version 1.0.0
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("product")
+public class Product extends BaseEntity {
+
+    /**
+     * 商家ID
+     */
+    @TableField("merchant_id")
+    private Long merchantId;
+
+    /**
+     * 分类ID
+     */
+    @TableField("category_id")
+    private Long categoryId;
+
+    /**
+     * 商品名称
+     */
+    @TableField("name")
+    private String name;
+
+    /**
+     * 封面图URL
+     */
+    @TableField("cover_image")
+    private String coverImage;
+
+    /**
+     * 商品图片（JSON数组）
+     */
+    @TableField("images")
+    private String images;
+
+    /**
+     * 商品描述
+     */
+    @TableField("description")
+    private String description;
+
+    /**
+     * 基础价格
+     */
+    @TableField("base_price")
+    private BigDecimal basePrice;
+
+    /**
+     * 总库存（所有规格合计）
+     */
+    @TableField("total_stock")
+    private Integer totalStock;
+
+    /**
+     * 状态（0-下架，1-上架）
+     */
+    @TableField("status")
+    private Integer status;
+
+    /**
+     * 是否多规格（0-否，1-是）
+     */
+    @TableField("is_multi_spec")
+    private Integer isMultiSpec;
+}

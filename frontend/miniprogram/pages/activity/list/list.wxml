@@ -1,0 +1,79 @@
+<!-- list.wxml 活动列表 -->
+<view class="page">
+  <!-- 筛选栏 -->
+  <view class="filter-bar">
+    <view
+      class="filter-item {{activeFilter === 'status' ? 'active' : ''}}"
+      data-type="status"
+      bindtap="toggleFilter"
+    >
+      <text>时间</text>
+      <text class="arrow">▼</text>
+    </view>
+    <view
+      class="filter-item {{activeFilter === 'format' ? 'active' : ''}}"
+      data-type="format"
+      bindtap="toggleFilter"
+    >
+      <text>赛制</text>
+      <text class="arrow">▼</text>
+    </view>
+    <view
+      class="filter-item {{activeFilter === 'distance' ? 'active' : ''}}"
+      data-type="distance"
+      bindtap="toggleFilter"
+    >
+      <text>距离</text>
+      <text class="arrow">▼</text>
+    </view>
+  </view>
+
+  <!-- 筛选下拉面板 -->
+  <view class="filter-panel" wx:if="{{activeFilter}}">
+    <block wx:if="{{activeFilter === 'status'}}">
+      <view
+        class="panel-item {{filters.status === item.value ? 'selected' : ''}}"
+        wx:for="{{statusOptions}}"
+        wx:key="value"
+        data-type="status"
+        data-value="{{item.value}}"
+        bindtap="onFilterSelect"
+      >{{item.label}}</view>
+    </block>
+    <block wx:if="{{activeFilter === 'format'}}">
+      <view
+        class="panel-item {{filters.format === item.value ? 'selected' : ''}}"
+        wx:for="{{formatOptions}}"
+        wx:key="value"
+        data-type="format"
+        data-value="{{item.value}}"
+        bindtap="onFilterSelect"
+      >{{item.label}}</view>
+    </block>
+    <block wx:if="{{activeFilter === 'distance'}}">
+      <view
+        class="panel-item {{filters.distance === item.value ? 'selected' : ''}}"
+        wx:for="{{distanceOptions}}"
+        wx:key="value"
+        data-type="distance"
+        data-value="{{item.value}}"
+        bindtap="onFilterSelect"
+      >{{item.label}}</view>
+    </block>
+  </view>
+
+  <!-- 遮罩 -->
+  <view class="mask" wx:if="{{activeFilter}}" bindtap="toggleFilter" data-type=""></view>
+
+  <!-- 列表 -->
+  <view class="list">
+    <block wx:if="{{list.length > 0}}">
+      <activity-card wx:for="{{list}}" wx:key="id" item="{{item}}"></activity-card>
+    </block>
+    <empty wx:elif="{{!loading}}" text="暂无活动"></empty>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-tip" wx:if="{{loading}}">加载中...</view>
+  <view class="loading-tip" wx:elif="{{list.length > 0 && !hasMore}}">没有更多了</view>
+</view>

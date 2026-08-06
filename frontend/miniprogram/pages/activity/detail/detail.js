@@ -1,0 +1,107 @@
+/**
+ * detail.js
+ * 活动详情页：完整信息展示、报名按钮
+ */
+const app = getApp();
+const activityApi = require('../../../api/activity.js');
+const util = require('../../../utils/util.js');
+
+Page({
+  data: {
+    id: '',
+    detail: null,
+    loading: true,
+    // 格式化展示字段
+    startText: '',
+    endText: '',
+    feeText: '',
+    statusText: '',
+    canEnroll: false
+  },
+
+  onLoad(options) {
+    this.setData({ id: options.id || '' });
+    this.loadDetail();
+  },
+
+  /**
+   * 加载活动详情
+   */
+  loadDetail() {
+    if (!this.data.id) {
+      return;
+    }
+    this.setData({ loading: true });
+    activityApi.getActivityDetail(this.data.id).then((res) => {
+      const detail = res.data || {};
+      this.setData({
+        detail: detail,
+        startText: util.formatTime(detail.startTime),
+        endText: util.formatTime(detail.endTime),
+        feeText: detail.fee ? util.formatPrice(detail.fee) : '0.00',
+        statusText: this.getStatusText(detail.status),
+        canEnroll: detail.status === 1 && !detail.enrolled
+      });
+    }).catch(() => {}).finally(() => {
+      this.setData({ loading: false });
+    });
+  },
+
+  /**
+   * 状态文案
+   */
+  getStatusText(status) {
+    const map = { 0: '待开始', 1: '报名中', 2: '进行中', 3: '已结束' };
+    return map[status] || '报名中';
+  },
+
+  /**
+   * 点击报名
+   */
+  onEnroll() {
+    if (!app.checkLogin()) {
+      return;
+    }
+    if (this.data.detail.enrolled) {
+      util.toast('您已报名该活动');
+      return;
+    }
+    wx.navigateTo({
+      url: '/pages/activity/enrollment/enrollment?id=' + this.data.id
+    });
+  },
+
+  /**
+   * 查看排行榜
+   */
+  onRanking() {
+    wx.navigateTo({
+      url: '/pages/activity/ranking/ranking?activityId=' + this.data.id
+    });
+  },
+
+  /**
+   * 去签到
+   */
+  onCheckin() {
+    if (!app.checkLogin()) {
+      return;
+    }
+    wx.navigateTo({
+      url: '/pages/activity/checkin/checkin?id=' + this.data.id
+    });
+  },
+
+  /**
+   * 预览图片
+   */
+  onPreviewImage(e) {
+    const url = e.currentTarget.dataset.url;
+    wx.previewImage({ urls: [url] });
+  },
+
+  onPullDownRefresh() {
+    this.loadDetail();
+    wx.stopPullDownRefresh();
+  }
+});

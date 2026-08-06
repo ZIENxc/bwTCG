@@ -1,0 +1,272 @@
+/* 我的奖品页面样式 */
+.container {
+  min-height: 100vh;
+  background: #FFF5F0;
+  padding-bottom: 40rpx;
+}
+
+/* 标签页 */
+.tabs {
+  display: flex;
+  background: #fff;
+  padding: 20rpx 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx 0;
+  font-size: 28rpx;
+  color: #666;
+  position: relative;
+}
+
+.tab.active {
+  color: #FF6B35;
+  font-weight: bold;
+}
+
+.tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60rpx;
+  height: 4rpx;
+  background: #FF6B35;
+  border-radius: 2rpx;
+}
+
+/* 奖品列表 */
+.prize-list {
+  padding: 20rpx;
+}
+
+.prize-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  position: relative;
+}
+
+.prize-card.win {
+  border: 2rpx solid #FFE0D0;
+  background: linear-gradient(135deg, #FFFBF8 0%, #FFFFFF 100%);
+}
+
+.prize-card.lose {
+  opacity: 0.85;
+}
+
+.prize-header {
+  display: flex;
+  align-items: flex-start;
+}
+
+.prize-img {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 16rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.prize-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.prize-name {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.prize-card.lose .prize-name {
+  color: #999;
+}
+
+.activity-title {
+  font-size: 26rpx;
+  color: #999;
+  margin-bottom: 8rpx;
+}
+
+.prize-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.time-label {
+  font-size: 22rpx;
+  color: #BBB;
+}
+
+.result-badge {
+  padding: 8rpx 16rpx;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.result-badge.win {
+  background: linear-gradient(135deg, #FF6B35 0%, #FF8C42 100%);
+  color: #fff;
+}
+
+.result-badge.lose {
+  background: #F5F5F5;
+  color: #999;
+}
+
+/* 状态区域 */
+.status-section {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #F5F5F5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+}
+
+.status-1 {
+  background: #FFF5E6;
+  color: #FF6B35;
+}
+
+.status-2 {
+  background: #E6F7E6;
+  color: #52C41A;
+}
+
+.status-0, .status-3 {
+  background: #F5F5F5;
+  color: #999;
+}
+
+/* 操作区域 */
+.action-area {
+  display: flex;
+  align-items: center;
+}
+
+.claim-btn {
+  width: 160rpx;
+  height: 64rpx;
+  background: linear-gradient(135deg, #FF6B35 0%, #FF8C42 100%);
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: bold;
+  border-radius: 32rpx;
+  border: none;
+  line-height: 64rpx;
+}
+
+.claimed-text {
+  font-size: 26rpx;
+  color: #52C41A;
+}
+
+/* 等待开奖状态 */
+.pending-section {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #F5F5F5;
+}
+
+.pending-text {
+  font-size: 26rpx;
+  color: #FF6B35;
+}
+
+/* 标签 */
+.expired-tag, .used-tag {
+  position: absolute;
+  top: 16rpx;
+  right: 16rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+}
+
+.expired-tag {
+  background: #F5F5F5;
+  color: #999;
+}
+
+.used-tag {
+  background: #E6F7E6;
+  color: #52C41A;
+}
+
+/* 加载更多 */
+.load-more, .no-more {
+  text-align: center;
+  padding: 30rpx;
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* 空状态 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 200rpx 60rpx;
+}
+
+.empty-icon {
+  width: 300rpx;
+  height: 300rpx;
+  margin-bottom: 30rpx;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #666;
+  margin-bottom: 16rpx;
+}
+
+.empty-tip {
+  font-size: 26rpx;
+  color: #999;
+  margin-bottom: 40rpx;
+}
+
+.go-draw-btn {
+  width: 300rpx;
+  height: 88rpx;
+  background: linear-gradient(135deg, #FF6B35 0%, #FF8C42 100%);
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: bold;
+  border-radius: 44rpx;
+  border: none;
+}
+
+/* 加载中 */
+.loading {
+  text-align: center;
+  padding: 100rpx;
+  font-size: 28rpx;
+  color: #999;
+}

@@ -1,0 +1,84 @@
+<!-- detail.wxml 订单详情 -->
+<view class="page" wx:if="{{detail}}">
+  <!-- 状态 -->
+  <view class="status-card">
+    <view class="status-text">{{statusText}}</view>
+    <view class="status-no" bindtap="onCopyNo">订单号：{{detail.orderNo}} （点击复制）</view>
+  </view>
+
+  <!-- 收货地址 -->
+  <view class="card address-section" wx:if="{{detail.address}}">
+    <view class="addr-icon">📍</view>
+    <view class="addr-info">
+      <view class="addr-user">
+        <text>{{detail.address.receiver}}</text>
+        <text class="addr-phone">{{detail.address.phone}}</text>
+      </view>
+      <view class="addr-detail">{{detail.address.province}}{{detail.address.city}}{{detail.address.district}} {{detail.address.detail}}</view>
+    </view>
+  </view>
+
+  <!-- 发货方式 -->
+  <view class="card">
+    <view class="info-row">
+      <text class="label">发货方式</text>
+      <text class="value">{{shippingTypeText}}</text>
+    </view>
+  </view>
+
+  <!-- 商品明细 -->
+  <view class="card goods-section">
+    <view class="goods-item" wx:for="{{detail.items}}" wx:key="index">
+      <image class="goods-cover" src="{{item.coverUrl || '/images/placeholder.png'}}" mode="aspectFill" />
+      <view class="goods-info">
+        <view class="goods-name ellipsis-2">{{item.name}}</view>
+        <view class="goods-spec" wx:if="{{item.specText}}">{{item.specText}}</view>
+      </view>
+      <view class="goods-right">
+        <text class="goods-price">￥{{item.priceText}}</text>
+        <text class="goods-qty">x{{item.quantity}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 金额信息 -->
+  <view class="card">
+    <view class="amount-row">
+      <text>商品金额</text>
+      <text>￥{{goodsText}}</text>
+    </view>
+    <view class="amount-row">
+      <text>运费</text>
+      <text>{{detail.freightAmount > 0 ? '￥' + freightText : '免运费'}}</text>
+    </view>
+    <view class="amount-row total">
+      <text>实付</text>
+      <text class="total-price">￥{{totalText}}</text>
+    </view>
+  </view>
+
+  <!-- 订单信息 -->
+  <view class="card">
+    <view class="info-row">
+      <text class="label">下单时间</text>
+      <text class="value">{{createTimeText}}</text>
+    </view>
+    <view class="info-row" wx:if="{{payTimeText}}">
+      <text class="label">支付时间</text>
+      <text class="value">{{payTimeText}}</text>
+    </view>
+    <view class="info-row" wx:if="{{detail.remark}}">
+      <text class="label">备注</text>
+      <text class="value">{{detail.remark}}</text>
+    </view>
+  </view>
+
+  <!-- 底部操作 -->
+  <view class="footer safe-bottom" wx:if="{{detail.status === 0}}">
+    <button class="btn btn-ghost footer-btn" bindtap="onCancel">取消订单</button>
+    <button class="btn btn-primary footer-btn">去支付</button>
+  </view>
+</view>
+
+<view class="loading-tip" wx:elif="{{loading}}">加载中...</view>
+<view class="loading-tip" wx:else>订单不存在</view>

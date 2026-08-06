@@ -1,0 +1,5 @@
+<!-- empty.wxml 空状态 -->
+<view class="empty">
+  <view class="empty-icon">📭</view>
+  <view class="empty-text">{{text}}</view>
+</view>

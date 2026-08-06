@@ -1,0 +1,142 @@
+/**
+ * profile.js
+ * 我的页面：个人信息、积分、快捷入口
+ */
+const app = getApp();
+const userApi = require('../../api/user.js');
+const util = require('../../utils/util.js');
+
+Page({
+  data: {
+    isLogin: false,
+    userInfo: null,
+    // 积分
+    points: 0,
+    // 订单快捷入口
+    orderEntries: [
+      { status: 0, icon: '💰', text: '待付款' },
+      { status: 1, icon: '📦', text: '待发货' },
+      { status: 2, icon: '🚚', text: '待收货' },
+      { status: 3, icon: '✅', text: '已完成' }
+    ],
+    // 功能入口
+    funcEntries: [
+      { icon: '🎫', text: '我的报名', path: '/pages/activity/list/list' },
+      { icon: '📋', text: '我的订单', path: '/pages/order/list/list' },
+      { icon: '📊', text: '积分排行', path: '/pages/activity/ranking/ranking' },
+      { icon: '🛒', text: '购物车', path: '/pages/cart/cart' }
+    ]
+  },
+
+  onLoad() {
+    this.refreshLoginState();
+  },
+
+  onShow() {
+    this.refreshLoginState();
+    if (this.data.isLogin) {
+      this.loadUserInfo();
+    }
+  },
+
+  /**
+   * 刷新登录态
+   */
+  refreshLoginState() {
+    const isLogin = app.globalData.isLogin;
+    const userInfo = app.globalData.userInfo;
+    this.setData({
+      isLogin,
+      userInfo,
+      points: (userInfo && userInfo.points) || 0
+    });
+  },
+
+  /**
+   * 加载用户信息
+   */
+  loadUserInfo() {
+    userApi.getUserInfo().then((res) => {
+      const info = res.data;
+      app.globalData.userInfo = info;
+      this.setData({
+        userInfo: info,
+        points: (info && info.points) || 0
+      });
+    }).catch(() => {});
+  },
+
+  /**
+   * 点击头像/登录
+   */
+  onLoginTap() {
+    if (this.data.isLogin) {
+      return;
+    }
+    wx.navigateTo({ url: '/pages/login/login' });
+  },
+
+  /**
+   * 点击订单快捷入口
+   */
+  onOrderEntry(e) {
+    if (!this.checkLogin()) {
+      return;
+    }
+    const status = e.currentTarget.dataset.status;
+    wx.navigateTo({
+      url: '/pages/order/list/list?status=' + status
+    });
+  },
+
+  /**
+   * 点击功能入口
+   */
+  onFuncEntry(e) {
+    if (!this.checkLogin()) {
+      return;
+    }
+    const path = e.currentTarget.dataset.path;
+    const tabPaths = ['/pages/index/index', '/pages/activity/list/list', '/pages/product/list/list', '/pages/profile/profile'];
+    if (tabPaths.indexOf(path) > -1) {
+      wx.switchTab({ url: path });
+    } else {
+      wx.navigateTo({ url: path });
+    }
+  },
+
+  /**
+   * 全部订单
+   */
+  goAllOrders() {
+    if (!this.checkLogin()) {
+      return;
+    }
+    wx.navigateTo({ url: '/pages/order/list/list' });
+  },
+
+  /**
+   * 登录校验
+   */
+  checkLogin() {
+    return app.checkLogin();
+  },
+
+  /**
+   * 退出登录
+   */
+  onLogout() {
+    wx.showModal({
+      title: '提示',
+      content: '确认退出登录？',
+      confirmColor: '#e6a23c',
+      success: (res) => {
+        if (res.confirm) {
+          app.clearLoginState();
+          this.refreshLoginState();
+          util.toast('已退出登录');
+        }
+      }
+    });
+  }
+});

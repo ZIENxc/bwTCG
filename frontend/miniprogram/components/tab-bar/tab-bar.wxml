@@ -1,0 +1,12 @@
+<!-- tab-bar.wxml 自定义底部导航栏 -->
+<view class="tab-bar safe-bottom">
+  <view
+    class="tab-item {{current === index ? 'active' : ''}}"
+    wx:for="{{tabs}}"
+    wx:key="index"
+    data-index="{{index}}"
+    bindtap="onSwitch"
+  >
+    <text class="tab-text">{{item.text}}</text>
+  </view>
+</view>

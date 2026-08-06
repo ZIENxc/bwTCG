@@ -1,0 +1,58 @@
+/**
+ * activity.js
+ * 活动相关接口：活动列表、详情、报名、签到、积分排行榜
+ */
+const { get, post } = require('../utils/request.js');
+
+/**
+ * 活动列表
+ * @param {Object} [params] - { page, size, status, format, keyword }
+ * @returns {Promise}
+ */
+function getActivityList(params = {}) {
+  return get('/api/activity/list', params);
+}
+
+/**
+ * 活动详情
+ * @param {number|string} id - 活动ID
+ * @returns {Promise}
+ */
+function getActivityDetail(id) {
+  return get('/api/activity/detail/' + id);
+}
+
+/**
+ * 报名活动
+ * @param {Object} data - { activityId, realName, phone, ... }
+ * @returns {Promise}
+ */
+function createEnrollment(data) {
+  return post('/api/enrollment/create', data);
+}
+
+/**
+ * 签到
+ * @param {Object} data - { activityId, longitude, latitude }
+ * @returns {Promise}
+ */
+function checkin(data) {
+  return post('/api/checkin/verify', data);
+}
+
+/**
+ * 积分排行榜
+ * @param {Object} [params] - { type: 'week'|'month'|'all', activityId }
+ * @returns {Promise}
+ */
+function getRanking(params = {}) {
+  return get('/api/activity/ranking', params);
+}
+
+module.exports = {
+  getActivityList,
+  getActivityDetail,
+  createEnrollment,
+  checkin,
+  getRanking
+};

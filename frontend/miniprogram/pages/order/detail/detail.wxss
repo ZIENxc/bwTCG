@@ -1,0 +1,191 @@
+/* detail.wxss 订单详情样式 */
+.page {
+  padding: 20rpx 20rpx 140rpx;
+}
+
+/* 状态卡 */
+.status-card {
+  background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+  border-radius: 16rpx;
+  padding: 40rpx 30rpx;
+  margin-bottom: 20rpx;
+  border: 1rpx solid var(--border-color);
+}
+
+.status-text {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.status-no {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+
+/* 卡片 */
+.card {
+  background-color: var(--bg-card);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+/* 地址 */
+.address-section {
+  display: flex;
+  align-items: center;
+}
+
+.addr-icon {
+  font-size: 36rpx;
+  margin-right: 16rpx;
+}
+
+.addr-info {
+  flex: 1;
+}
+
+.addr-user {
+  font-size: 28rpx;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.addr-phone {
+  margin-left: 20rpx;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.addr-detail {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+
+/* 信息行 */
+.info-row {
+  display: flex;
+  padding: 12rpx 0;
+}
+
+.label {
+  width: 160rpx;
+  font-size: 26rpx;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.value {
+  flex: 1;
+  font-size: 26rpx;
+  color: var(--text-primary);
+}
+
+/* 商品 */
+.goods-item {
+  display: flex;
+  padding: 16rpx 0;
+  align-items: center;
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.goods-item:last-child {
+  border-bottom: none;
+}
+
+.goods-cover {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 8rpx;
+  background-color: #3a3a3a;
+  flex-shrink: 0;
+}
+
+.goods-info {
+  flex: 1;
+  margin-left: 20rpx;
+  min-width: 0;
+}
+
+.goods-name {
+  font-size: 26rpx;
+  color: var(--text-primary);
+}
+
+.goods-spec {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--text-minor);
+}
+
+.goods-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.goods-price {
+  font-size: 26rpx;
+  color: var(--text-primary);
+}
+
+.goods-qty {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--text-minor);
+}
+
+/* 金额 */
+.amount-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12rpx 0;
+  font-size: 26rpx;
+  color: var(--text-secondary);
+}
+
+.amount-row.total {
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--border-color);
+  margin-top: 8rpx;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.total-price {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 32rpx;
+}
+
+/* 底部 */
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 16rpx 24rpx;
+  background-color: var(--bg-card);
+  border-top: 1rpx solid var(--border-color);
+}
+
+.footer-btn {
+  width: 200rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  margin-left: 16rpx;
+}
+
+.loading-tip {
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--text-minor);
+  padding: 120rpx 0;
+}

@@ -1,0 +1,91 @@
+/* index.wxss 首页样式 */
+.page {
+  padding: 0 20rpx 20rpx;
+}
+
+/* Banner */
+.banner {
+  padding: 40rpx 30rpx;
+  background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+  border-radius: 16rpx;
+  margin-top: 20rpx;
+  border: 1rpx solid var(--border-color);
+}
+
+.banner-title {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.banner-sub {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: var(--text-secondary);
+  letter-spacing: 4rpx;
+}
+
+/* 快速入口 */
+.quick-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 30rpx;
+  background-color: var(--bg-card);
+  border-radius: 16rpx;
+  padding: 30rpx 0;
+}
+
+.quick-item {
+  width: 25%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.quick-icon {
+  width: 88rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  font-size: 44rpx;
+  background-color: rgba(230, 162, 60, 0.12);
+  border-radius: 50%;
+}
+
+.quick-text {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+
+/* 区块 */
+.section {
+  margin-top: 30rpx;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.more {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+
+/* 商品网格 */
+.product-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.grid-item {
+  width: 48%;
+}
+
+.bottom-space {
+  height: 40rpx;
+}

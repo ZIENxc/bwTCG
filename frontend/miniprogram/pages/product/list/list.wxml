@@ -1,0 +1,47 @@
+<!-- list.wxml 商品列表 -->
+<view class="page">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-input-wrap">
+      <text class="search-icon">🔍</text>
+      <input
+        class="search-input"
+        placeholder="搜索卡牌、卡组..."
+        value="{{keyword}}"
+        confirm-type="search"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+      />
+    </view>
+  </view>
+
+  <!-- 分类 -->
+  <scroll-view class="category-scroll" scroll-x="true">
+    <view
+      class="category-item {{categoryId === item.id ? 'active' : ''}}"
+      wx:for="{{categories}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onCategoryTap"
+    >{{item.name}}</view>
+  </scroll-view>
+
+  <!-- 排序栏 -->
+  <view class="sort-bar">
+    <view class="sort-item {{sort === '' ? 'active' : ''}}" data-sort="" bindtap="onSortChange">综合</view>
+    <view class="sort-item {{sort === 'sales' ? 'active' : ''}}" data-sort="sales" bindtap="onSortChange">销量</view>
+    <view class="sort-item {{sort === 'price_asc' ? 'active' : ''}}" data-sort="price_asc" bindtap="onSortChange">价格↑</view>
+    <view class="sort-item {{sort === 'price_desc' ? 'active' : ''}}" data-sort="price_desc" bindtap="onSortChange">价格↓</view>
+  </view>
+
+  <!-- 商品网格 -->
+  <view class="product-grid" wx:if="{{list.length > 0}}">
+    <view class="grid-item" wx:for="{{list}}" wx:key="id">
+      <product-card item="{{item}}"></product-card>
+    </view>
+  </view>
+  <empty wx:elif="{{!loading}}" text="暂无商品"></empty>
+
+  <view class="loading-tip" wx:if="{{loading}}">加载中...</view>
+  <view class="loading-tip" wx:elif="{{list.length > 0 && !hasMore}}">没有更多了</view>
+</view>

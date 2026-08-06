@@ -1,0 +1,63 @@
+<!-- list.wxml 订单列表 -->
+<view class="page">
+  <!-- 状态标签 -->
+  <scroll-view class="tab-scroll" scroll-x="true">
+    <view
+      class="tab-item {{activeStatus === item.value ? 'active' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="value"
+      data-value="{{item.value}}"
+      bindtap="onTabChange"
+    >{{item.label}}</view>
+  </scroll-view>
+
+  <!-- 订单列表 -->
+  <view class="order-list" wx:if="{{list.length > 0}}">
+    <view class="order-card" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="onDetail">
+      <view class="order-header">
+        <text class="order-no">订单号：{{item.orderNo}}</text>
+        <text class="order-status">{{item.statusText}}</text>
+      </view>
+
+      <!-- 商品 -->
+      <view class="goods-item" wx:for="{{item.items || []}}" wx:key="index" wx:for-item="goods">
+        <image class="goods-cover" src="{{goods.coverUrl || '/images/placeholder.png'}}" mode="aspectFill" />
+        <view class="goods-info">
+          <view class="goods-name ellipsis">{{goods.name}}</view>
+          <view class="goods-spec" wx:if="{{goods.specText}}">{{goods.specText}}</view>
+        </view>
+        <view class="goods-right">
+          <text class="goods-price">￥{{goods.priceText}}</text>
+          <text class="goods-qty">x{{goods.quantity}}</text>
+        </view>
+      </view>
+
+      <view class="order-footer">
+        <view class="order-total">
+          <text class="total-label">共{{item.totalCount || 0}}件 合计：</text>
+          <text class="total-price">￥{{item.totalText}}</text>
+        </view>
+        <view class="order-actions">
+          <button
+            wx:if="{{item.status === 0}}"
+            class="btn btn-primary mini-btn"
+            data-id="{{item.id}}"
+            catchtap="onPay"
+          >去支付</button>
+          <button
+            wx:if="{{item.status === 0}}"
+            class="btn btn-ghost mini-btn"
+            data-id="{{item.id}}"
+            catchtap="onCancel"
+          >取消</button>
+          <button class="btn btn-ghost mini-btn" data-id="{{item.id}}" catchtap="onDetail">详情</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <empty wx:elif="{{!loading}}" text="暂无订单"></empty>
+
+  <view class="loading-tip" wx:if="{{loading}}">加载中...</view>
+  <view class="loading-tip" wx:elif="{{list.length > 0 && !hasMore}}">没有更多了</view>
+</view>

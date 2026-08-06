@@ -1,0 +1,135 @@
+# ============================================================
+# TCG集换式卡牌店小程序 - 应用配置
+# ============================================================
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: tcg-card-shop
+  profiles:
+    active: dev
+
+  # 数据源配置
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/tcg_card_shop?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+
+  # Redis配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      database: 0
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1ms
+
+  # Jackson配置
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+
+# MyBatis-Plus配置
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*Mapper.xml
+  type-aliases-package: com.tcg.common.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# 自定义配置
+tcg:
+  # JWT配置
+  jwt:
+    secret: tcg-card-shop-jwt-secret-key-2024-default-secret-key-for-signing-tokens
+    expire-seconds: 604800  # 7天
+
+  # 微信小程序配置
+  wechat:
+    app-id: your-wechat-app-id
+    app-secret: your-wechat-app-secret
+    # 订阅消息模板ID
+    subscribe:
+      enrollment-success: YOUR_TEMPLATE_ID_1
+      checkin-success: YOUR_TEMPLATE_ID_2
+      activity-start: YOUR_TEMPLATE_ID_3
+      order-ship: YOUR_TEMPLATE_ID_4
+      order-complete: YOUR_TEMPLATE_ID_5
+
+  # 微信支付配置
+  wechat-pay:
+    mch-id: your-mch-id
+    app-id: your-wechat-app-id
+    api-key: your-api-key
+    notify-url: https://your-domain.com/api/wx-pay/notify
+    refund-notify-url: https://your-domain.com/api/wx-pay/refund/notify
+
+  # 腾讯云COS配置
+  cos:
+    secret-id: your-secret-id
+    secret-key: your-secret-key
+    region: ap-shanghai
+    bucket: your-bucket-name
+    cdn-domain: https://your-cdn-domain
+
+  # 跨域配置
+  cors:
+    allowed-origins: "*"
+
+# Swagger/Knife4j配置
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+# 日志配置
+logging:
+  level:
+    com.tcg: debug
+    com.tcg.user: debug
+    com.tcg.activity: debug
+    com.tcg.mall: debug
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/tcg-card-shop.log
+    max-size: 10MB
+    max-history: 30

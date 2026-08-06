@@ -1,0 +1,125 @@
+/* enrollment.wxss 报名确认样式 */
+.page {
+  padding: 20rpx 20rpx 140rpx;
+}
+
+.card {
+  background-color: var(--bg-card);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+/* 活动摘要 */
+.activity-summary {
+  display: flex;
+  align-items: center;
+}
+
+.cover {
+  width: 140rpx;
+  height: 100rpx;
+  border-radius: 8rpx;
+  background-color: #3a3a3a;
+  flex-shrink: 0;
+}
+
+.summary-info {
+  margin-left: 20rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.summary-title {
+  font-size: 28rpx;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.summary-meta {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+
+/* 表单 */
+.block-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 20rpx;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.form-row:last-child {
+  border-bottom: none;
+}
+
+.form-label {
+  width: 140rpx;
+  font-size: 28rpx;
+  color: var(--text-secondary);
+}
+
+.form-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--text-primary);
+}
+
+/* 费用 */
+.fee-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 28rpx;
+  color: var(--text-primary);
+}
+
+.price {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 底部 */
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 20rpx;
+  background-color: var(--bg-card);
+  border-top: 1rpx solid var(--border-color);
+}
+
+.footer-amount {
+  display: flex;
+  align-items: baseline;
+}
+
+.footer-label {
+  font-size: 26rpx;
+  color: var(--text-secondary);
+}
+
+.submit-btn {
+  width: 280rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+}
+
+.loading-tip {
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--text-minor);
+  padding: 120rpx 0;
+}

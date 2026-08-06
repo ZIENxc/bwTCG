@@ -1,0 +1,82 @@
+/* list.wxss 活动列表样式 */
+.page {
+  padding: 0 20rpx 20rpx;
+  position: relative;
+}
+
+/* 筛选栏 */
+.filter-bar {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--bg-primary);
+  padding: 20rpx 0;
+}
+
+.filter-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  color: var(--text-secondary);
+}
+
+.filter-item.active {
+  color: var(--accent);
+}
+
+.arrow {
+  margin-left: 8rpx;
+  font-size: 20rpx;
+}
+
+/* 筛选面板 */
+.filter-panel {
+  position: absolute;
+  top: 70rpx;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  background-color: var(--bg-card);
+  padding: 10rpx 20rpx;
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.panel-item {
+  padding: 24rpx 20rpx;
+  font-size: 28rpx;
+  color: var(--text-secondary);
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.panel-item:last-child {
+  border-bottom: none;
+}
+
+.panel-item.selected {
+  color: var(--accent);
+}
+
+.mask {
+  position: fixed;
+  top: 70rpx;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 10;
+}
+
+/* 列表 */
+.list {
+  margin-top: 20rpx;
+}
+
+.loading-tip {
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--text-minor);
+  padding: 30rpx 0;
+}

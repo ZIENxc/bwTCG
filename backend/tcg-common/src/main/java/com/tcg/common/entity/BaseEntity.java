@@ -1,0 +1,42 @@
+package com.tcg.common.entity;
+
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+/**
+ * 实体基类
+ * 所有数据库实体类继承此类，提供公共字段
+ *
+ * @author TCG Team
+ * @version 1.0.0
+ */
+@Data
+public class BaseEntity implements Serializable {
+
+    /**
+     * 主键ID，使用雪花算法生成
+     */
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
+
+    /**
+     * 创建时间，自动填充
+     */
+    @TableField(fill = FieldFill.INSERT)
+    private LocalDateTime createTime;
+
+    /**
+     * 更新时间，自动填充
+     */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private LocalDateTime updateTime;
+
+    /**
+     * 逻辑删除标识（0-未删除，1-已删除）
+     */
+    @TableLogic
+    private Integer deleted;
+}

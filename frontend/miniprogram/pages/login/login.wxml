@@ -1,0 +1,27 @@
+<!-- login.wxml 登录页 -->
+<view class="login-page">
+  <view class="logo-area">
+    <view class="logo">🃏</view>
+    <view class="brand">TCG 卡牌店</view>
+    <view class="slogan">集换 · 竞技 · 收藏</view>
+  </view>
+
+  <view class="action-area">
+    <button class="btn btn-primary btn-block" bindtap="onWxLogin" loading="{{loading}}" disabled="{{loading}}">
+      微信一键登录
+    </button>
+    <view class="skip" bindtap="onSkip">暂不登录</view>
+  </view>
+
+  <view class="agreement">
+    <checkbox-group bindchange="onAgreeChange">
+      <label class="agree-label">
+        <checkbox value="1" checked="{{agreed}}" color="#e6a23c" />
+        <text class="agree-text">我已阅读并同意</text>
+      </label>
+    </checkbox-group>
+    <text class="link">《用户协议》</text>
+    <text class="agree-text">和</text>
+    <text class="link">《隐私政策》</text>
+  </view>
+</view>

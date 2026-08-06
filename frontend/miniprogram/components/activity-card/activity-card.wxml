@@ -1,0 +1,25 @@
+<!-- activity-card.wxml 活动卡片 -->
+<view class="activity-card" bindtap="onTap">
+  <view class="cover-wrap">
+    <image class="cover" src="{{item.coverUrl || '/images/placeholder.png'}}" mode="aspectFill" />
+    <view class="status-tag status-{{item.statusType}}">{{item.statusText}}</view>
+  </view>
+  <view class="info">
+    <view class="title ellipsis">{{item.title}}</view>
+    <view class="meta">
+      <text class="meta-item"> {{startTimeText}}</text>
+      <text class="meta-item"> {{item.formatText}}</text>
+    </view>
+    <view class="meta">
+      <text class="meta-item"> {{item.location}}</text>
+    </view>
+    <view class="footer">
+      <view class="price" wx:if="{{item.fee > 0}}">
+        <text class="price-symbol">￥</text>
+        <text class="price-value">{{item.feeText}}</text>
+      </view>
+      <view class="price free" wx:else>免费</view>
+      <view class="distance" wx:if="{{item.distance !== null && item.distance !== undefined}}">距你 {{distanceText}}</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,121 @@
+<!-- 活动抽奖报名页面 -->
+<view class="container">
+  <!-- 活动信息 -->
+  <view class="activity-info" wx:if="{{activity}}">
+    <image class="cover" src="{{activity.coverImage}}" mode="aspectFill" />
+    <view class="info">
+      <text class="title">{{activity.title}}</text>
+      <text class="time">{{activity.startTime}}</text>
+    </view>
+  </view>
+
+  <!-- 状态卡片 -->
+  <view class="status-card">
+    <block wx:if="{{!eligibility.lotteryDrawn}}">
+      <!-- 未开奖状态 -->
+      <view class="status-header waiting">
+        <text class="status-icon">🎯</text>
+        <text class="status-title">抽奖进行中</text>
+      </view>
+      
+      <view class="progress-bar-area" wx:if="{{eligibility.requiredMatchCount > 0}}">
+        <view class="progress-label">
+          <text>比赛场次</text>
+          <text class="progress-count">{{eligibility.currentMatchCount || 0}} / {{eligibility.requiredMatchCount}} 场</text>
+        </view>
+        <view class="progress-bg">
+          <view class="progress-fill" style="width: {{progressPercent}}%"></view>
+        </view>
+      </view>
+      
+      <view class="status-message">
+        <text class="message-text {{statusClass}}">{{eligibility.message}}</text>
+      </view>
+
+      <!-- 报名按钮 -->
+      <view class="action-area">
+        <button 
+          class="action-btn {{canRegister ? 'active' : ''}}"
+          bindtap="handleRegister"
+          disabled="{{!canRegister || isRegistering}}"
+          loading="{{isRegistering}}"
+        >
+          <text wx:if="{{!isRegistering}}">{{registerBtnText}}</text>
+          <text wx:else>提交中...</text>
+        </button>
+      </view>
+
+      <!-- 已报名提示 -->
+      <view class="registered-tip" wx:if="{{eligibility.registered}}">
+        <text class="tip-icon">✓</text>
+        <text class="tip-text">您已成功报名，请耐心等待开奖</text>
+      </view>
+    </block>
+
+    <block wx:else>
+      <!-- 已开奖状态 -->
+      <view class="status-header {{eligibility.prizeName ? 'win' : 'lose'}}">
+        <text class="status-icon">{{eligibility.prizeName ? '🎉' : '😢'}}</text>
+        <text class="status-title">{{eligibility.prizeName ? '恭喜中奖' : '很遗憾'}}</text>
+      </view>
+
+      <view class="win-prize" wx:if="{{eligibility.prizeName}}">
+        <text class="prize-label">您获得了</text>
+        <text class="prize-name-win">{{eligibility.prizeName}}</text>
+        <button class="claim-btn" bindtap="handleClaim">去领取</button>
+      </view>
+
+      <view class="no-win-tip" wx:else>
+        <text class="no-win-text">感谢您的参与，下次再来哦~</text>
+      </view>
+
+      <!-- 查看中奖名单 -->
+      <view class="view-winners" bindtap="goWinners">
+        <text class="view-text">查看完整中奖名单</text>
+        <text class="view-arrow">›</text>
+      </view>
+    </block>
+  </view>
+
+  <!-- 奖品预览 -->
+  <view class="prize-preview">
+    <view class="section-header">
+      <text class="section-title">🎁 奖品一览</text>
+    </view>
+    <scroll-view class="prize-scroll" scroll-x wx:if="{{prizes.length > 0}}">
+      <view class="prize-list">
+        <view 
+          class="prize-item {{prize.stock === 0 ? 'empty' : ''}}"
+          wx:for="{{prizes}}" 
+          wx:key="id"
+        >
+          <image class="prize-img" src="{{item.image || '/images/prize-default.png'}}" mode="aspectFill" />
+          <view class="prize-badge" wx:if="{{item.levelDesc}}">{{item.levelDesc}}</view>
+          <text class="prize-name">{{item.name}}</text>
+          <text class="prize-stock" wx:if="{{item.stock > 0}}">库存{{item.stock}}件</text>
+          <text class="prize-stock out" wx:else>已抽完</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="no-prize" wx:else>
+      <text class="no-prize-text">暂无奖品</text>
+    </view>
+  </view>
+
+  <!-- 中奖名单展示 -->
+  <view class="winners-section" wx:if="{{eligibility.lotteryDrawn && winners.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">🏆 中奖名单</text>
+    </view>
+    <view class="winners-list">
+      <view class="winner-item" wx:for="{{winners}}" wx:key="recordId">
+        <view class="winner-info">
+          <text class="winner-name">{{item.username}}</text>
+          <text class="winner-prize">{{item.prizeName}}</text>
+        </view>
+        <view class="winner-badge">中奖</view>
+      </view>
+    </view>
+    <button class="view-all-btn" bindtap="goWinners">查看全部中奖名单</button>
+  </view>
+</view>

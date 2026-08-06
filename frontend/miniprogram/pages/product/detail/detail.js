@@ -1,0 +1,232 @@
+/**
+ * detail.js
+ * 商品详情：图片轮播、多规格选择、加入购物车
+ */
+const app = getApp();
+const productApi = require('../../../api/product.js');
+const cartApi = require('../../../api/cart.js');
+const util = require('../../../utils/util.js');
+
+Page({
+  data: {
+    id: '',
+    detail: null,
+    loading: true,
+    // 当前轮播索引
+    current: 0,
+    // 规格选择
+    specs: [],          // 规格组列表
+    selectedSpecs: {},  // 已选规格 { specId: optionId }
+    selectedSpecText: '',
+    quantity: 1,
+    priceText: '0.00',
+    // 弹窗控制：1加入购物车 2立即购买
+    showSpecPanel: false,
+    panelMode: 0
+  },
+
+  onLoad(options) {
+    this.setData({ id: options.id || '' });
+    this.loadDetail();
+  },
+
+  /**
+   * 加载商品详情
+   */
+  loadDetail() {
+    if (!this.data.id) {
+      return;
+    }
+    this.setData({ loading: true });
+    productApi.getProductDetail(this.data.id).then((res) => {
+      const detail = res.data || {};
+      const specs = detail.specs || [];
+      this.setData({
+        detail: detail,
+        specs: specs,
+        priceText: util.formatPrice(detail.price)
+      });
+    }).catch(() => {}).finally(() => {
+      this.setData({ loading: false });
+    });
+  },
+
+  /**
+   * 轮播切换
+   */
+  onSwiperChange(e) {
+    this.setData({ current: e.detail.current });
+  },
+
+  /**
+   * 预览图片
+   */
+  onPreviewImage(e) {
+    const urls = (this.data.detail.images || []).map((img) => img.url || img);
+    wx.previewImage({ current: e.currentTarget.dataset.url, urls: urls });
+  },
+
+  /**
+   * 点击加入购物车
+   */
+  onAddCart() {
+    if (!app.checkLogin()) {
+      return;
+    }
+    this.setData({ showSpecPanel: true, panelMode: 1 });
+  },
+
+  /**
+   * 点击立即购买
+   */
+  onBuyNow() {
+    if (!app.checkLogin()) {
+      return;
+    }
+    this.setData({ showSpecPanel: true, panelMode: 2 });
+  },
+
+  /**
+   * 选择规格项
+   */
+  onSpecSelect(e) {
+    const { specId, optionId } = e.currentTarget.dataset;
+    const selectedSpecs = Object.assign({}, this.data.selectedSpecs, {
+      [specId]: optionId
+    });
+    this.setData({
+      selectedSpecs: selectedSpecs,
+      selectedSpecText: this.buildSpecText(selectedSpecs)
+    });
+  },
+
+  /**
+   * 构建已选规格文案
+   */
+  buildSpecText(selectedSpecs) {
+    const parts = [];
+    this.data.specs.forEach((spec) => {
+      const optId = selectedSpecs[spec.id];
+      if (optId) {
+        const opt = (spec.options || []).find((o) => o.id === optId);
+        if (opt) {
+          parts.push(opt.name || opt.value);
+        }
+      }
+    });
+    return parts.length ? parts.join(' / ') : '请选择规格';
+  },
+
+  /**
+   * 数量减少
+   */
+  onMinus() {
+    if (this.data.quantity <= 1) {
+      return;
+    }
+    this.setData({ quantity: this.data.quantity - 1 });
+  },
+
+  /**
+   * 数量增加
+   */
+  onPlus() {
+    this.setData({ quantity: this.data.quantity + 1 });
+  },
+
+  /**
+   * 数量输入
+   */
+  onQuantityInput(e) {
+    let val = parseInt(e.detail.value, 10) || 1;
+    if (val < 1) {
+      val = 1;
+    }
+    this.setData({ quantity: val });
+  },
+
+  /**
+   * 关闭规格弹窗
+   */
+  onClosePanel() {
+    this.setData({ showSpecPanel: false, panelMode: 0 });
+  },
+
+  /**
+   * 确认（加入购物车或立即购买）
+   */
+  onConfirm() {
+    if (!this.checkSpecSelected()) {
+      util.toast('请选择完整规格');
+      return;
+    }
+    if (this.data.panelMode === 1) {
+      this.doAddCart();
+    } else if (this.data.panelMode === 2) {
+      this.doBuyNow();
+    }
+  },
+
+  /**
+   * 校验规格是否选全
+   */
+  checkSpecSelected() {
+    return this.data.specs.every((spec) => this.data.selectedSpecs[spec.id]);
+  },
+
+  /**
+   * 获取当前选中规格ID
+   */
+  getSelectedSpecId() {
+    const detail = this.data.detail;
+    if (!detail.skuList || !detail.skuList.length) {
+      return '';
+    }
+    const keys = Object.keys(this.data.selectedSpecs).map((k) => this.data.selectedSpecs[k]);
+    const sku = detail.skuList.find((s) => {
+      return keys.every((key) => (s.specOptionIds || []).indexOf(key) > -1);
+    });
+    return sku ? sku.id : '';
+  },
+
+  /**
+   * 加入购物车
+   */
+  doAddCart() {
+    const specId = this.getSelectedSpecId();
+    cartApi.addCart({
+      productId: this.data.id,
+      specId: specId,
+      quantity: this.data.quantity
+    }).then(() => {
+      util.toast('已加入购物车', 'success');
+      this.setData({ showSpecPanel: false, panelMode: 0 });
+    }).catch(() => {});
+  },
+
+  /**
+   * 立即购买
+   */
+  doBuyNow() {
+    const specId = this.getSelectedSpecId();
+    const detail = this.data.detail;
+    const item = {
+      productId: detail.id,
+      specId: specId,
+      quantity: this.data.quantity,
+      name: detail.name,
+      coverUrl: detail.coverUrl,
+      price: detail.price,
+      specText: this.data.selectedSpecText
+    };
+    // 通过缓存传递给订单确认页
+    wx.setStorageSync('confirm_items', [item]);
+    this.setData({ showSpecPanel: false, panelMode: 0 });
+    wx.navigateTo({ url: '/pages/order/confirm/confirm?from=buyNow' });
+  },
+
+  onPullDownRefresh() {
+    this.loadDetail();
+    wx.stopPullDownRefresh();
+  }
+});

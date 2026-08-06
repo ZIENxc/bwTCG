@@ -1,0 +1,164 @@
+<!--
+  发布/编辑商品页：基础信息 + 图片上传 + 规格管理
+-->
+<template>
+  <div class="app-container">
+    <el-card shadow="never">
+      <template #header>
+        <div class="card-header">{{ isEdit ? '编辑商品' : '发布商品' }}</div>
+      </template>
+
+      <el-form
+        ref="formRef"
+        :model="form"
+        :rules="rules"
+        label-width="120px"
+        style="max-width: 760px"
+      >
+        <el-form-item label="商品名称" prop="name">
+          <el-input v-model="form.name" placeholder="请输入商品名称" maxlength="100" show-word-limit />
+        </el-form-item>
+
+        <el-form-item label="商品分类" prop="category">
+          <el-select v-model="form.category" placeholder="请选择分类" style="width: 200px">
+            <el-option label="单卡" value="card" />
+            <el-option label="配件" value="accessory" />
+            <el-option label="补充包" value="booster" />
+            <el-option label="其他" value="other" />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="商品封面">
+          <Upload v-model="form.coverImage" :limit="1" tip="建议正方形，不超过 5MB" />
+        </el-form-item>
+
+        <el-form-item label="商品图片">
+          <Upload v-model="form.images" :limit="6" multiple tip="最多 6 张，不超过 5MB" />
+        </el-form-item>
+
+        <el-form-item label="价格（元）" prop="priceYuan">
+          <el-input-number v-model="form.priceYuan" :min="0" :precision="2" :controls="false" />
+        </el-form-item>
+
+        <el-form-item label="库存" prop="stock">
+          <el-input-number v-model="form.stock" :min="0" :max="999999" />
+        </el-form-item>
+
+        <el-form-item label="商品描述">
+          <el-input v-model="form.description" type="textarea" :rows="5" placeholder="商品详情说明" />
+        </el-form-item>
+
+        <el-form-item label="商品规格">
+          <SpecEditor v-model="form.specs" />
+        </el-form-item>
+
+        <el-form-item>
+          <el-button type="primary" :loading="submitting" @click="handleSubmit">保存</el-button>
+          <el-button @click="goBack">取消</el-button>
+        </el-form-item>
+      </el-form>
+    </el-card>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
+import {
+  createProduct,
+  updateProduct,
+  getProductDetail,
+  type ProductForm,
+  type ProductCategory,
+  type ProductSpec
+} from '@/api/product'
+import { yuanToFen, formatPrice } from '@/utils/format'
+import Upload from '@/components/Upload.vue'
+import SpecEditor from '@/components/SpecEditor.vue'
+
+const route = useRoute()
+const router = useRouter()
+const formRef = ref<FormInstance>()
+const submitting = ref(false)
+
+const isEdit = computed(() => !!route.params.id)
+
+const form = reactive<{
+  name: string
+  category: ProductCategory
+  coverImage: string
+  images: string[]
+  priceYuan: number
+  stock: number
+  description: string
+  specs: ProductSpec[]
+}>({
+  name: '',
+  category: 'card',
+  coverImage: '',
+  images: [],
+  priceYuan: 0,
+  stock: 0,
+  description: '',
+  specs: []
+})
+
+const rules: FormRules = {
+  name: [{ required: true, message: '请输入商品名称', trigger: 'blur' }],
+  category: [{ required: true, message: '请选择分类', trigger: 'change' }],
+  priceYuan: [{ required: true, message: '请输入价格', trigger: 'blur' }],
+  stock: [{ required: true, message: '请输入库存', trigger: 'blur' }]
+}
+
+// 编辑模式加载详情
+async function loadDetail(): Promise<void> {
+  if (!isEdit.value) return
+  const data = await getProductDetail(Number(route.params.id))
+  form.name = data.name
+  form.category = data.category
+  form.coverImage = data.coverImage || ''
+  form.images = data.images || []
+  form.priceYuan = Number(formatPrice(data.price))
+  form.stock = data.stock
+  form.description = data.description || ''
+  form.specs = data.specs || []
+}
+
+// 提交保存
+async function handleSubmit(): Promise<void> {
+  if (!formRef.value) return
+  await formRef.value.validate(async (valid) => {
+    if (!valid) return
+    submitting.value = true
+    try {
+      const payload: ProductForm = {
+        name: form.name,
+        category: form.category,
+        coverImage: form.coverImage,
+        images: form.images,
+        price: yuanToFen(form.priceYuan),
+        stock: form.stock,
+        description: form.description,
+        specs: form.specs
+      }
+      if (isEdit.value) {
+        await updateProduct(Number(route.params.id), payload)
+        ElMessage.success('更新成功')
+      } else {
+        await createProduct(payload)
+        ElMessage.success('发布成功')
+      }
+      router.push('/product')
+    } finally {
+      submitting.value = false
+    }
+  })
+}
+
+function goBack(): void {
+  router.push('/product')
+}
+
+onMounted(loadDetail)
+</script>

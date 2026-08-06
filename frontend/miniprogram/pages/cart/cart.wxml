@@ -1,0 +1,51 @@
+<!-- cart.wxml 购物车 -->
+<view class="page">
+  <!-- 顶部编辑 -->
+  <view class="top-bar" wx:if="{{list.length > 0}}">
+    <text class="top-title">购物车 ({{list.length}})</text>
+    <text class="edit-btn" bindtap="onToggleEdit">{{editMode ? '完成' : '管理'}}</text>
+  </view>
+
+  <!-- 列表 -->
+  <view class="cart-list" wx:if="{{list.length > 0}}">
+    <view class="cart-item" wx:for="{{list}}" wx:key="id">
+      <view
+        class="check-box {{item.checked ? 'checked' : ''}}"
+        data-index="{{index}}"
+        bindtap="onToggleCheck"
+      >{{item.checked ? '✓' : ''}}</view>
+      <image class="item-cover" src="{{item.coverUrl || '/images/placeholder.png'}}" mode="aspectFill" />
+      <view class="item-info">
+        <view class="item-name ellipsis-2">{{item.name}}</view>
+        <view class="item-spec" wx:if="{{item.specText}}">{{item.specText}}</view>
+        <view class="item-bottom">
+          <view class="item-price">￥{{item.priceText}}</view>
+          <view class="qty-control">
+            <view class="qty-btn" data-index="{{index}}" bindtap="onMinus">-</view>
+            <text class="qty-num">{{item.quantity}}</text>
+            <view class="qty-btn" data-index="{{index}}" bindtap="onPlus">+</view>
+          </view>
+        </view>
+      </view>
+      <view class="item-del" wx:if="{{editMode}}" data-index="{{index}}" bindtap="onDelete">删除</view>
+    </view>
+  </view>
+
+  <empty wx:else text="购物车是空的"></empty>
+
+  <!-- 底部结算栏 -->
+  <view class="bottom-bar safe-bottom" wx:if="{{list.length > 0}}">
+    <view class="check-all {{allChecked ? 'checked' : ''}}" bindtap="onToggleAll">
+      {{allChecked ? '✓' : ''}}
+      <text class="check-all-text">全选</text>
+    </view>
+    <view class="total" wx:if="{{!editMode}}">
+      <text class="total-label">合计：</text>
+      <text class="total-price">￥{{totalText}}</text>
+    </view>
+    <button class="btn btn-primary action-btn" wx:if="{{!editMode}}" bindtap="onCheckout">
+      结算({{checkedCount}})
+    </button>
+    <button class="btn btn-danger action-btn" wx:else bindtap="onBatchDelete">删除({{checkedCount}})</button>
+  </view>
+</view>

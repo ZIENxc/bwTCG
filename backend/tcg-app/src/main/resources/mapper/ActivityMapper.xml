@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  活动Mapper XML
+  包含复杂SQL查询
+-->
+<mapper namespace="com.tcg.activity.mapper.ActivityMapper">
+
+</mapper>

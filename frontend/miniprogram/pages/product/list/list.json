@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "卡牌商城",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#1a1a1a",
+  "usingComponents": {
+    "product-card": "/components/product-card/product-card",
+    "empty": "/components/empty/empty"
+  }
+}

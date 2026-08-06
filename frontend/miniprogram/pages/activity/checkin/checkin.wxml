@@ -1,0 +1,42 @@
+<!-- checkin.wxml 签到页 -->
+<view class="page">
+  <!-- 状态提示 -->
+  <view class="status-tip {{checkinStatus === 1 ? 'success' : ''}}">
+    {{checkinStatus === 1 ? '✅ 您已签到' : '请完成签到'}}
+  </view>
+
+  <!-- 二维码展示 -->
+  <view class="qr-card" wx:if="{{checkinStatus !== 1}}">
+    <view class="qr-title">出示签到码</view>
+    <view class="qr-wrap" bindlongpress="onSaveQrCode">
+      <image wx:if="{{qrCodeUrl}}" class="qr-img" src="{{qrCodeUrl}}" mode="aspectFit" />
+      <view wx:else class="qr-placeholder">
+        <view class="qr-code-text">{{checkinCode}}</view>
+        <view class="qr-tip">长按保存二维码</view>
+      </view>
+    </view>
+    <view class="qr-hint">请向工作人员出示此签到码</view>
+  </view>
+
+  <!-- 位置签到 -->
+  <view class="card" wx:if="{{checkinStatus !== 1}}">
+    <view class="block-title">位置签到</view>
+    <view class="loc-desc">到达活动现场后，点击下方按钮自动签到</view>
+    <view class="loc-text" wx:if="{{locationText}}">当前位置：{{locationText}}</view>
+    <button
+      class="btn btn-primary btn-block mt-20"
+      bindtap="onLocationCheckin"
+      loading="{{submitting}}"
+      disabled="{{submitting}}"
+    >
+      定位签到
+    </button>
+  </view>
+
+  <!-- 签到成功 -->
+  <view class="success-card" wx:if="{{checkinStatus === 1}}">
+    <view class="success-icon">🎉</view>
+    <view class="success-text">签到成功</view>
+    <view class="success-sub">祝您比赛顺利</view>
+  </view>
+</view>

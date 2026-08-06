@@ -1,0 +1,584 @@
+package com.tcg.activity.service.impl;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.tcg.activity.dto.PrizeDTO;
+import com.tcg.activity.entity.ActivityPrize;
+import com.tcg.activity.entity.LotteryPrize;
+import com.tcg.activity.entity.LotteryRecord;
+import com.tcg.activity.enums.LotteryRecordStatus;
+import com.tcg.activity.enums.PrizeLevel;
+import com.tcg.activity.mapper.ActivityPrizeMapper;
+import com.tcg.activity.mapper.LotteryPrizeMapper;
+import com.tcg.activity.mapper.LotteryRecordMapper;
+import com.tcg.activity.mapper.MatchRecordMapper;
+import com.tcg.activity.service.LotteryService;
+import com.tcg.activity.vo.LotteryEligibilityVO;
+import com.tcg.activity.vo.LotteryRecordVO;
+import com.tcg.activity.vo.PrizeVO;
+import com.tcg.activity.vo.WinnerVO;
+import com.tcg.common.entity.Activity;
+import com.tcg.common.entity.Enrollment;
+import com.tcg.common.exception.BusinessException;
+import com.tcg.common.result.ResultCode;
+import com.tcg.common.service.ActivityService;
+import com.tcg.common.service.EnrollmentService;
+import com.tcg.common.vo.UserInfoVO;
+import com.tcg.user.service.UserService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * 抽奖服务实现类
+ * 支持「报名+统一开奖」模式：
+ * 1. 用户达标后报名抽奖（仅记录报名）
+ * 2. 商家统一开奖（从报名用户中随机抽取中奖者）
+ *
+ * @author TCG Team
+ * @version 2.0.0
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class LotteryServiceImpl implements LotteryService {
+
+    private final LotteryPrizeMapper prizeMapper;
+    private final LotteryRecordMapper recordMapper;
+    private final ActivityPrizeMapper activityPrizeMapper;
+    private final MatchRecordMapper matchRecordMapper;
+    private final ActivityService activityService;
+    private final EnrollmentService enrollmentService;
+    private final UserService userService;
+
+    @Override
+    public List<PrizeVO> getPrizesByActivity(Long activityId) {
+        List<LotteryPrize> prizes = prizeMapper.selectDisplayByActivityId(activityId);
+        return prizes.stream().map(this::convertToPrizeVO).collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public LotteryEligibilityVO register(Long userId, Long activityId) {
+        log.info("用户报名抽奖: userId={}, activityId={}", userId, activityId);
+
+        // 1. 校验活动存在
+        Activity activity = activityService.getById(activityId);
+        if (activity == null) {
+            throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
+        }
+
+        // 2. 校验活动是否已开奖
+        if (activity.getLotteryDrawn() != null && activity.getLotteryDrawn() == 1) {
+            throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN);
+        }
+
+        // 3. 校验用户已报名该活动
+        Enrollment enrollment = enrollmentService.getByUserAndActivity(userId, activityId);
+        if (enrollment == null) {
+            throw new BusinessException(ResultCode.NOT_ENROLLED);
+        }
+
+        // 4. 校验比赛场次是否达标
+        Integer requiredMatchCount = activity.getRequiredMatchCount();
+        if (requiredMatchCount != null && requiredMatchCount > 0) {
+            int currentMatchCount = matchRecordMapper.countUserMatchCount(userId, activityId);
+            log.info("场次校验: userId={}, activityId={}, required={}, current={}",
+                    userId, activityId, requiredMatchCount, currentMatchCount);
+            if (currentMatchCount < requiredMatchCount) {
+                throw new BusinessException(ResultCode.MATCH_COUNT_NOT_ENOUGH,
+                        String.format("比赛场次不足，当前%d场，需要%d场", currentMatchCount, requiredMatchCount));
+            }
+        }
+
+        // 5. 校验是否已报名抽奖(每个用户只能报名一次)
+        int registerCount = recordMapper.countByUserAndActivityAndType(userId, activityId, 1);
+        if (registerCount > 0) {
+            throw new BusinessException(ResultCode.ALREADY_REGISTERED);
+        }
+
+        // 6. 校验活动有奖品
+        List<LotteryPrize> prizes = prizeMapper.selectByActivityId(activityId);
+        if (prizes.isEmpty()) {
+            throw new BusinessException(ResultCode.NO_PRIZES);
+        }
+
+        // 7. 保存报名记录
+        LotteryRecord record = new LotteryRecord();
+        record.setActivityId(activityId);
+        record.setUserId(userId);
+        record.setType(1); // 报名记录
+        record.setStatus(0); // 待开奖
+        record.setEnrollTime(LocalDateTime.now());
+        recordMapper.insert(record);
+
+        log.info("报名成功: userId={}, activityId={}", userId, activityId);
+
+        return getEligibility(userId, activityId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public List<WinnerVO> openLottery(Long merchantId, Long activityId) {
+        log.info("开始开奖: merchantId={}, activityId={}", merchantId, activityId);
+
+        // 1. 校验活动存在
+        Activity activity = activityService.getById(activityId);
+        if (activity == null) {
+            throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
+        }
+
+        // 2. 校验活动是否已开奖
+        if (activity.getLotteryDrawn() != null && activity.getLotteryDrawn() == 1) {
+            throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN);
+        }
+
+        // 3. 查询所有报名用户
+        List<LotteryRecord> registrations = recordMapper.selectByActivityAndType(activityId, 1);
+        if (registrations.isEmpty()) {
+            throw new BusinessException(ResultCode.NO_REGISTRATIONS);
+        }
+
+        // 4. 查询奖品列表（有库存的奖品）
+        List<LotteryPrize> prizes = prizeMapper.selectByActivityId(activityId).stream()
+                .filter(p -> p.getStock() != null && p.getStock() > 0)
+                .collect(Collectors.toList());
+
+        if (prizes.isEmpty()) {
+            throw new BusinessException(ResultCode.NO_PRIZES);
+        }
+
+        // 5. 执行开奖逻辑
+        List<WinnerVO> winners = new ArrayList<>();
+        Random random = new Random();
+        LocalDateTime winTime = LocalDateTime.now();
+
+        // 打乱报名用户顺序
+        List<LotteryRecord> shuffledRegistrations = new ArrayList<>(registrations);
+        Collections.shuffle(shuffledRegistrations, random);
+
+        int registrationIndex = 0;
+
+        // 按奖品等级从高到低发放
+        List<LotteryPrize> sortedPrizes = prizes.stream()
+                .sorted(Comparator.comparing(LotteryPrize::getLevel))
+                .collect(Collectors.toList());
+
+        for (LotteryPrize prize : sortedPrizes) {
+            int prizeStock = prize.getStock();
+            int winnersForThisPrize = Math.min(prizeStock, shuffledRegistrations.size() - registrationIndex);
+
+            for (int i = 0; i < winnersForThisPrize && registrationIndex < shuffledRegistrations.size(); i++) {
+                LotteryRecord registration = shuffledRegistrations.get(registrationIndex);
+
+                // 更新原报名记录为中奖状态
+                registration.setType(2); // 中奖记录
+                registration.setStatus(1); // 中奖待领取
+                registration.setPrizeId(prize.getId());
+                registration.setPrizeName(prize.getName());
+                registration.setPrizeImage(prize.getImage());
+                registration.setWinTime(winTime);
+                recordMapper.updateById(registration);
+
+                // 扣减库存
+                prize.setStock(prize.getStock() - 1);
+                prizeMapper.updateById(prize);
+
+                // 构建中奖VO
+                WinnerVO winner = convertToWinnerVO(registration, prize);
+                winners.add(winner);
+
+                registrationIndex++;
+            }
+
+            if (registrationIndex >= shuffledRegistrations.size()) {
+                break;
+            }
+        }
+
+        // 6. 标记活动已开奖
+        activity.setLotteryDrawn(1);
+        activity.setDrawTime(winTime);
+        activityService.updateById(activity);
+
+        log.info("开奖完成: activityId={}, 报名人数={}, 中奖人数={}",
+                activityId, registrations.size(), winners.size());
+
+        return winners;
+    }
+
+    @Override
+    public List<WinnerVO> getWinners(Long activityId) {
+        List<LotteryRecord> records = recordMapper.selectByActivityAndType(activityId, 2);
+
+        // 批量获取用户信息
+        Set<Long> userIds = records.stream()
+                .map(LotteryRecord::getUserId)
+                .collect(Collectors.toSet());
+
+        Map<Long, UserInfoVO> userInfoMap = new HashMap<>();
+        for (Long userId : userIds) {
+            try {
+                UserInfoVO userInfo = userService.getUserInfo(userId);
+                if (userInfo != null) {
+                    userInfoMap.put(userId, userInfo);
+                }
+            } catch (Exception e) {
+                log.warn("获取用户信息失败: userId={}", userId);
+            }
+        }
+
+        // 获取奖品信息
+        Set<Long> prizeIds = records.stream()
+                .map(LotteryRecord::getPrizeId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Map<Long, LotteryPrize> prizeMap = new HashMap<>();
+        for (Long prizeId : prizeIds) {
+            LotteryPrize prize = prizeMapper.selectById(prizeId);
+            if (prize != null) {
+                prizeMap.put(prizeId, prize);
+            }
+        }
+
+        return records.stream()
+                .map(record -> {
+                    WinnerVO vo = new WinnerVO();
+                    vo.setRecordId(record.getId());
+                    vo.setUserId(record.getUserId());
+                    vo.setPrizeId(record.getPrizeId());
+                    vo.setPrizeName(record.getPrizeName());
+                    vo.setPrizeImage(record.getPrizeImage());
+                    vo.setWinTime(record.getWinTime());
+                    vo.setClaimStatus(record.getStatus() == 1 ? 1 : 2);
+                    vo.setClaimTime(record.getClaimTime());
+
+                    // 填充用户信息
+                    UserInfoVO userInfo = userInfoMap.get(record.getUserId());
+                    if (userInfo != null) {
+                        vo.setUsername(userInfo.getNickname());
+                        vo.setAvatar(userInfo.getAvatarUrl());
+                    }
+
+                    // 填充奖品等级信息
+                    LotteryPrize prize = prizeMap.get(record.getPrizeId());
+                    if (prize != null) {
+                        vo.setPrizeLevel(prize.getLevel());
+                        PrizeLevel level = PrizeLevel.getByCode(prize.getLevel());
+                        if (level != null) {
+                            vo.setPrizeLevelDesc(level.getDescription());
+                        }
+                    }
+
+                    // 状态描述
+                    vo.setClaimStatusDesc(LotteryRecordStatus.getByCode(record.getStatus()) != null
+                            ? LotteryRecordStatus.getByCode(record.getStatus()).getDescription() : "");
+
+                    return vo;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public IPage<LotteryRecordVO> getUserRecords(Long userId, Long activityId, int page, int size) {
+        Page<LotteryRecord> pageParam = new Page<>(page, size);
+        IPage<LotteryRecord> records = recordMapper.selectPageByUser(pageParam, userId, activityId);
+
+        Page<LotteryRecordVO> result = new Page<>(records.getCurrent(), records.getSize(), records.getTotal());
+        List<LotteryRecordVO> voList = records.getRecords().stream()
+                .map(this::convertToRecordVO)
+                .collect(Collectors.toList());
+        result.setRecords(voList);
+        return result;
+    }
+
+    @Override
+    public IPage<PrizeVO> getPrizeList(Long merchantId, int page, int size) {
+        Page<LotteryPrize> pageParam = new Page<>(page, size);
+        IPage<LotteryPrize> prizes = prizeMapper.selectPage(pageParam,
+                new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<LotteryPrize>()
+                        .eq("merchant_id", merchantId)
+                        .orderByDesc("create_time"));
+
+        Page<PrizeVO> result = new Page<>(prizes.getCurrent(), prizes.getSize(), prizes.getTotal());
+        List<PrizeVO> voList = prizes.getRecords().stream()
+                .map(this::convertToPrizeVO)
+                .collect(Collectors.toList());
+        result.setRecords(voList);
+        return result;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public PrizeVO createPrize(Long merchantId, PrizeDTO prizeDTO) {
+        LotteryPrize prize = new LotteryPrize();
+        prize.setMerchantId(merchantId);
+        prize.setName(prizeDTO.getName());
+        prize.setImage(prizeDTO.getImage());
+        prize.setDescription(prizeDTO.getDescription());
+        prize.setStock(prizeDTO.getStock());
+        prize.setWinRate(prizeDTO.getWinRate());
+        prize.setLevel(prizeDTO.getLevel());
+        prize.setSortOrder(prizeDTO.getSortOrder() != null ? prizeDTO.getSortOrder() : 0);
+        prize.setStatus(prizeDTO.getStatus() != null ? prizeDTO.getStatus() : 1);
+        prizeMapper.insert(prize);
+        return convertToPrizeVO(prize);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public PrizeVO updatePrize(Long merchantId, PrizeDTO prizeDTO) {
+        if (prizeDTO.getId() == null) {
+            throw new BusinessException(ResultCode.PARAM_INVALID);
+        }
+
+        LotteryPrize prize = prizeMapper.selectById(prizeDTO.getId());
+        if (prize == null || !prize.getMerchantId().equals(merchantId)) {
+            throw new BusinessException(ResultCode.PRIZE_NOT_EXIST);
+        }
+
+        prize.setName(prizeDTO.getName());
+        prize.setImage(prizeDTO.getImage());
+        prize.setDescription(prizeDTO.getDescription());
+        prize.setStock(prizeDTO.getStock());
+        prize.setWinRate(prizeDTO.getWinRate());
+        prize.setLevel(prizeDTO.getLevel());
+        prize.setSortOrder(prizeDTO.getSortOrder());
+        prize.setStatus(prizeDTO.getStatus());
+        prizeMapper.updateById(prize);
+
+        return convertToPrizeVO(prize);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deletePrize(Long merchantId, Long prizeId) {
+        LotteryPrize prize = prizeMapper.selectById(prizeId);
+        if (prize == null || !prize.getMerchantId().equals(merchantId)) {
+            throw new BusinessException(ResultCode.PRIZE_NOT_EXIST);
+        }
+        prizeMapper.deleteById(prizeId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void configActivityPrizes(Long merchantId, Long activityId, List<Long> prizeIds) {
+        activityPrizeMapper.deleteByActivityId(activityId);
+
+        if (prizeIds != null && !prizeIds.isEmpty()) {
+            List<ActivityPrize> associations = new ArrayList<>();
+            for (Long prizeId : prizeIds) {
+                ActivityPrize ap = new ActivityPrize();
+                ap.setActivityId(activityId);
+                ap.setPrizeId(prizeId);
+                associations.add(ap);
+            }
+            for (ActivityPrize ap : associations) {
+                activityPrizeMapper.insert(ap);
+            }
+        }
+    }
+
+    @Override
+    public List<Long> getConfiguredPrizeIds(Long activityId) {
+        return activityPrizeMapper.selectPrizeIdsByActivityId(activityId);
+    }
+
+    @Override
+    public LotteryEligibilityVO getEligibility(Long userId, Long activityId) {
+        LotteryEligibilityVO vo = new LotteryEligibilityVO();
+
+        // 1. 校验是否报名活动
+        Enrollment enrollment = enrollmentService.getByUserAndActivity(userId, activityId);
+        boolean enrolled = enrollment != null;
+        vo.setEnrolled(enrolled);
+
+        // 2. 校验场次达标
+        Activity activity = activityService.getById(activityId);
+        Integer requiredMatchCount = activity != null ? activity.getRequiredMatchCount() : 0;
+        if (requiredMatchCount == null) requiredMatchCount = 0;
+        vo.setRequiredMatchCount(requiredMatchCount);
+
+        int currentMatchCount = 0;
+        if (enrolled) {
+            currentMatchCount = matchRecordMapper.countUserMatchCount(userId, activityId);
+        }
+        vo.setCurrentMatchCount(currentMatchCount);
+
+        boolean matchQualified = requiredMatchCount <= 0 || currentMatchCount >= requiredMatchCount;
+        vo.setEligible(enrolled && matchQualified);
+
+        // 3. 是否已报名抽奖
+        int registerCount = recordMapper.countByUserAndActivityAndType(userId, activityId, 1);
+        vo.setRegistered(registerCount > 0);
+
+        // 4. 活动是否已开奖
+        boolean lotteryDrawn = activity != null && activity.getLotteryDrawn() != null && activity.getLotteryDrawn() == 1;
+        vo.setLotteryDrawn(lotteryDrawn);
+
+        // 5. 如果已开奖，查询中奖状态
+        if (lotteryDrawn) {
+            LotteryRecord winRecord = recordMapper.selectWinRecordByUser(userId, activityId);
+            if (winRecord != null) {
+                vo.setPrizeName(winRecord.getPrizeName());
+            }
+        }
+
+        // 6. 提示信息
+        if (!enrolled) {
+            vo.setMessage("请先报名活动");
+        } else if (!matchQualified) {
+            vo.setMessage(String.format("比赛场次不足，当前%d场，需要%d场", currentMatchCount, requiredMatchCount));
+        } else if (!lotteryDrawn) {
+            if (registerCount > 0) {
+                vo.setMessage("您已报名抽奖，等待开奖");
+            } else {
+                vo.setMessage(String.format("场次达标（%d/%d场），可以报名抽奖", currentMatchCount, requiredMatchCount));
+            }
+        } else {
+            if (vo.getPrizeName() != null) {
+                vo.setMessage("恭喜中奖：" + vo.getPrizeName());
+            } else {
+                vo.setMessage("很遗憾，您未中奖");
+            }
+        }
+
+        return vo;
+    }
+
+    @Override
+    public int countRegistrations(Long activityId) {
+        return recordMapper.countByActivityAndType(activityId, 1);
+    }
+
+    @Override
+    public IPage<LotteryRecordVO> getRecordList(Long merchantId, Long activityId, int page, int size) {
+        Page<LotteryRecord> pageParam = new Page<>(page, size);
+        IPage<LotteryRecord> records = recordMapper.selectPageByMerchant(pageParam, merchantId, activityId);
+
+        Set<Long> userIds = records.getRecords().stream()
+                .map(LotteryRecord::getUserId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Set<Long> activityIds = records.getRecords().stream()
+                .map(LotteryRecord::getActivityId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Map<Long, String> userNames = new HashMap<>();
+        for (Long uid : userIds) {
+            try {
+                UserInfoVO userInfo = userService.getUserInfo(uid);
+                if (userInfo != null) {
+                    userNames.put(uid, userInfo.getNickname());
+                }
+            } catch (Exception e) {
+                log.warn("获取用户信息失败: userId={}", uid);
+            }
+        }
+
+        Map<Long, String> activityTitles = new HashMap<>();
+        for (Long actId : activityIds) {
+            try {
+                Activity act = activityService.getById(actId);
+                if (act != null) {
+                    activityTitles.put(actId, act.getTitle());
+                }
+            } catch (Exception e) {
+                log.warn("获取活动信息失败: activityId={}", actId);
+            }
+        }
+
+        Page<LotteryRecordVO> result = new Page<>(records.getCurrent(), records.getSize(), records.getTotal());
+        List<LotteryRecordVO> voList = records.getRecords().stream()
+                .map(record -> {
+                    LotteryRecordVO vo = convertToRecordVO(record);
+                    vo.setUsername(userNames.getOrDefault(record.getUserId(), "未知用户"));
+                    vo.setActivityTitle(activityTitles.getOrDefault(record.getActivityId(), "未知活动"));
+                    return vo;
+                })
+                .collect(Collectors.toList());
+        result.setRecords(voList);
+        return result;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void claimPrize(Long merchantId, Long recordId, String remark) {
+        LotteryRecord record = recordMapper.selectById(recordId);
+        if (record == null) {
+            throw new BusinessException(ResultCode.PRIZE_NOT_EXIST);
+        }
+
+        if (record.getStatus() != LotteryRecordStatus.PENDING_CLAIM.getCode()) {
+            throw new BusinessException(ResultCode.PARAM_INVALID, "奖品状态异常，无法核销");
+        }
+
+        record.setStatus(LotteryRecordStatus.CLAIMED.getCode());
+        record.setClaimTime(LocalDateTime.now());
+        recordMapper.updateById(record);
+
+        log.info("核销奖品成功: merchantId={}, recordId={}, remark={}", merchantId, recordId, remark);
+    }
+
+    private PrizeVO convertToPrizeVO(LotteryPrize prize) {
+        PrizeVO vo = new PrizeVO();
+        vo.setId(prize.getId());
+        vo.setName(prize.getName());
+        vo.setImage(prize.getImage());
+        vo.setDescription(prize.getDescription());
+        vo.setStock(prize.getStock());
+        vo.setWinRate(prize.getWinRate());
+        vo.setLevel(prize.getLevel());
+        vo.setLevelDesc(PrizeLevel.getByCode(prize.getLevel()) != null
+                ? PrizeLevel.getByCode(prize.getLevel()).getDescription() : "");
+        vo.setSortOrder(prize.getSortOrder());
+        vo.setHasStock(prize.getStock() > 0);
+        return vo;
+    }
+
+    private LotteryRecordVO convertToRecordVO(LotteryRecord record) {
+        LotteryRecordVO vo = new LotteryRecordVO();
+        vo.setId(record.getId());
+        vo.setUserId(record.getUserId());
+        vo.setActivityId(record.getActivityId());
+        vo.setPrizeId(record.getPrizeId());
+        vo.setPrizeName(record.getPrizeName());
+        vo.setPrizeImage(record.getPrizeImage());
+        vo.setIsWin(record.getType() != null && record.getType() == 2);
+        vo.setStatus(record.getStatus());
+        vo.setStatusDesc(LotteryRecordStatus.getByCode(record.getStatus()) != null
+                ? LotteryRecordStatus.getByCode(record.getStatus()).getDescription() : "");
+        vo.setDrawTime(record.getEnrollTime());
+        vo.setClaimTime(record.getClaimTime());
+        return vo;
+    }
+
+    private WinnerVO convertToWinnerVO(LotteryRecord record, LotteryPrize prize) {
+        WinnerVO vo = new WinnerVO();
+        vo.setRecordId(record.getId());
+        vo.setUserId(record.getUserId());
+        vo.setPrizeId(record.getPrizeId());
+        vo.setPrizeName(record.getPrizeName());
+        vo.setPrizeImage(record.getPrizeImage());
+        vo.setWinTime(record.getWinTime());
+        vo.setClaimStatus(1);
+
+        if (prize != null) {
+            vo.setPrizeLevel(prize.getLevel());
+            PrizeLevel level = PrizeLevel.getByCode(prize.getLevel());
+            if (level != null) {
+                vo.setPrizeLevelDesc(level.getDescription());
+            }
+        }
+
+        return vo;
+    }
+}

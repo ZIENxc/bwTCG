@@ -1,0 +1,92 @@
+<!-- confirm.wxml 订单确认 -->
+<view class="page">
+  <!-- 收货地址 -->
+  <view class="address-card" bindtap="onChooseAddress">
+    <block wx:if="{{address}}">
+      <view class="addr-icon">📍</view>
+      <view class="addr-info">
+        <view class="addr-user">
+          <text>{{address.receiver}}</text>
+          <text class="addr-phone">{{address.phone}}</text>
+        </view>
+        <view class="addr-detail">{{address.province}}{{address.city}}{{address.district}} {{address.detail}}</view>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="addr-empty">请选择收货地址</view>
+    </block>
+    <view class="addr-arrow">></view>
+  </view>
+
+  <!-- 商品列表 -->
+  <view class="goods-card">
+    <view class="goods-item" wx:for="{{items}}" wx:key="index">
+      <image class="goods-cover" src="{{item.coverUrl || '/images/placeholder.png'}}" mode="aspectFill" />
+      <view class="goods-info">
+        <view class="goods-name ellipsis-2">{{item.name}}</view>
+        <view class="goods-spec" wx:if="{{item.specText}}">{{item.specText}}</view>
+        <view class="goods-bottom">
+          <text class="goods-price">￥{{item.priceText}}</text>
+          <text class="goods-qty">x{{item.quantity}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 发货方式 -->
+  <view class="card">
+    <view class="card-title">发货方式</view>
+    <view
+      class="ship-option {{shippingType === item.value ? 'active' : ''}}"
+      wx:for="{{shippingOptions}}"
+      wx:key="value"
+      data-value="{{item.value}}"
+      bindtap="onShippingChange"
+    >
+      <text>{{item.label}}</text>
+      <text class="ship-check">{{shippingType === item.value ? '✓' : ''}}</text>
+    </view>
+  </view>
+
+  <!-- 备注 -->
+  <view class="card">
+    <view class="remark-row">
+      <text class="card-title">订单备注</text>
+      <input
+        class="remark-input"
+        placeholder="选填，请输入备注"
+        value="{{remark}}"
+        bindinput="onRemarkInput"
+      />
+    </view>
+  </view>
+
+  <!-- 金额 -->
+  <view class="card">
+    <view class="amount-row">
+      <text>商品金额</text>
+      <text>￥{{goodsText}}</text>
+    </view>
+    <view class="amount-row">
+      <text>运费</text>
+      <text>{{freightCents > 0 ? '￥' + freightText : '免运费'}}</text>
+    </view>
+    <view class="amount-row total">
+      <text>合计</text>
+      <text class="total-price">￥{{totalText}}</text>
+    </view>
+  </view>
+
+  <view class="bottom-space"></view>
+
+  <!-- 底部提交 -->
+  <view class="footer safe-bottom">
+    <view class="footer-total">
+      <text>应付：</text>
+      <text class="total-price">￥{{totalText}}</text>
+    </view>
+    <button class="btn btn-primary submit-btn" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+      提交订单
+    </button>
+  </view>
+</view>

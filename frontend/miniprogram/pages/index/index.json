@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "TCG卡牌店",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#1a1a1a",
+  "usingComponents": {
+    "activity-card": "/components/activity-card/activity-card",
+    "product-card": "/components/product-card/product-card",
+    "empty": "/components/empty/empty"
+  }
+}

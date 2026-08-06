@@ -1,0 +1,29 @@
+/* tab-bar.wxss 自定义底部导航栏样式 */
+.tab-bar {
+  display: flex;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100rpx;
+  background-color: var(--bg-card);
+  border-top: 1rpx solid var(--border-color);
+  z-index: 999;
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab-text {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+
+.tab-item.active .tab-text {
+  color: var(--accent);
+  font-weight: 600;
+}

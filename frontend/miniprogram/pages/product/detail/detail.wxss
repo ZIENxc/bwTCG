@@ -1,0 +1,293 @@
+/* detail.wxss 商品详情样式 */
+.page {
+  padding-bottom: 120rpx;
+}
+
+/* 轮播 */
+.swiper {
+  width: 100%;
+  height: 750rpx;
+  background-color: #3a3a3a;
+}
+
+.swiper-img {
+  width: 100%;
+  height: 100%;
+}
+
+/* 信息卡 */
+.info-card {
+  background-color: var(--bg-card);
+  padding: 30rpx 24rpx;
+}
+
+.price-line {
+  display: flex;
+  align-items: baseline;
+  color: var(--accent);
+}
+
+.price-symbol {
+  font-size: 26rpx;
+}
+
+.price-value {
+  font-size: 48rpx;
+  font-weight: 700;
+}
+
+.title {
+  margin-top: 16rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.sub-info {
+  margin-top: 16rpx;
+  display: flex;
+  justify-content: space-between;
+  font-size: 24rpx;
+  color: var(--text-minor);
+}
+
+/* 卡片 */
+.card {
+  margin: 20rpx;
+  padding: 24rpx;
+  background-color: var(--bg-card);
+  border-radius: 16rpx;
+}
+
+.spec-entry {
+  display: flex;
+  align-items: center;
+}
+
+.spec-label {
+  font-size: 28rpx;
+  color: var(--text-secondary);
+  margin-right: 24rpx;
+}
+
+.spec-value {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--text-primary);
+}
+
+.arrow {
+  font-size: 28rpx;
+  color: var(--text-minor);
+}
+
+.block-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 16rpx;
+}
+
+.content {
+  font-size: 26rpx;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.bottom-space {
+  height: 40rpx;
+}
+
+/* 底部操作栏 */
+.action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding: 12rpx 20rpx;
+  background-color: var(--bg-card);
+  border-top: 1rpx solid var(--border-color);
+}
+
+.action-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24rpx;
+}
+
+.icon {
+  font-size: 40rpx;
+}
+
+.icon-text {
+  font-size: 20rpx;
+  color: var(--text-secondary);
+}
+
+.buy-btn {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  margin: 0 10rpx;
+}
+
+.cart-btn {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  margin: 0 10rpx;
+}
+
+.loading-tip {
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--text-minor);
+  padding: 120rpx 0;
+}
+
+/* 规格弹窗 */
+.spec-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 100;
+}
+
+.spec-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 80vh;
+  background-color: var(--bg-card);
+  border-radius: 24rpx 24rpx 0 0;
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.panel-cover {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 8rpx;
+  background-color: #3a3a3a;
+}
+
+.panel-info {
+  flex: 1;
+  margin-left: 24rpx;
+}
+
+.panel-price {
+  font-size: 36rpx;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.panel-selected {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+
+.panel-close {
+  padding: 16rpx;
+  font-size: 32rpx;
+  color: var(--text-minor);
+}
+
+.panel-body {
+  flex: 1;
+  padding: 0 24rpx;
+  max-height: 50vh;
+}
+
+.spec-group {
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.spec-group-title {
+  font-size: 28rpx;
+  color: var(--text-primary);
+  margin-bottom: 20rpx;
+}
+
+.spec-options {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.spec-option {
+  padding: 12rpx 28rpx;
+  margin: 0 16rpx 16rpx 0;
+  font-size: 26rpx;
+  color: var(--text-secondary);
+  background-color: var(--bg-primary);
+  border-radius: 8rpx;
+  border: 1rpx solid var(--border-color);
+}
+
+.spec-option.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background-color: rgba(230, 162, 60, 0.12);
+}
+
+.qty-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 0;
+}
+
+.qty-group .spec-group-title {
+  margin-bottom: 0;
+}
+
+.qty-control {
+  display: flex;
+  align-items: center;
+}
+
+.qty-btn {
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  font-size: 32rpx;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  border-radius: 8rpx;
+}
+
+.qty-input {
+  width: 80rpx;
+  height: 56rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  margin: 0 8rpx;
+  border-radius: 8rpx;
+}
+
+.panel-footer {
+  padding: 16rpx 24rpx;
+  border-top: 1rpx solid var(--border-color);
+}

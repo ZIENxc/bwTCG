@@ -1,0 +1,153 @@
+/* ranking.wxss 排行榜样式 */
+.page {
+  padding: 0 0 120rpx;
+}
+
+/* 类型切换 */
+.tab-bar {
+  display: flex;
+  background-color: var(--bg-card);
+  margin: 20rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx 0;
+  font-size: 28rpx;
+  color: var(--text-secondary);
+}
+
+.tab-item.active {
+  color: var(--accent);
+  font-weight: 600;
+  background-color: rgba(230, 162, 60, 0.12);
+}
+
+/* 前三名领奖台 */
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 30rpx 20rpx;
+  background-color: var(--bg-card);
+  margin: 0 20rpx 20rpx;
+  border-radius: 16rpx;
+}
+
+.podium-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 33%;
+}
+
+.podium-item.first {
+  margin-bottom: 20rpx;
+}
+
+.podium-avatar-wrap {
+  position: relative;
+  width: 120rpx;
+  height: 120rpx;
+}
+
+.podium-item.first .podium-avatar-wrap {
+  width: 140rpx;
+  height: 140rpx;
+}
+
+.podium-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 4rpx solid var(--accent);
+  background-color: #3a3a3a;
+}
+
+.crown {
+  position: absolute;
+  top: -16rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 40rpx;
+  text-align: center;
+  border-radius: 50%;
+  background-color: var(--accent);
+  color: #1a1a1a;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.podium-name {
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  color: var(--text-primary);
+  max-width: 160rpx;
+}
+
+.podium-score {
+  margin-top: 8rpx;
+  font-size: 28rpx;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 列表 */
+.rank-list {
+  margin: 0 20rpx;
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  background-color: var(--bg-card);
+  border-radius: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.rank-no {
+  width: 60rpx;
+  text-align: center;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.rank-avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  margin: 0 20rpx;
+  background-color: #3a3a3a;
+}
+
+.rank-name {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--text-primary);
+}
+
+.rank-score {
+  font-size: 28rpx;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 我的排名 */
+.my-rank {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding: 24rpx 24rpx;
+  background-color: var(--bg-card);
+  border-top: 1rpx solid var(--accent);
+}

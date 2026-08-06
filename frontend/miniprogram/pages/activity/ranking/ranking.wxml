@@ -1,0 +1,62 @@
+<!-- ranking.wxml 排行榜 -->
+<view class="page">
+  <!-- 类型切换 -->
+  <view class="tab-bar">
+    <view
+      class="tab-item {{activeType === item.value ? 'active' : ''}}"
+      wx:for="{{typeOptions}}"
+      wx:key="value"
+      data-type="{{item.value}}"
+      bindtap="onTypeChange"
+    >{{item.label}}</view>
+  </view>
+
+  <!-- 前三名 -->
+  <view class="podium" wx:if="{{list.length >= 3}}">
+    <view class="podium-item second">
+      <view class="podium-avatar-wrap">
+        <image class="podium-avatar" src="{{list[1].avatar || '/images/avatar_default.png'}}" />
+        <view class="crown">2</view>
+      </view>
+      <view class="podium-name ellipsis">{{list[1].nickname || '匿名'}}</view>
+      <view class="podium-score">{{list[1].points}}</view>
+    </view>
+    <view class="podium-item first">
+      <view class="podium-avatar-wrap">
+        <image class="podium-avatar" src="{{list[0].avatar || '/images/avatar_default.png'}}" />
+        <view class="crown">1</view>
+      </view>
+      <view class="podium-name ellipsis">{{list[0].nickname || '匿名'}}</view>
+      <view class="podium-score">{{list[0].points}}</view>
+    </view>
+    <view class="podium-item third">
+      <view class="podium-avatar-wrap">
+        <image class="podium-avatar" src="{{list[2].avatar || '/images/avatar_default.png'}}" />
+        <view class="crown">3</view>
+      </view>
+      <view class="podium-name ellipsis">{{list[2].nickname || '匿名'}}</view>
+      <view class="podium-score">{{list[2].points}}</view>
+    </view>
+  </view>
+
+  <!-- 列表（第4名起） -->
+  <view class="rank-list">
+    <block wx:if="{{list.length > 3}}">
+      <view class="rank-item" wx:for="{{list}}" wx:key="userId" wx:if="{{index >= 3}}">
+        <view class="rank-no">{{index + 1}}</view>
+        <image class="rank-avatar" src="{{item.avatar || '/images/avatar_default.png'}}" />
+        <view class="rank-name ellipsis">{{item.nickname || '匿名'}}</view>
+        <view class="rank-score">{{item.points}} 分</view>
+      </view>
+    </block>
+    <empty wx:elif="{{list.length === 0 && !loading}}" text="暂无排行数据"></empty>
+  </view>
+
+  <!-- 我的排名 -->
+  <view class="my-rank safe-bottom" wx:if="{{myRank}}">
+    <view class="rank-no">{{myRank.rank || '-'}}</view>
+    <image class="rank-avatar" src="{{myRank.avatar || '/images/avatar_default.png'}}" />
+    <view class="rank-name ellipsis">我</view>
+    <view class="rank-score">{{myRank.points}} 分</view>
+  </view>
+</view>

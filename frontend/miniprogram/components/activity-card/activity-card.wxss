@@ -1,0 +1,98 @@
+/* activity-card.wxss 活动卡片样式 */
+.activity-card {
+  display: flex;
+  background-color: var(--bg-card);
+  border-radius: 16rpx;
+  overflow: hidden;
+  margin-bottom: 20rpx;
+}
+
+.cover-wrap {
+  position: relative;
+  width: 220rpx;
+  height: 200rpx;
+  flex-shrink: 0;
+}
+
+.cover {
+  width: 100%;
+  height: 100%;
+  background-color: #3a3a3a;
+}
+
+.status-tag {
+  position: absolute;
+  top: 12rpx;
+  left: 12rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  color: #1a1a1a;
+  background-color: var(--accent);
+}
+
+.status-tag.status-ended {
+  background-color: var(--text-minor);
+  color: var(--text-secondary);
+}
+
+.status-tag.status-full {
+  background-color: var(--danger);
+  color: #fff;
+}
+
+.info {
+  flex: 1;
+  padding: 20rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 24rpx;
+  color: var(--text-secondary);
+  margin-top: 8rpx;
+}
+
+.meta-item {
+  margin-right: 16rpx;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8rpx;
+}
+
+.price {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.price.free {
+  font-size: 26rpx;
+}
+
+.price-symbol {
+  font-size: 22rpx;
+}
+
+.price-value {
+  font-size: 32rpx;
+}
+
+.distance {
+  font-size: 22rpx;
+  color: var(--text-minor);
+}

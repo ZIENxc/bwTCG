@@ -1,0 +1,155 @@
+/* list.wxss 订单列表样式 */
+.page {
+  padding: 0 20rpx 20rpx;
+}
+
+/* 状态标签 */
+.tab-scroll {
+  white-space: nowrap;
+  padding: 20rpx 0;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--bg-primary);
+}
+
+.tab-item {
+  display: inline-block;
+  padding: 12rpx 28rpx;
+  margin-right: 16rpx;
+  font-size: 26rpx;
+  color: var(--text-secondary);
+  background-color: var(--bg-card);
+  border-radius: 8rpx;
+}
+
+.tab-item.active {
+  color: #1a1a1a;
+  background-color: var(--accent);
+  font-weight: 600;
+}
+
+/* 订单卡片 */
+.order-list {
+  margin-top: 10rpx;
+}
+
+.order-card {
+  background-color: var(--bg-card);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.order-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.order-no {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+
+.order-status {
+  font-size: 26rpx;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 商品 */
+.goods-item {
+  display: flex;
+  padding: 16rpx 0;
+  align-items: center;
+}
+
+.goods-cover {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 8rpx;
+  background-color: #3a3a3a;
+  flex-shrink: 0;
+}
+
+.goods-info {
+  flex: 1;
+  margin-left: 20rpx;
+  min-width: 0;
+}
+
+.goods-name {
+  font-size: 26rpx;
+  color: var(--text-primary);
+}
+
+.goods-spec {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--text-minor);
+}
+
+.goods-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.goods-price {
+  font-size: 26rpx;
+  color: var(--text-primary);
+}
+
+.goods-qty {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--text-minor);
+}
+
+/* 底部 */
+.order-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16rpx;
+  border-top: 1rpx solid var(--border-color);
+}
+
+.order-total {
+  display: flex;
+  align-items: baseline;
+}
+
+.total-label {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+
+.total-price {
+  font-size: 30rpx;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.order-actions {
+  display: flex;
+  align-items: center;
+}
+
+.mini-btn {
+  height: 56rpx;
+  line-height: 56rpx;
+  padding: 0 24rpx;
+  font-size: 24rpx;
+  margin-left: 16rpx;
+}
+
+.loading-tip {
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--text-minor);
+  padding: 30rpx 0;
+}

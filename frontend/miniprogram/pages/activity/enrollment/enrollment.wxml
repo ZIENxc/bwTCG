@@ -1,0 +1,59 @@
+<!-- enrollment.wxml 报名确认 -->
+<view class="page" wx:if="{{detail}}">
+  <!-- 活动摘要 -->
+  <view class="card activity-summary">
+    <image class="cover" src="{{detail.coverUrl || '/images/placeholder.png'}}" mode="aspectFill" />
+    <view class="summary-info">
+      <view class="summary-title ellipsis">{{detail.title}}</view>
+      <view class="summary-meta">{{detail.location}}</view>
+    </view>
+  </view>
+
+  <!-- 报名信息 -->
+  <view class="card">
+    <view class="block-title">报名信息</view>
+    <view class="form-row">
+      <text class="form-label">姓名</text>
+      <input
+        class="form-input"
+        placeholder="请输入姓名"
+        value="{{form.realName}}"
+        bindinput="onNameInput"
+      />
+    </view>
+    <view class="form-row">
+      <text class="form-label">手机号</text>
+      <input
+        class="form-input"
+        type="number"
+        maxlength="11"
+        placeholder="请输入手机号"
+        value="{{form.phone}}"
+        bindinput="onPhoneInput"
+      />
+    </view>
+  </view>
+
+  <!-- 费用 -->
+  <view class="card fee-card">
+    <view class="fee-row">
+      <text>报名费</text>
+      <text class="price" wx:if="{{detail.fee > 0}}">￥{{feeText}}</text>
+      <text class="price" wx:else>免费</text>
+    </view>
+  </view>
+
+  <!-- 提交 -->
+  <view class="footer safe-bottom">
+    <view class="footer-amount">
+      <text class="footer-label">应付：</text>
+      <text class="price" wx:if="{{detail.fee > 0}}">￥{{feeText}}</text>
+      <text class="price" wx:else>免费</text>
+    </view>
+    <button class="btn btn-primary submit-btn" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+      确认报名
+    </button>
+  </view>
+</view>
+
+<view class="loading-tip" wx:else>加载中...</view>

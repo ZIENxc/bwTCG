@@ -1,0 +1,56 @@
+<!-- profile.wxml 我的页面 -->
+<view class="profile-page">
+  <!-- 用户信息头部 -->
+  <view class="user-header">
+    <view class="avatar-wrap" bindtap="onLoginTap">
+      <image class="avatar" src="{{userInfo.avatar || '/images/avatar_default.png'}}" mode="aspectFill" />
+    </view>
+    <view class="user-info">
+      <view class="nickname" wx:if="{{isLogin}}">{{userInfo.nickname || 'TCG玩家'}}</view>
+      <view class="nickname" wx:else>点击登录</view>
+      <view class="points" wx:if="{{isLogin}}">
+        <text class="points-label">积分</text>
+        <text class="points-value">{{points}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 我的订单 -->
+  <view class="card order-section">
+    <view class="section-header" bindtap="goAllOrders">
+      <text class="title-md">我的订单</text>
+      <text class="more">全部订单 ></text>
+    </view>
+    <view class="order-grid">
+      <view
+        class="order-item"
+        wx:for="{{orderEntries}}"
+        wx:key="status"
+        data-status="{{item.status}}"
+        bindtap="onOrderEntry"
+      >
+        <view class="order-icon">{{item.icon}}</view>
+        <view class="order-text">{{item.text}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能入口 -->
+  <view class="card func-section">
+    <view
+      class="func-item"
+      wx:for="{{funcEntries}}"
+      wx:key="text"
+      data-path="{{item.path}}"
+      bindtap="onFuncEntry"
+    >
+      <view class="func-icon">{{item.icon}}</view>
+      <text class="func-text">{{item.text}}</text>
+      <text class="func-arrow">></text>
+    </view>
+  </view>
+
+  <!-- 退出登录 -->
+  <view class="logout-btn" wx:if="{{isLogin}}" bindtap="onLogout">退出登录</view>
+  <view class="bottom-space"></view>
+</view>
