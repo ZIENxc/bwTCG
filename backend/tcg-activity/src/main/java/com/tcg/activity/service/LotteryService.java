@@ -69,9 +69,21 @@ public interface LotteryService {
      * @param merchantId 商家ID
      * @param page       页码
      * @param size       每页数量
+     * @param name       奖品名称(模糊查询)
+     * @param level      奖品等级
+     * @param status     状态
      * @return 奖品分页
      */
-    IPage<PrizeVO> getPrizeList(Long merchantId, int page, int size);
+    IPage<PrizeVO> getPrizeList(Long merchantId, int page, int size, String name, Integer level, Integer status);
+
+    /**
+     * 查询奖品详情(商家管理)
+     *
+     * @param merchantId 商家ID
+     * @param prizeId    奖品ID
+     * @return 奖品详情
+     */
+    PrizeVO getPrizeById(Long merchantId, Long prizeId);
 
     /**
      * 创建奖品(商家管理)

@@ -27,6 +27,12 @@
             <artifactId>tcg-common</artifactId>
         </dependency>
 
+        <!-- 用户模块(获取用户信息) -->
+        <dependency>
+            <groupId>com.tcg</groupId>
+            <artifactId>tcg-user</artifactId>
+        </dependency>
+
         <!-- Spring Boot Web -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

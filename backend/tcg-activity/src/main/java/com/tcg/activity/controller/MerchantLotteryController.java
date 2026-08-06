@@ -38,8 +38,11 @@ public class MerchantLotteryController {
     /**
      * 查询奖品列表
      *
-     * @param page 页码
-     * @param size 每页数量
+     * @param page  页码
+     * @param size  每页数量
+     * @param name  奖品名称(模糊查询)
+     * @param level 奖品等级
+     * @param status 状态
      * @return 奖品分页
      */
     @GetMapping("/prizes")
@@ -48,9 +51,30 @@ public class MerchantLotteryController {
             @Parameter(description = "页码")
             @RequestParam(defaultValue = "1") int page,
             @Parameter(description = "每页数量")
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size,
+            @Parameter(description = "奖品名称")
+            @RequestParam(required = false) String name,
+            @Parameter(description = "奖品等级")
+            @RequestParam(required = false) Integer level,
+            @Parameter(description = "状态")
+            @RequestParam(required = false) Integer status) {
         Long merchantId = UserContext.getUserId();
-        return R.ok(lotteryService.getPrizeList(merchantId, page, size));
+        return R.ok(lotteryService.getPrizeList(merchantId, page, size, name, level, status));
+    }
+
+    /**
+     * 查询奖品详情
+     *
+     * @param id 奖品ID
+     * @return 奖品详情
+     */
+    @GetMapping("/prizes/{id}")
+    @Operation(summary = "查询奖品详情", description = "查询单个奖品详情")
+    public R<PrizeVO> getPrize(
+            @Parameter(description = "奖品ID")
+            @PathVariable Long id) {
+        Long merchantId = UserContext.getUserId();
+        return R.ok(lotteryService.getPrizeById(merchantId, id));
     }
 
     /**

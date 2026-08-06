@@ -45,7 +45,7 @@ const routes: RouteRecordRaw[] = [
         path: 'activity/prize',
         name: 'Prize',
         component: () => import('@/views/activity/prize/index.vue'),
-        meta: { title: '奖品管理', icon: 'Gift' }
+        meta: { title: '奖品管理', icon: 'GoldMedal' }
       },
       {
         path: 'checkin',

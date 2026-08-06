@@ -21,8 +21,8 @@ import com.tcg.common.entity.Activity;
 import com.tcg.common.entity.Enrollment;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.result.ResultCode;
-import com.tcg.common.service.ActivityService;
-import com.tcg.common.service.EnrollmentService;
+import com.tcg.activity.service.ActivityService;
+import com.tcg.activity.service.EnrollmentService;
 import com.tcg.common.vo.UserInfoVO;
 import com.tcg.user.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -69,7 +69,7 @@ public class LotteryServiceImpl implements LotteryService {
         log.info("用户报名抽奖: userId={}, activityId={}", userId, activityId);
 
         // 1. 校验活动存在
-        Activity activity = activityService.getById(activityId);
+        Activity activity = activityService.getActivityDetail(activityId);
         if (activity == null) {
             throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
         }
@@ -129,7 +129,7 @@ public class LotteryServiceImpl implements LotteryService {
         log.info("开始开奖: merchantId={}, activityId={}", merchantId, activityId);
 
         // 1. 校验活动存在
-        Activity activity = activityService.getById(activityId);
+        Activity activity = activityService.getActivityDetail(activityId);
         if (activity == null) {
             throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
         }
@@ -205,7 +205,7 @@ public class LotteryServiceImpl implements LotteryService {
         // 6. 标记活动已开奖
         activity.setLotteryDrawn(1);
         activity.setDrawTime(winTime);
-        activityService.updateById(activity);
+        activityService.updateActivity(activity.getId(), activity);
 
         log.info("开奖完成: activityId={}, 报名人数={}, 中奖人数={}",
                 activityId, registrations.size(), winners.size());
@@ -300,12 +300,23 @@ public class LotteryServiceImpl implements LotteryService {
     }
 
     @Override
-    public IPage<PrizeVO> getPrizeList(Long merchantId, int page, int size) {
+    public IPage<PrizeVO> getPrizeList(Long merchantId, int page, int size, String name, Integer level, Integer status) {
         Page<LotteryPrize> pageParam = new Page<>(page, size);
-        IPage<LotteryPrize> prizes = prizeMapper.selectPage(pageParam,
+        com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<LotteryPrize> wrapper =
                 new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<LotteryPrize>()
-                        .eq("merchant_id", merchantId)
-                        .orderByDesc("create_time"));
+                        .eq("merchant_id", merchantId);
+        if (name != null && !name.trim().isEmpty()) {
+            wrapper.like("name", name.trim());
+        }
+        if (level != null) {
+            wrapper.eq("level", level);
+        }
+        if (status != null) {
+            wrapper.eq("status", status);
+        }
+        wrapper.orderByDesc("create_time");
+
+        IPage<LotteryPrize> prizes = prizeMapper.selectPage(pageParam, wrapper);
 
         Page<PrizeVO> result = new Page<>(prizes.getCurrent(), prizes.getSize(), prizes.getTotal());
         List<PrizeVO> voList = prizes.getRecords().stream()
@@ -313,6 +324,15 @@ public class LotteryServiceImpl implements LotteryService {
                 .collect(Collectors.toList());
         result.setRecords(voList);
         return result;
+    }
+
+    @Override
+    public PrizeVO getPrizeById(Long merchantId, Long prizeId) {
+        LotteryPrize prize = prizeMapper.selectById(prizeId);
+        if (prize == null || !prize.getMerchantId().equals(merchantId)) {
+            throw new BusinessException(ResultCode.PRIZE_NOT_EXIST);
+        }
+        return convertToPrizeVO(prize);
     }
 
     @Override
@@ -336,7 +356,7 @@ public class LotteryServiceImpl implements LotteryService {
     @Transactional(rollbackFor = Exception.class)
     public PrizeVO updatePrize(Long merchantId, PrizeDTO prizeDTO) {
         if (prizeDTO.getId() == null) {
-            throw new BusinessException(ResultCode.PARAM_INVALID);
+            throw new BusinessException(ResultCode.PARAM_ERROR);
         }
 
         LotteryPrize prize = prizeMapper.selectById(prizeDTO.getId());
@@ -401,7 +421,7 @@ public class LotteryServiceImpl implements LotteryService {
         vo.setEnrolled(enrolled);
 
         // 2. 校验场次达标
-        Activity activity = activityService.getById(activityId);
+        Activity activity = activityService.getActivityDetail(activityId);
         Integer requiredMatchCount = activity != null ? activity.getRequiredMatchCount() : 0;
         if (requiredMatchCount == null) requiredMatchCount = 0;
         vo.setRequiredMatchCount(requiredMatchCount);
@@ -487,7 +507,7 @@ public class LotteryServiceImpl implements LotteryService {
         Map<Long, String> activityTitles = new HashMap<>();
         for (Long actId : activityIds) {
             try {
-                Activity act = activityService.getById(actId);
+                Activity act = activityService.getActivityDetail(actId);
                 if (act != null) {
                     activityTitles.put(actId, act.getTitle());
                 }
@@ -518,7 +538,7 @@ public class LotteryServiceImpl implements LotteryService {
         }
 
         if (record.getStatus() != LotteryRecordStatus.PENDING_CLAIM.getCode()) {
-            throw new BusinessException(ResultCode.PARAM_INVALID, "奖品状态异常，无法核销");
+            throw new BusinessException(ResultCode.PARAM_ERROR, "奖品状态异常，无法核销");
         }
 
         record.setStatus(LotteryRecordStatus.CLAIMED.getCode());
@@ -556,7 +576,8 @@ public class LotteryServiceImpl implements LotteryService {
         vo.setStatus(record.getStatus());
         vo.setStatusDesc(LotteryRecordStatus.getByCode(record.getStatus()) != null
                 ? LotteryRecordStatus.getByCode(record.getStatus()).getDescription() : "");
-        vo.setDrawTime(record.getEnrollTime());
+        vo.setEnrollTime(record.getEnrollTime());
+        vo.setWinTime(record.getWinTime());
         vo.setClaimTime(record.getClaimTime());
         return vo;
     }
