@@ -14,8 +14,8 @@ export const PRIZE_LEVEL_MAP: Record<number, string> = {
 
 /** 奖品实体 */
 export interface Prize {
-  id?: number
-  merchantId?: number
+  id?: string
+  merchantId?: string
   name: string
   image?: string
   description?: string
@@ -24,8 +24,8 @@ export interface Prize {
   level: number
   sortOrder?: number
   status: number
-  createdAt?: number
-  updatedAt?: number
+  createdAt?: string
+  updatedAt?: string
 }
 
 /** 奖品查询参数 */
@@ -37,7 +37,7 @@ export interface PrizeQuery extends PageQuery {
 
 /** 奖品表单（创建/编辑） */
 export interface PrizeForm {
-  id?: number
+  id?: string
   name: string
   image?: string
   description?: string
@@ -58,7 +58,7 @@ export function listPrize(params: PrizeQuery) {
 }
 
 /** 查询奖品详情 */
-export function getPrize(id: number) {
+export function getPrize(id: string) {
   return request<Prize>({
     url: `/merchant/lottery/prizes/${id}`,
     method: 'get'
@@ -75,7 +75,7 @@ export function addPrize(data: PrizeForm) {
 }
 
 /** 修改奖品 */
-export function updatePrize(id: number, data: PrizeForm) {
+export function updatePrize(id: string, data: PrizeForm) {
   return request<Prize>({
     url: `/merchant/lottery/prizes/${id}`,
     method: 'put',
@@ -84,7 +84,7 @@ export function updatePrize(id: number, data: PrizeForm) {
 }
 
 /** 删除奖品 */
-export function delPrize(id: number) {
+export function delPrize(id: string) {
   return request<void>({
     url: `/merchant/lottery/prizes/${id}`,
     method: 'delete'
@@ -101,7 +101,7 @@ export function listLotteryRecord(params: PrizeQuery) {
 }
 
 /** 核销奖品 */
-export function claimPrize(recordId: number, remark?: string) {
+export function claimPrize(recordId: string, remark?: string) {
   return request<void>({
     url: `/merchant/lottery/claim/${recordId}`,
     method: 'post',
@@ -110,15 +110,15 @@ export function claimPrize(recordId: number, remark?: string) {
 }
 
 /** 获取活动已配置的奖品ID列表 */
-export function getConfiguredPrizes(activityId: number) {
-  return request<number[]>({
+export function getConfiguredPrizes(activityId: string) {
+  return request<string[]>({
     url: `/merchant/lottery/activity-prizes/${activityId}`,
     method: 'get'
   })
 }
 
 /** 配置活动奖品 */
-export function configActivityPrizes(activityId: number, prizeIds: number[]) {
+export function configActivityPrizes(activityId: string, prizeIds: string[]) {
   return request<void>({
     url: `/merchant/lottery/activity-prizes/${activityId}`,
     method: 'post',

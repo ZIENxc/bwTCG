@@ -364,14 +364,31 @@ public class LotteryServiceImpl implements LotteryService {
             throw new BusinessException(ResultCode.PRIZE_NOT_EXIST);
         }
 
-        prize.setName(prizeDTO.getName());
-        prize.setImage(prizeDTO.getImage());
-        prize.setDescription(prizeDTO.getDescription());
-        prize.setStock(prizeDTO.getStock());
-        prize.setWinRate(prizeDTO.getWinRate());
-        prize.setLevel(prizeDTO.getLevel());
-        prize.setSortOrder(prizeDTO.getSortOrder());
-        prize.setStatus(prizeDTO.getStatus());
+        // 仅更新非null字段，避免部分更新时清空已有数据
+        if (prizeDTO.getName() != null) {
+            prize.setName(prizeDTO.getName());
+        }
+        if (prizeDTO.getImage() != null) {
+            prize.setImage(prizeDTO.getImage());
+        }
+        if (prizeDTO.getDescription() != null) {
+            prize.setDescription(prizeDTO.getDescription());
+        }
+        if (prizeDTO.getStock() != null) {
+            prize.setStock(prizeDTO.getStock());
+        }
+        if (prizeDTO.getWinRate() != null) {
+            prize.setWinRate(prizeDTO.getWinRate());
+        }
+        if (prizeDTO.getLevel() != null) {
+            prize.setLevel(prizeDTO.getLevel());
+        }
+        if (prizeDTO.getSortOrder() != null) {
+            prize.setSortOrder(prizeDTO.getSortOrder());
+        }
+        if (prizeDTO.getStatus() != null) {
+            prize.setStatus(prizeDTO.getStatus());
+        }
         prizeMapper.updateById(prize);
 
         return convertToPrizeVO(prize);
@@ -557,10 +574,10 @@ public class LotteryServiceImpl implements LotteryService {
         vo.setStock(prize.getStock());
         vo.setWinRate(prize.getWinRate());
         vo.setLevel(prize.getLevel());
-        vo.setLevelDesc(PrizeLevel.getByCode(prize.getLevel()) != null
+        vo.setLevelDesc(prize.getLevel() != null && PrizeLevel.getByCode(prize.getLevel()) != null
                 ? PrizeLevel.getByCode(prize.getLevel()).getDescription() : "");
         vo.setSortOrder(prize.getSortOrder());
-        vo.setHasStock(prize.getStock() > 0);
+        vo.setHasStock(prize.getStock() != null && prize.getStock() > 0);
         return vo;
     }
 

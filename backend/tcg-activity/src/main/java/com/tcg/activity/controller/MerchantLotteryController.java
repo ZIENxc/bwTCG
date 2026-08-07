@@ -103,7 +103,7 @@ public class MerchantLotteryController {
     public R<PrizeVO> updatePrize(
             @Parameter(description = "奖品ID")
             @PathVariable Long id,
-            @Valid @RequestBody PrizeDTO prizeDTO) {
+            @RequestBody PrizeDTO prizeDTO) {
         Long merchantId = UserContext.getUserId();
         prizeDTO.setId(id);
         log.info("更新奖品: merchantId={}, prizeId={}", merchantId, id);

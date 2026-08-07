@@ -1,6 +1,8 @@
 package com.tcg.common.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -18,8 +20,10 @@ public class BaseEntity implements Serializable {
 
     /**
      * 主键ID，使用雪花算法生成
+     * 序列化为字符串避免JavaScript精度丢失
      */
     @TableId(type = IdType.ASSIGN_ID)
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     /**

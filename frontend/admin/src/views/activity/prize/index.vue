@@ -331,11 +331,22 @@ async function handleSubmit(): Promise<void> {
   try {
     await formRef.value.validate()
     submitting.value = true
+    // 创建干净的普通对象，避免 reactive 代理序列化问题
+    const data = {
+      name: form.name,
+      image: form.image,
+      description: form.description,
+      stock: form.stock,
+      winRate: form.winRate,
+      level: form.level,
+      sortOrder: form.sortOrder,
+      status: form.status
+    }
     if (isEdit.value && form.id) {
-      await updatePrize(form.id, form)
+      await updatePrize(form.id, data)
       ElMessage.success('修改成功')
     } else {
-      await addPrize(form)
+      await addPrize(data)
       ElMessage.success('新增成功')
     }
     dialogVisible.value = false

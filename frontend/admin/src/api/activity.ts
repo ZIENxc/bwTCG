@@ -23,7 +23,7 @@ export interface ActivityQuery extends PageQuery {
 
 /** 活动实体 */
 export interface Activity {
-  id: number
+  id: string
   title: string
   type: ActivityType
   description?: string
@@ -35,17 +35,17 @@ export interface Activity {
   activityEndTime: number
   maxParticipants?: number
   currentParticipants: number
-  fee: number // 单位分
-  requiredMatchCount: number // 抽奖所需最低比赛场次
-  lotteryDrawn?: number // 是否已开奖(0-未开奖,1-已开奖)
-  drawTime?: number // 开奖时间
+  fee: number
+  requiredMatchCount: number
+  lotteryDrawn?: number
+  drawTime?: string
   status: number
-  createdAt: number
+  createdAt?: string
 }
 
 /** 创建/编辑活动入参 */
 export interface ActivityForm {
-  id?: number
+  id?: string
   title: string
   type: ActivityType
   description?: string
@@ -57,7 +57,7 @@ export interface ActivityForm {
   activityEndTime: number
   maxParticipants?: number
   fee: number
-  requiredMatchCount?: number // 抽奖所需最低比赛场次
+  requiredMatchCount?: number
 }
 
 /** 分页查询活动列表 */
@@ -70,7 +70,7 @@ export function getActivityList(params: ActivityQuery) {
 }
 
 /** 获取活动详情 */
-export function getActivityDetail(id: number) {
+export function getActivityDetail(id: string) {
   return request<Activity>({
     url: `/merchant/activity/${id}`,
     method: 'get'
@@ -79,7 +79,7 @@ export function getActivityDetail(id: number) {
 
 /** 创建活动 */
 export function createActivity(data: ActivityForm) {
-  return request<number>({
+  return request<string>({
     url: '/merchant/activity',
     method: 'post',
     data
@@ -87,7 +87,7 @@ export function createActivity(data: ActivityForm) {
 }
 
 /** 更新活动 */
-export function updateActivity(id: number, data: ActivityForm) {
+export function updateActivity(id: string, data: ActivityForm) {
   return request<void>({
     url: `/merchant/activity/${id}`,
     method: 'put',
@@ -96,7 +96,7 @@ export function updateActivity(id: number, data: ActivityForm) {
 }
 
 /** 取消活动 */
-export function cancelActivity(id: number) {
+export function cancelActivity(id: string) {
   return request<void>({
     url: `/merchant/activity/${id}/cancel`,
     method: 'put'
@@ -104,7 +104,7 @@ export function cancelActivity(id: number) {
 }
 
 /** 删除活动 */
-export function deleteActivity(id: number) {
+export function deleteActivity(id: string) {
   return request<void>({
     url: `/merchant/activity/${id}`,
     method: 'delete'
@@ -112,7 +112,7 @@ export function deleteActivity(id: number) {
 }
 
 /** 开奖接口 */
-export function openLottery(activityId: number) {
+export function openLottery(activityId: string) {
   return request<WinnerVO[]>({
     url: `/merchant/lottery/draw/${activityId}`,
     method: 'post'
@@ -121,19 +121,19 @@ export function openLottery(activityId: number) {
 
 /** 中奖者VO */
 export interface WinnerVO {
-  recordId: number
-  userId: number
+  recordId: string
+  userId: string
   username: string
-  prizeId: number
+  prizeId: string
   prizeName: string
   prizeImage?: string
   level?: number
   levelDesc?: string
-  winTime: number
+  winTime?: string
 }
 
 /** 查询中奖名单 */
-export function getWinners(activityId: number) {
+export function getWinners(activityId: string) {
   return request<WinnerVO[]>({
     url: `/merchant/lottery/winners/${activityId}`,
     method: 'get'
@@ -141,7 +141,7 @@ export function getWinners(activityId: number) {
 }
 
 /** 查询报名人数 */
-export function countRegistrations(activityId: number) {
+export function countRegistrations(activityId: string) {
   return request<number>({
     url: `/merchant/lottery/registrations/count`,
     method: 'get',
