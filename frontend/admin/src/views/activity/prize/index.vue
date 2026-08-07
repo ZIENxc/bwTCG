@@ -70,7 +70,7 @@
               v-model="row.status"
               :active-value="1"
               :inactive-value="0"
-              @change="handleStatusChange(row)"
+              @change="() => handleStatusChange(row)"
             />
           </template>
         </el-table-column>
@@ -83,8 +83,8 @@
       </el-table>
 
       <Pagination
-        v-model:page="query.page"
-        v-model:size="query.size"
+        v-model:current-page="query.page"
+        v-model:page-size="query.size"
         :total="total"
         @change="loadData"
       />

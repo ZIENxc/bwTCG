@@ -12,20 +12,28 @@ export enum ActivityStatus {
   CANCELED = 4
 }
 
-/** 活动类型 */
-export type ActivityType = 'tournament' | 'gathering' | 'release'
+/** 活动类型：1-赛事活动，2-抽奖活动 */
+export const ACTIVITY_TYPE = {
+  TOURNAMENT: 1,
+  LOTTERY: 2
+} as const
+
+/** 活动类型文案 */
+export const ACTIVITY_TYPE_TEXT: Record<number, string> = {
+  1: '赛事活动',
+  2: '抽奖活动'
+}
 
 /** 活动查询参数 */
 export interface ActivityQuery extends PageQuery {
   status?: number
-  type?: ActivityType
 }
 
 /** 活动实体 */
 export interface Activity {
   id: string
   title: string
-  type: ActivityType
+  type: number
   description?: string
   coverImage?: string
   location?: string
@@ -47,17 +55,19 @@ export interface Activity {
 export interface ActivityForm {
   id?: string
   title: string
-  type: ActivityType
+  type: number
   description?: string
   coverImage?: string
   location?: string
   enrollStartTime: number
   enrollEndTime: number
-  activityStartTime: number
-  activityEndTime: number
+  /** 活动结束时间（赛事活动必填，抽奖活动可不填） */
+  activityEndTime?: number
   maxParticipants?: number
   fee: number
   requiredMatchCount?: number
+  /** 开奖时间（抽奖活动必填，到时间自动开奖） */
+  drawTime?: number
 }
 
 /** 分页查询活动列表 */

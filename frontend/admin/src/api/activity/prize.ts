@@ -127,13 +127,13 @@ export function configActivityPrizes(activityId: string, prizeIds: string[]) {
 }
 
 /** 等级对应标签颜色 */
-export function levelTagType(level: number): string {
-  const map: Record<number, string> = {
+export function levelTagType(level: number): 'danger' | 'warning' | 'success' | 'info' | '' {
+  const map: Record<number, 'danger' | 'warning' | 'success' | 'info' | ''> = {
     1: 'danger',
     2: 'warning',
     3: 'success',
     4: 'info',
     5: ''
   }
-  return map[level] || ''
+  return map[level] ?? ''
 }

@@ -62,7 +62,7 @@ public class MatchController {
      * @param matchRecord 战绩记录信息
      * @return 操作结果
      */
-    @PostMapping("/")
+    @PostMapping("")
     @Operation(summary = "录入战绩记录", description = "商家录入或保存活动战绩记录")
     public R<Void> saveMatchRecord(@RequestBody MatchRecord matchRecord) {
         log.info("录入战绩记录: activityId={}, userId={}",

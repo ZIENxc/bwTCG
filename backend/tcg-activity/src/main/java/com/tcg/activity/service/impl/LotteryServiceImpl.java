@@ -79,13 +79,17 @@ public class LotteryServiceImpl implements LotteryService {
             throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN);
         }
 
-        // 3. 校验用户已报名该活动
-        Enrollment enrollment = enrollmentService.getByUserAndActivity(userId, activityId);
-        if (enrollment == null) {
-            throw new BusinessException(ResultCode.NOT_ENROLLED);
+        // 3. 根据活动类型校验参与条件
+        // 抽奖活动(type=2)：无需报名活动，可直接参与抽奖
+        // 赛事活动(type=1)：需要先报名活动
+        if (activity.getType() == null || activity.getType() == 1) {
+            Enrollment enrollment = enrollmentService.getByUserAndActivity(userId, activityId);
+            if (enrollment == null) {
+                throw new BusinessException(ResultCode.NOT_ENROLLED);
+            }
         }
 
-        // 4. 校验比赛场次是否达标
+        // 4. 校验比赛场次是否达标（仅当设置了门槛时）
         Integer requiredMatchCount = activity.getRequiredMatchCount();
         if (requiredMatchCount != null && requiredMatchCount > 0) {
             int currentMatchCount = matchRecordMapper.countUserMatchCount(userId, activityId);
@@ -128,9 +132,9 @@ public class LotteryServiceImpl implements LotteryService {
     public List<WinnerVO> openLottery(Long merchantId, Long activityId) {
         log.info("开始开奖: merchantId={}, activityId={}", merchantId, activityId);
 
-        // 1. 校验活动存在
+        // 1. 校验活动存在且属于该商家
         Activity activity = activityService.getActivityDetail(activityId);
-        if (activity == null) {
+        if (activity == null || !activity.getMerchantId().equals(merchantId)) {
             throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
         }
 

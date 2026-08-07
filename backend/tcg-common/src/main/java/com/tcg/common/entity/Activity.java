@@ -28,6 +28,12 @@ public class Activity extends BaseEntity {
     private Long merchantId;
 
     /**
+     * 活动类型（1-赛事活动，2-抽奖活动）
+     */
+    @TableField("type")
+    private Integer type;
+
+    /**
      * 活动标题
      */
     @TableField("title")

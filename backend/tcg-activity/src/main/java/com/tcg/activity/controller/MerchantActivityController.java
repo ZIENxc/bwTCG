@@ -13,14 +13,9 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
 
 /**
  * 商家活动管理控制器
@@ -93,13 +88,26 @@ public class MerchantActivityController {
      * @param activity 活动信息
      * @return 创建的活动
      */
-    @PostMapping("/")
+    @PostMapping("")
     @Operation(summary = "创建活动", description = "商家创建新活动")
     public R<Activity> createActivity(@RequestBody Activity activity) {
         Long merchantId = UserContext.getUserId();
         activity.setMerchantId(merchantId);
         activity.setCurrentParticipants(0);
         activity.setStatus(1);
+        if (activity.getFormat() == null) {
+            activity.setFormat(1);
+        }
+        // start_time/end_time 为数据库NOT NULL字段，若未设置则填充默认值
+        if (activity.getStartTime() == null) {
+            activity.setStartTime(LocalDateTime.now());
+        }
+        if (activity.getEndTime() == null) {
+            // 抽奖活动用开奖时间作为结束时间，否则默认7天后
+            activity.setEndTime(activity.getDrawTime() != null
+                    ? activity.getDrawTime()
+                    : LocalDateTime.now().plusDays(7));
+        }
         log.info("创建活动: merchantId={}", merchantId);
         activityMapper.insert(activity);
         return R.ok(activity);
@@ -140,6 +148,29 @@ public class MerchantActivityController {
         }
         activity.setStatus(0);
         activityMapper.updateById(activity);
+        return R.ok();
+    }
+
+    /**
+     * 删除活动（逻辑删除）
+     * 进行中的活动不允许删除
+     *
+     * @param id 活动ID
+     * @return 操作结果
+     */
+    @DeleteMapping("/{id}")
+    @Operation(summary = "删除活动", description = "商家删除活动，逻辑删除，进行中的活动不可删除")
+    public R<Void> deleteActivity(@Parameter(description = "活动ID") @PathVariable Long id) {
+        log.info("删除活动: id={}", id);
+        Activity activity = activityMapper.selectById(id);
+        if (activity == null) {
+            throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
+        }
+        // 进行中的活动不允许删除
+        if (activity.getStatus() != null && activity.getStatus() == 2) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "进行中的活动不允许删除");
+        }
+        activityMapper.deleteById(id);
         return R.ok();
     }
 }

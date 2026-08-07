@@ -29,13 +29,27 @@
     <el-card shadow="never">
       <el-table v-loading="loading" :data="tableData" border stripe>
         <el-table-column label="活动名称" prop="title" min-width="180" show-overflow-tooltip />
-        <el-table-column label="类型" width="100">
-          <template #default="{ row }">{{ typeText(row.type) }}</template>
-        </el-table-column>
-        <el-table-column label="时间" width="320">
+        <el-table-column label="类型" width="110" align="center">
           <template #default="{ row }">
-            <div>{{ formatDateTime(row.activityStartTime) }}</div>
-            <div class="text-secondary">至 {{ formatDateTime(row.activityEndTime) }}</div>
+            <el-tag :type="row.type === 2 ? 'danger' : 'primary'" size="small">
+              {{ typeText(row.type) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="时间" width="340">
+          <template #default="{ row }">
+            <!-- 抽奖活动：显示报名时间 + 开奖时间 -->
+            <template v-if="row.type === 2">
+              <div>报名: {{ formatDateTime(row.enrollStartTime) }}</div>
+              <div class="text-secondary">至 {{ formatDateTime(row.enrollEndTime) }}</div>
+              <div v-if="row.drawTime" class="text-secondary">开奖: {{ formatDateTime(row.drawTime) }}</div>
+              <div v-else class="text-secondary">开奖时间未设置</div>
+            </template>
+            <!-- 赛事活动：显示活动时间 -->
+            <template v-else>
+              <div>{{ formatDateTime(row.activityStartTime) }}</div>
+              <div class="text-secondary">至 {{ formatDateTime(row.activityEndTime) }}</div>
+            </template>
           </template>
         </el-table-column>
         <el-table-column label="报名人数" width="120" align="center">
@@ -160,7 +174,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { onMounted, onActivated, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Plus } from '@element-plus/icons-vue'
@@ -172,6 +186,8 @@ import {
   getWinners,
   countRegistrations,
   ActivityStatus,
+  ACTIVITY_TYPE,
+  ACTIVITY_TYPE_TEXT,
   type Activity,
   type ActivityQuery,
   type WinnerVO
@@ -207,13 +223,8 @@ const query = reactive<ActivityQuery>({
 })
 
 // 活动类型文案
-const TYPE_TEXT: Record<string, string> = {
-  tournament: '赛事',
-  gathering: '聚会',
-  release: '发售后'
-}
-function typeText(type: string): string {
-  return TYPE_TEXT[type] || type
+function typeText(type: number): string {
+  return ACTIVITY_TYPE_TEXT[type] || '未知'
 }
 
 // 查询活动列表
@@ -243,7 +254,7 @@ function goCreate(): void {
   router.push('/activity/create')
 }
 
-function goEdit(id: number): void {
+function goEdit(id: string): void {
   router.push(`/activity/edit/${id}`)
 }
 
@@ -326,6 +337,9 @@ async function handleViewWinners(row: Activity): Promise<void> {
 }
 
 onMounted(loadData)
+
+// keep-alive组件被激活时重新加载数据（如从创建页返回）
+onActivated(loadData)
 </script>
 
 <style scoped lang="scss">
