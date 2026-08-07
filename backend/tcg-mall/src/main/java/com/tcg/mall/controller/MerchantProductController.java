@@ -96,11 +96,24 @@ public class MerchantProductController {
      * @param product 商品信息
      * @return 创建的商品
      */
-    @PostMapping("/")
+    @PostMapping("")
     @Operation(summary = "创建商品", description = "商家创建新商品")
     public R<Product> createProduct(@RequestBody Product product) {
         Long merchantId = UserContext.getUserId();
         product.setMerchantId(merchantId);
+        // 设置默认值，避免数据库NOT NULL约束报错
+        if (product.getStatus() == null) {
+            product.setStatus(1);
+        }
+        if (product.getIsMultiSpec() == null) {
+            product.setIsMultiSpec(0);
+        }
+        if (product.getBasePrice() == null) {
+            product.setBasePrice(java.math.BigDecimal.ZERO);
+        }
+        if (product.getTotalStock() == null) {
+            product.setTotalStock(0);
+        }
         log.info("创建商品: merchantId={}", merchantId);
         productMapper.insert(product);
         return R.ok(product);

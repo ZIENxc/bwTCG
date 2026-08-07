@@ -57,7 +57,7 @@ Page({
       const records = data.records || data.list || [];
       const newList = records.map((item) => {
         return Object.assign({}, item, {
-          priceText: util.formatPrice(item.price)
+          priceText: util.formatPrice(item.basePrice)
         });
       });
       this.setData({

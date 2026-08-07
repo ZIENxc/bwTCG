@@ -2,12 +2,12 @@
 <view class="page" wx:if="{{detail}}">
   <!-- 图片轮播 -->
   <swiper class="swiper" indicator-dots="{{true}}" autoplay="{{true}}" circular="{{true}}" bindchange="onSwiperChange">
-    <swiper-item wx:for="{{detail.images || [detail]}}" wx:key="index">
+    <swiper-item wx:for="{{detail.images || [detail.coverImage]}}" wx:key="index">
       <image
         class="swiper-img"
-        src="{{item.url || item.coverUrl}}"
+        src="{{item.url || item}}"
         mode="aspectFill"
-        data-url="{{item.url || item.coverUrl}}"
+        data-url="{{item.url || item}}"
         bindtap="onPreviewImage"
       />
     </swiper-item>
@@ -22,7 +22,7 @@
     <view class="title">{{detail.name}}</view>
     <view class="sub-info">
       <text>销量 {{detail.sales || 0}}</text>
-      <text>库存 {{detail.stock || 0}}</text>
+      <text>库存 {{detail.totalStock || 0}}</text>
     </view>
   </view>
 
@@ -59,7 +59,7 @@
 <view class="spec-mask" wx:if="{{showSpecPanel}}" bindtap="onClosePanel"></view>
 <view class="spec-panel {{showSpecPanel ? 'show' : ''}}" wx:if="{{showSpecPanel}}">
   <view class="panel-header">
-    <image class="panel-cover" src="{{detail.coverUrl}}" mode="aspectFill" />
+    <image class="panel-cover" src="{{detail.coverImage}}" mode="aspectFill" />
     <view class="panel-info">
       <view class="panel-price">￥{{priceText}}</view>
       <view class="panel-selected">{{selectedSpecText || '请选择规格'}}</view>

@@ -76,7 +76,7 @@ Page({
     const list = (data && data.records) || (data && data.list) || [];
     return list.map((item) => {
       return Object.assign({}, item, {
-        priceText: util.formatPrice(item.price)
+        priceText: util.formatPrice(item.basePrice)
       });
     });
   },

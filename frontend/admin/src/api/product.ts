@@ -28,33 +28,34 @@ export interface ProductQuery extends PageQuery {
   category?: ProductCategory
 }
 
-/** 商品实体 */
+/** 商品实体（对应后端 Product 实体） */
 export interface Product {
-  id: number
+  id: string
+  merchantId?: string
+  categoryId?: number
   name: string
-  category: ProductCategory
-  description?: string
   coverImage?: string
   images?: string[]
-  price: number
-  stock: number
-  sales: number
+  description?: string
+  basePrice: number
+  totalStock: number
   status: number
-  specs?: ProductSpec[]
-  createdAt: number
+  isMultiSpec?: number
+  createdAt?: string
+  updatedAt?: string
 }
 
-/** 创建/编辑商品入参 */
+/** 创建/编辑商品入参（字段名与后端 Product 实体对齐） */
 export interface ProductForm {
-  id?: number
+  id?: string
   name: string
-  category: ProductCategory
+  categoryId?: number
   description?: string
   coverImage?: string
   images?: string[]
-  price: number
-  stock: number
-  specs?: ProductSpec[]
+  basePrice: number
+  totalStock: number
+  isMultiSpec?: number
 }
 
 /** 分页查询商品列表 */
@@ -67,7 +68,7 @@ export function getProductList(params: ProductQuery) {
 }
 
 /** 获取商品详情 */
-export function getProductDetail(id: number) {
+export function getProductDetail(id: string) {
   return request<Product>({
     url: `/merchant/product/${id}`,
     method: 'get'
@@ -76,7 +77,7 @@ export function getProductDetail(id: number) {
 
 /** 创建商品 */
 export function createProduct(data: ProductForm) {
-  return request<number>({
+  return request<Product>({
     url: '/merchant/product',
     method: 'post',
     data
@@ -84,7 +85,7 @@ export function createProduct(data: ProductForm) {
 }
 
 /** 更新商品 */
-export function updateProduct(id: number, data: ProductForm) {
+export function updateProduct(id: string, data: ProductForm) {
   return request<void>({
     url: `/merchant/product/${id}`,
     method: 'put',
@@ -93,7 +94,7 @@ export function updateProduct(id: number, data: ProductForm) {
 }
 
 /** 上架/下架商品 */
-export function updateProductStatus(id: number, status: ProductStatus) {
+export function updateProductStatus(id: string, status: ProductStatus) {
   return request<void>({
     url: `/merchant/product/${id}/status`,
     method: 'put',
@@ -102,7 +103,7 @@ export function updateProductStatus(id: number, status: ProductStatus) {
 }
 
 /** 删除商品 */
-export function deleteProduct(id: number) {
+export function deleteProduct(id: string) {
   return request<void>({
     url: `/merchant/product/${id}`,
     method: 'delete'

@@ -84,6 +84,20 @@ const submitting = ref(false)
 
 const isEdit = computed(() => !!route.params.id)
 
+/** 分类字符串与ID的映射 */
+const CATEGORY_ID_MAP: Record<ProductCategory, number> = {
+  card: 1,
+  accessory: 2,
+  booster: 3,
+  other: 4
+}
+const ID_CATEGORY_MAP: Record<number, ProductCategory> = {
+  1: 'card',
+  2: 'accessory',
+  3: 'booster',
+  4: 'other'
+}
+
 const form = reactive<{
   name: string
   category: ProductCategory
@@ -114,15 +128,15 @@ const rules: FormRules = {
 // 编辑模式加载详情
 async function loadDetail(): Promise<void> {
   if (!isEdit.value) return
-  const data = await getProductDetail(Number(route.params.id))
+  const data = await getProductDetail(route.params.id as string)
   form.name = data.name
-  form.category = data.category
+  form.category = data.categoryId ? (ID_CATEGORY_MAP[data.categoryId] || 'other') : 'other'
   form.coverImage = data.coverImage || ''
   form.images = data.images || []
-  form.priceYuan = Number(formatPrice(data.price))
-  form.stock = data.stock
+  form.priceYuan = Number(formatPrice(data.basePrice))
+  form.stock = data.totalStock
   form.description = data.description || ''
-  form.specs = data.specs || []
+  form.specs = []
 }
 
 // 提交保存
@@ -134,16 +148,16 @@ async function handleSubmit(): Promise<void> {
     try {
       const payload: ProductForm = {
         name: form.name,
-        category: form.category,
+        categoryId: CATEGORY_ID_MAP[form.category],
         coverImage: form.coverImage,
         images: form.images,
-        price: yuanToFen(form.priceYuan),
-        stock: form.stock,
+        basePrice: yuanToFen(form.priceYuan),
+        totalStock: form.stock,
         description: form.description,
-        specs: form.specs
+        isMultiSpec: form.specs.length > 0 ? 1 : 0
       }
       if (isEdit.value) {
-        await updateProduct(Number(route.params.id), payload)
+        await updateProduct(route.params.id as string, payload)
         ElMessage.success('更新成功')
       } else {
         await createProduct(payload)

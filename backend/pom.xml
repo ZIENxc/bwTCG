@@ -48,7 +48,6 @@
         <commons-lang3.version>3.14.0</commons-lang3.version>
         <bcrypt.version>0.10.2</bcrypt.version>
         <okhttp.version>4.12.0</okhttp.version>
-        <jackson.version>2.16.0</jackson.version>
         <knife4j.version>4.4.0</knife4j.version>
 
         <!-- 腾讯云SDK版本 -->
@@ -211,17 +210,7 @@
                 <version>${okhttp.version}</version>
             </dependency>
 
-            <!-- Jackson JSON处理 -->
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-databind</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.datatype</groupId>
-                <artifactId>jackson-datatype-jsr310</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
+            <!-- Jackson JSON处理（版本由Spring Boot BOM统一管理） -->
 
             <!-- 腾讯云SDK -->
             <dependency>

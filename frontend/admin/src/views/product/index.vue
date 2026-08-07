@@ -39,13 +39,12 @@
         </el-table-column>
         <el-table-column label="商品名称" prop="name" min-width="180" show-overflow-tooltip />
         <el-table-column label="分类" width="100">
-          <template #default="{ row }">{{ CATEGORY_TEXT[row.category] || row.category }}</template>
+          <template #default="{ row }">{{ categoryIdText(row.categoryId) }}</template>
         </el-table-column>
         <el-table-column label="价格" width="120" align="right">
-          <template #default="{ row }">¥{{ formatPrice(row.price) }}</template>
+          <template #default="{ row }">¥{{ formatPrice(row.basePrice) }}</template>
         </el-table-column>
-        <el-table-column label="库存" prop="stock" width="100" align="center" />
-        <el-table-column label="销量" prop="sales" width="100" align="center" />
+        <el-table-column label="库存" prop="totalStock" width="100" align="center" />
         <el-table-column label="状态" width="100" align="center">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'info'">
@@ -79,7 +78,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { onMounted, onActivated, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Plus } from '@element-plus/icons-vue'
@@ -99,11 +98,22 @@ const loading = ref(false)
 const tableData = ref<Product[]>([])
 const total = ref(0)
 
+/** 分类ID与文案的映射 */
+const CATEGORY_ID_TEXT: Record<number, string> = {
+  1: '单卡',
+  2: '配件',
+  3: '补充包',
+  4: '其他'
+}
 const CATEGORY_TEXT: Record<string, string> = {
   card: '单卡',
   accessory: '配件',
   booster: '补充包',
   other: '其他'
+}
+
+function categoryIdText(categoryId?: number): string {
+  return categoryId ? (CATEGORY_ID_TEXT[categoryId] || '其他') : '其他'
 }
 
 const query = reactive<ProductQuery>({
@@ -141,7 +151,7 @@ function goCreate(): void {
   router.push('/product/create')
 }
 
-function goEdit(id: number): void {
+function goEdit(id: string): void {
   router.push(`/product/edit/${id}`)
 }
 
@@ -166,6 +176,9 @@ async function handleDelete(row: Product): Promise<void> {
 }
 
 onMounted(loadData)
+
+// keep-alive组件被激活时重新加载数据
+onActivated(loadData)
 </script>
 
 <style scoped lang="scss">

@@ -2,10 +2,12 @@ package com.tcg.common.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * 商品实体类
@@ -17,7 +19,7 @@ import java.math.BigDecimal;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("product")
+@TableName(value = "product", autoResultMap = true)
 public class Product extends BaseEntity {
 
     /**
@@ -45,10 +47,10 @@ public class Product extends BaseEntity {
     private String coverImage;
 
     /**
-     * 商品图片（JSON数组）
+     * 商品图片（JSON数组，自动与List<String>互转）
      */
-    @TableField("images")
-    private String images;
+    @TableField(value = "images", typeHandler = JacksonTypeHandler.class)
+    private List<String> images;
 
     /**
      * 商品描述

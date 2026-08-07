@@ -44,7 +44,7 @@ Page({
       this.setData({
         detail: detail,
         specs: specs,
-        priceText: util.formatPrice(detail.price)
+        priceText: util.formatPrice(detail.basePrice)
       });
     }).catch(() => {}).finally(() => {
       this.setData({ loading: false });
@@ -216,7 +216,7 @@ Page({
       quantity: this.data.quantity,
       name: detail.name,
       coverUrl: detail.coverUrl,
-      price: detail.price,
+      price: detail.basePrice,
       specText: this.data.selectedSpecText
     };
     // 通过缓存传递给订单确认页
