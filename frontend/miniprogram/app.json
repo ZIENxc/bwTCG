@@ -18,17 +18,17 @@
     "pages/order/detail/detail"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#1a1a1a",
+    "navigationBarBackgroundColor": "#0d0e12",
     "navigationBarTextStyle": "white",
     "navigationBarTitleText": "TCG卡牌店",
-    "backgroundColor": "#1a1a1a",
+    "backgroundColor": "#0d0e12",
     "backgroundTextStyle": "light",
     "enablePullDownRefresh": false
   },
   "tabBar": {
-    "color": "#999999",
-    "selectedColor": "#e6a23c",
-    "backgroundColor": "#1a1a1a",
+    "color": "#8d8e94",
+    "selectedColor": "#f2bd5b",
+    "backgroundColor": "#121319",
     "borderStyle": "black",
     "list": [
       {

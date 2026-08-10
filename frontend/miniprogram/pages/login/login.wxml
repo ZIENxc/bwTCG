@@ -1,13 +1,17 @@
 <!-- login.wxml 登录页 -->
 <view class="login-page">
   <view class="logo-area">
-    <view class="logo">🃏</view>
+    <view class="logo">
+      <view class="logo-card logo-card-back"></view>
+      <view class="logo-card logo-card-front"><text>TCG</text></view>
+    </view>
+    <view class="eyebrow">BLACKWOOD CARD CLUB</view>
     <view class="brand">TCG 卡牌店</view>
     <view class="slogan">集换 · 竞技 · 收藏</view>
   </view>
 
   <view class="action-area">
-    <button class="btn btn-primary btn-block" bindtap="onWxLogin" loading="{{loading}}" disabled="{{loading}}">
+    <button class="btn btn-primary btn-block login-btn" bindtap="onWxLogin" loading="{{loading}}" disabled="{{loading}}">
       微信一键登录
     </button>
     <view class="skip" bindtap="onSkip">暂不登录</view>

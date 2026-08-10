@@ -14,17 +14,17 @@ Page({
     points: 0,
     // 订单快捷入口
     orderEntries: [
-      { status: 0, icon: '💰', text: '待付款' },
-      { status: 1, icon: '📦', text: '待发货' },
-      { status: 2, icon: '🚚', text: '待收货' },
-      { status: 3, icon: '✅', text: '已完成' }
+      { status: 0, icon: '付', tone: 'gold', text: '待付款' },
+      { status: 1, icon: '发', tone: 'blue', text: '待发货' },
+      { status: 2, icon: '收', tone: 'purple', text: '待收货' },
+      { status: 3, icon: '成', tone: 'green', text: '已完成' }
     ],
     // 功能入口
     funcEntries: [
-      { icon: '🎫', text: '我的报名', path: '/pages/activity/list/list' },
-      { icon: '📋', text: '我的订单', path: '/pages/order/list/list' },
-      { icon: '📊', text: '积分排行', path: '/pages/activity/ranking/ranking' },
-      { icon: '🛒', text: '购物车', path: '/pages/cart/cart' }
+      { icon: '报', text: '我的报名', desc: '查看已报名的赛事', path: '/pages/activity/list/list' },
+      { icon: '单', text: '我的订单', desc: '管理购买与配送', path: '/pages/order/list/list' },
+      { icon: '榜', text: '积分排行', desc: '查看本店玩家排名', path: '/pages/activity/ranking/ranking' },
+      { icon: '车', text: '购物车', desc: '查看待结算商品', path: '/pages/cart/cart' }
     ]
   },
 

@@ -8,7 +8,7 @@
       bindtap="toggleFilter"
     >
       <text>时间</text>
-      <text class="arrow">▼</text>
+      <text class="arrow">⌄</text>
     </view>
     <view
       class="filter-item {{activeFilter === 'format' ? 'active' : ''}}"
@@ -16,7 +16,7 @@
       bindtap="toggleFilter"
     >
       <text>赛制</text>
-      <text class="arrow">▼</text>
+      <text class="arrow">⌄</text>
     </view>
     <view
       class="filter-item {{activeFilter === 'distance' ? 'active' : ''}}"
@@ -24,7 +24,7 @@
       bindtap="toggleFilter"
     >
       <text>距离</text>
-      <text class="arrow">▼</text>
+      <text class="arrow">⌄</text>
     </view>
   </view>
 

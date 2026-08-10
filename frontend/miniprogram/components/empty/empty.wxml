@@ -1,5 +1,9 @@
 <!-- empty.wxml 空状态 -->
 <view class="empty">
-  <view class="empty-icon">📭</view>
+  <view class="empty-art">
+    <view class="empty-card empty-card-back"></view>
+    <view class="empty-card empty-card-front"><text>TCG</text></view>
+  </view>
   <view class="empty-text">{{text}}</view>
+  <view class="empty-hint">换个条件试试吧</view>
 </view>

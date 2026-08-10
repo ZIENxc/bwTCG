@@ -13,12 +13,13 @@ Page({
     activityList: [],
     // 热门商品列表
     productList: [],
+    skeletonItems: [1, 2],
     // 快速入口
     quickEntries: [
-      { icon: '🏆', text: '赛事活动', path: '/pages/activity/list/list' },
-      { icon: '🛒', text: '卡牌商城', path: '/pages/product/list/list' },
-      { icon: '📊', text: '积分排行', path: '/pages/activity/ranking/ranking' },
-      { icon: '📍', text: '活动签到', path: '/pages/activity/checkin/checkin' }
+      { icon: '赛', tone: 'gold', text: '赛事活动', path: '/pages/activity/list/list' },
+      { icon: '商', tone: 'blue', text: '卡牌商城', path: '/pages/product/list/list' },
+      { icon: '榜', tone: 'purple', text: '积分排行', path: '/pages/activity/ranking/ranking' },
+      { icon: '签', tone: 'green', text: '活动签到', path: '/pages/activity/checkin/checkin' }
     ],
     loading: false
   },

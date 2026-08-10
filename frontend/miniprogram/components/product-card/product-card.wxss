@@ -1,9 +1,17 @@
 /* product-card.wxss 商品卡片样式 */
 .product-card {
-  background-color: var(--bg-card);
-  border-radius: 16rpx;
+  background: linear-gradient(145deg, var(--bg-card), var(--bg-elevated));
+  border: 1rpx solid var(--border-color);
+  border-radius: 24rpx;
   overflow: hidden;
-  margin-bottom: 20rpx;
+  margin-bottom: 24rpx;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.product-card-active {
+  transform: translateY(3rpx) scale(0.985);
+  opacity: 0.88;
 }
 
 .cover-wrap {
@@ -18,19 +26,52 @@
   background-color: #3a3a3a;
 }
 
+.cover-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 35%, #38301f, #171920 68%);
+}
+
+.placeholder-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 116rpx;
+  height: 156rpx;
+  border: 2rpx solid rgba(242, 189, 91, 0.42);
+  border-radius: 14rpx;
+  color: var(--accent);
+  font-size: 22rpx;
+  font-weight: 700;
+  letter-spacing: 3rpx;
+  box-shadow: inset 0 0 0 8rpx rgba(242, 189, 91, 0.04);
+}
+
+.cover-shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64rpx;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.28));
+}
+
 .sold-out {
   position: absolute;
   right: 16rpx;
   bottom: 16rpx;
   padding: 4rpx 12rpx;
-  border-radius: 8rpx;
+  border-radius: 999rpx;
   font-size: 22rpx;
   color: #fff;
   background-color: var(--danger);
 }
 
 .info {
-  padding: 16rpx 20rpx 20rpx;
+  padding: 18rpx 20rpx 22rpx;
 }
 
 .title {

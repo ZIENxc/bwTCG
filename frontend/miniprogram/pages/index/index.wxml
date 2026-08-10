@@ -2,8 +2,20 @@
 <view class="page">
   <!-- 顶部 Banner -->
   <view class="banner">
-    <view class="banner-title">TCG 卡牌店</view>
-    <view class="banner-sub">集换 · 竞技 · 收藏</view>
+    <view class="banner-glow"></view>
+    <view class="banner-content">
+      <view class="banner-eyebrow">BLACKWOOD CARD CLUB</view>
+      <view class="banner-title">发现你的下一张王牌</view>
+      <view class="banner-sub">集换 · 竞技 · 收藏</view>
+      <view class="banner-tags">
+        <text>本周赛事</text>
+        <text>正版卡牌</text>
+      </view>
+    </view>
+    <view class="card-deck" aria-hidden="true">
+      <view class="deck-card deck-back"></view>
+      <view class="deck-card deck-front"><text>TCG</text></view>
+    </view>
   </view>
 
   <!-- 快速入口 -->
@@ -14,8 +26,9 @@
       wx:key="text"
       data-path="{{item.path}}"
       bindtap="onQuickEntry"
+      hover-class="quick-item-active"
     >
-      <view class="quick-icon">{{item.icon}}</view>
+      <view class="quick-icon quick-icon-{{item.tone}}">{{item.icon}}</view>
       <view class="quick-text">{{item.text}}</view>
     </view>
   </view>
@@ -23,10 +36,13 @@
   <!-- 推荐活动 -->
   <view class="section">
     <view class="section-header">
-      <text class="title-md">推荐活动</text>
-      <text class="more" bindtap="goActivityList">更多 ></text>
+      <view class="section-title"><text class="section-mark"></text><text class="title-md">推荐活动</text></view>
+      <text class="more" bindtap="goActivityList">查看全部 <text class="chevron">›</text></text>
     </view>
-    <block wx:if="{{activityList.length > 0}}">
+    <view class="skeleton-card" wx:if="{{loading && activityList.length === 0}}">
+      <view class="skeleton skeleton-cover"></view><view class="skeleton-lines"><view class="skeleton line-lg"></view><view class="skeleton line-md"></view><view class="skeleton line-sm"></view></view>
+    </view>
+    <block wx:elif="{{activityList.length > 0}}">
       <activity-card wx:for="{{activityList}}" wx:key="id" item="{{item}}"></activity-card>
     </block>
     <empty wx:else text="暂无活动"></empty>
@@ -35,10 +51,13 @@
   <!-- 热门商品 -->
   <view class="section">
     <view class="section-header">
-      <text class="title-md">热门商品</text>
-      <text class="more" bindtap="goProductList">更多 ></text>
+      <view class="section-title"><text class="section-mark"></text><text class="title-md">热门商品</text></view>
+      <text class="more" bindtap="goProductList">查看全部 <text class="chevron">›</text></text>
     </view>
-    <block wx:if="{{productList.length > 0}}">
+    <view class="product-grid" wx:if="{{loading && productList.length === 0}}">
+      <view class="grid-item skeleton-product" wx:for="{{skeletonItems}}" wx:key="*this"><view class="skeleton product-cover"></view><view class="skeleton product-line"></view><view class="skeleton product-price"></view></view>
+    </view>
+    <block wx:elif="{{productList.length > 0}}">
       <view class="product-grid">
         <view class="grid-item" wx:for="{{productList}}" wx:key="id">
           <product-card item="{{item}}"></product-card>

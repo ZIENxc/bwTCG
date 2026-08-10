@@ -1,7 +1,11 @@
 <!-- product-card.wxml 商品卡片 -->
-<view class="product-card" bindtap="onTap">
+<view class="product-card" bindtap="onTap" hover-class="product-card-active">
   <view class="cover-wrap">
-    <image class="cover" src="{{item.coverImage || '/images/placeholder.png'}}" mode="aspectFill" />
+    <image class="cover" wx:if="{{item.coverImage}}" src="{{item.coverImage}}" mode="aspectFill" />
+    <view class="cover-placeholder" wx:else>
+      <view class="placeholder-ring"><text>TCG</text></view>
+    </view>
+    <view class="cover-shade"></view>
     <view class="sold-out" wx:if="{{item.totalStock !== undefined && item.totalStock <= 0}}">已售罄</view>
   </view>
   <view class="info">
@@ -12,7 +16,7 @@
         <text class="price-symbol">￥</text>
         <text class="price-value">{{item.priceText}}</text>
       </view>
-      <view class="sales" wx:if="{{item.sales !== undefined}}">已售{{item.sales}}</view>
+      <view class="sales" wx:if="{{item.sales !== undefined}}">已售 {{item.sales}}</view>
     </view>
   </view>
 </view>

@@ -3,7 +3,7 @@
   <!-- 搜索栏 -->
   <view class="search-bar">
     <view class="search-input-wrap">
-      <text class="search-icon">🔍</text>
+      <view class="search-icon"></view>
       <input
         class="search-input"
         placeholder="搜索卡牌、卡组..."
@@ -23,6 +23,7 @@
       wx:key="id"
       data-id="{{item.id}}"
       bindtap="onCategoryTap"
+      hover-class="category-active"
     >{{item.name}}</view>
   </scroll-view>
 
