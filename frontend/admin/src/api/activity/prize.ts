@@ -75,7 +75,7 @@ export function addPrize(data: PrizeForm) {
 }
 
 /** 修改奖品 */
-export function updatePrize(id: string, data: PrizeForm) {
+export function updatePrize(id: string, data: Partial<PrizeForm>) {
   return request<Prize>({
     url: `/merchant/lottery/prizes/${id}`,
     method: 'put',

@@ -15,7 +15,7 @@ public enum LotteryRecordStatus {
     /**
      * 已失效
      */
-    EXPIRED(0, "已失效"),
+    PENDING_DRAW(0, "待开奖"),
 
     /**
      * 待领取
@@ -30,7 +30,7 @@ public enum LotteryRecordStatus {
     /**
      * 已使用
      */
-    USED(3, "已使用");
+    NOT_WON(3, "未中奖");
 
     private final Integer code;
     private final String description;

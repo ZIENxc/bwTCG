@@ -61,6 +61,11 @@ public class PrizeVO {
     private Integer sortOrder;
 
     /**
+     * 状态(0-禁用,1-启用)
+     */
+    private Integer status;
+
+    /**
      * 是否有库存
      */
     private Boolean hasStock;

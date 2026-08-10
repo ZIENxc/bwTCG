@@ -123,10 +123,11 @@ public interface LotteryService {
     /**
      * 查询活动已配置的奖品ID列表
      *
+     * @param merchantId 商家ID
      * @param activityId 活动ID
      * @return 奖品ID列表
      */
-    List<Long> getConfiguredPrizeIds(Long activityId);
+    List<Long> getConfiguredPrizeIds(Long merchantId, Long activityId);
 
     /**
      * 查询用户抽奖达标状态

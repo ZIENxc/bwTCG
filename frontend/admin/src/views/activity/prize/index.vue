@@ -260,7 +260,7 @@ function handleReset(): void {
 // 状态变更
 async function handleStatusChange(row: Prize): Promise<void> {
   try {
-    await updatePrize(row.id!, { status: row.status } as PrizeForm)
+    await updatePrize(row.id!, { status: row.status })
     ElMessage.success('状态更新成功')
   } catch {
     // 恢复状态

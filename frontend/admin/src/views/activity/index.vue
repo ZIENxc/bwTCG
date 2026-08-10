@@ -42,7 +42,9 @@
             <template v-if="row.type === 2">
               <div>报名: {{ formatDateTime(row.enrollStartTime) }}</div>
               <div class="text-secondary">至 {{ formatDateTime(row.enrollEndTime) }}</div>
-              <div v-if="row.drawTime" class="text-secondary">开奖: {{ formatDateTime(row.drawTime) }}</div>
+              <div v-if="row.drawTime" class="text-secondary">
+                开奖: {{ formatDateTime(row.drawTime) }}
+              </div>
               <div v-else class="text-secondary">开奖时间未设置</div>
             </template>
             <!-- 赛事活动：显示活动时间 -->
@@ -54,7 +56,8 @@
         </el-table-column>
         <el-table-column label="报名人数" width="120" align="center">
           <template #default="{ row }">
-            {{ row.currentParticipants }}<span v-if="row.maxParticipants"> / {{ row.maxParticipants }}</span>
+            {{ row.currentParticipants
+            }}<span v-if="row.maxParticipants"> / {{ row.maxParticipants }}</span>
           </template>
         </el-table-column>
         <el-table-column label="抽奖场次" width="110" align="center">
@@ -76,33 +79,46 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="300" fixed="right">
+        <el-table-column label="操作" width="380" fixed="right">
           <template #default="{ row }">
             <div class="table-actions">
               <el-button size="small" @click="goEdit(row.id)">编辑</el-button>
               <el-button
-                v-if="row.lotteryDrawn === 1"
+                v-if="row.type === ACTIVITY_TYPE.LOTTERY && row.lotteryDrawn !== 1"
+                size="small"
+                type="primary"
+                @click="handleConfigurePrizes(row as Activity)"
+                >配置奖品</el-button
+              >
+              <el-button
+                v-if="row.type === ACTIVITY_TYPE.LOTTERY && row.lotteryDrawn === 1"
                 size="small"
                 type="success"
-                @click="handleViewWinners(row)"
-              >中奖名单</el-button>
+                @click="handleViewWinners(row as Activity)"
+                >中奖名单</el-button
+              >
               <el-button
-                v-else
+                v-else-if="row.type === ACTIVITY_TYPE.LOTTERY"
                 size="small"
                 type="warning"
-                @click="handleOpenLottery(row)"
-              >开奖</el-button>
+                @click="handleOpenLottery(row as Activity)"
+                >开奖</el-button
+              >
               <el-button
-                v-if="row.status === ActivityStatus.ENROLLING || row.status === ActivityStatus.ONGOING"
+                v-if="
+                  row.status === ActivityStatus.ENROLLING || row.status === ActivityStatus.ONGOING
+                "
                 size="small"
-                @click="handleCancel(row)"
-              >取消</el-button>
+                @click="handleCancel(row as Activity)"
+                >取消</el-button
+              >
               <el-button
                 size="small"
                 type="danger"
                 :disabled="row.status === ActivityStatus.ONGOING"
-                @click="handleDelete(row)"
-              >删除</el-button>
+                @click="handleDelete(row as Activity)"
+                >删除</el-button
+              >
             </div>
           </template>
         </el-table-column>
@@ -116,14 +132,78 @@
       />
     </el-card>
 
+    <!-- 活动奖品配置弹窗 -->
+    <el-dialog
+      v-model="prizeDialogVisible"
+      :title="`配置奖品 - ${currentActivity?.title || ''}`"
+      width="760px"
+      :close-on-click-modal="false"
+    >
+      <el-alert
+        title="每位参与者按中奖概率依次抽取一个奖品；全部奖品的概率总和不能超过 100%。"
+        type="info"
+        :closable="false"
+        show-icon
+        style="margin-bottom: 16px"
+      />
+      <el-table v-loading="prizeLoading" :data="availablePrizes" border max-height="420">
+        <el-table-column label="选择" width="70" align="center">
+          <template #default="{ row }">
+            <el-checkbox
+              :model-value="configuredPrizeIds.includes(String(row.id))"
+              @change="togglePrize(String(row.id), $event)"
+            >
+              <span class="sr-only">选择 {{ row.name }}</span>
+            </el-checkbox>
+          </template>
+        </el-table-column>
+        <el-table-column label="奖品名称" prop="name" min-width="160" />
+        <el-table-column label="等级" width="100" align="center">
+          <template #default="{ row }">{{ PRIZE_LEVEL_MAP[row.level] || '未知' }}</template>
+        </el-table-column>
+        <el-table-column label="库存" prop="stock" width="80" align="center" />
+        <el-table-column label="中奖概率" width="110" align="center">
+          <template #default="{ row }">{{ formatWinRate(row.winRate) }}</template>
+        </el-table-column>
+        <el-table-column label="状态" width="90" align="center">
+          <template #default="{ row }">
+            <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small">
+              {{ row.status === 1 ? '启用' : '禁用' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div class="probability-summary">
+        已选 {{ configuredPrizeIds.length }} 项，概率合计
+        <strong :class="{ 'text-danger': selectedProbability > 1 }">
+          {{ (selectedProbability * 100).toFixed(2) }}%
+        </strong>
+      </div>
+      <template #footer>
+        <el-button @click="prizeDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="prizeSaving" @click="savePrizeConfiguration">
+          保存配置
+        </el-button>
+      </template>
+    </el-dialog>
+
     <!-- 开奖结果弹窗 -->
-    <el-dialog v-model="lotteryDialogVisible" title="开奖结果" width="600px" :close-on-click-modal="false">
+    <el-dialog
+      v-model="lotteryDialogVisible"
+      title="开奖结果"
+      width="600px"
+      :close-on-click-modal="false"
+    >
       <div v-if="lotteryResult.length > 0">
         <el-descriptions :column="1" border>
-          <el-descriptions-item label="中奖人数">{{ lotteryResult.length }} 人</el-descriptions-item>
-          <el-descriptions-item label="开奖时间">{{ formatDateTime(Date.now()) }}</el-descriptions-item>
+          <el-descriptions-item label="中奖人数"
+            >{{ lotteryResult.length }} 人</el-descriptions-item
+          >
+          <el-descriptions-item label="开奖时间">{{
+            formatDateTime(Date.now())
+          }}</el-descriptions-item>
         </el-descriptions>
-        
+
         <el-table :data="lotteryResult" border stripe style="margin-top: 16px">
           <el-table-column type="index" label="序号" width="60" align="center" />
           <el-table-column label="中奖用户" prop="username" min-width="120" />
@@ -137,7 +217,7 @@
         </el-table>
       </div>
       <el-empty v-else description="暂无中奖记录" />
-      
+
       <template #footer>
         <el-button @click="lotteryDialogVisible = false">关闭</el-button>
       </template>
@@ -147,7 +227,7 @@
     <el-dialog v-model="winnersDialogVisible" title="中奖名单" width="700px">
       <div v-loading="winnersLoading">
         <el-empty v-if="!winnersLoading && winnersList.length === 0" description="暂无中奖记录" />
-        
+
         <el-table v-else :data="winnersList" border stripe>
           <el-table-column type="index" label="序号" width="60" align="center" />
           <el-table-column label="中奖用户" prop="username" min-width="120" />
@@ -165,7 +245,7 @@
           </el-table-column>
         </el-table>
       </div>
-      
+
       <template #footer>
         <el-button @click="winnersDialogVisible = false">关闭</el-button>
       </template>
@@ -174,9 +254,9 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onActivated, reactive, ref } from 'vue'
+import { computed, onMounted, onActivated, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElLoading, ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Plus } from '@element-plus/icons-vue'
 import {
   getActivityList,
@@ -199,11 +279,32 @@ import {
   ACTIVITY_STATUS_TYPE
 } from '@/utils/format'
 import Pagination from '@/components/Pagination.vue'
+import {
+  configActivityPrizes,
+  getConfiguredPrizes,
+  listPrize,
+  PRIZE_LEVEL_MAP,
+  type Prize
+} from '@/api/activity/prize'
 
 const router = useRouter()
 const loading = ref(false)
 const tableData = ref<Activity[]>([])
 const total = ref(0)
+
+// 活动奖品配置
+const prizeDialogVisible = ref(false)
+const prizeLoading = ref(false)
+const prizeSaving = ref(false)
+const currentActivity = ref<Activity | null>(null)
+const availablePrizes = ref<Prize[]>([])
+const configuredPrizeIds = ref<string[]>([])
+const selectedProbability = computed(() => {
+  const selectedIds = new Set(configuredPrizeIds.value)
+  return availablePrizes.value
+    .filter((prize) => prize.id && selectedIds.has(String(prize.id)))
+    .reduce((sum, prize) => sum + Number(prize.winRate || 0), 0)
+})
 
 // 开奖相关
 const lotteryDialogVisible = ref(false)
@@ -215,7 +316,7 @@ const winnersLoading = ref(false)
 const winnersList = ref<WinnerVO[]>([])
 
 // 查询参数
-const query = reactive<ActivityQuery>({
+const query = reactive<ActivityQuery & { page: number; size: number }>({
   page: 1,
   size: 10,
   keyword: '',
@@ -258,6 +359,63 @@ function goEdit(id: string): void {
   router.push(`/activity/edit/${id}`)
 }
 
+function formatWinRate(winRate?: number): string {
+  return `${(Number(winRate || 0) * 100).toFixed(2)}%`
+}
+
+function togglePrize(prizeId: string, checked: unknown): void {
+  if (checked) {
+    if (!configuredPrizeIds.value.includes(prizeId)) {
+      configuredPrizeIds.value.push(prizeId)
+    }
+  } else {
+    configuredPrizeIds.value = configuredPrizeIds.value.filter((id) => id !== prizeId)
+  }
+}
+
+async function handleConfigurePrizes(row: Activity): Promise<void> {
+  currentActivity.value = row
+  prizeDialogVisible.value = true
+  prizeLoading.value = true
+  try {
+    const [prizePage, configuredIds] = await Promise.all([
+      listPrize({ page: 1, size: 1000 }),
+      getConfiguredPrizes(row.id)
+    ])
+    availablePrizes.value = prizePage.records || []
+    configuredPrizeIds.value = (configuredIds || []).map(String)
+  } finally {
+    prizeLoading.value = false
+  }
+}
+
+async function savePrizeConfiguration(): Promise<void> {
+  if (!currentActivity.value) return
+  if (selectedProbability.value > 1.000001) {
+    ElMessage.warning('所选奖品中奖概率总和不能超过 100%')
+    return
+  }
+  const selectedIds = new Set(configuredPrizeIds.value)
+  const unavailable = availablePrizes.value.filter(
+    (prize) =>
+      prize.id && selectedIds.has(String(prize.id)) && (prize.status !== 1 || prize.stock <= 0)
+  )
+  if (unavailable.length > 0) {
+    ElMessage.warning(
+      `请取消选择已禁用或无库存的奖品：${unavailable.map((item) => item.name).join('、')}`
+    )
+    return
+  }
+  prizeSaving.value = true
+  try {
+    await configActivityPrizes(currentActivity.value.id, configuredPrizeIds.value)
+    ElMessage.success('活动奖品配置已保存')
+    prizeDialogVisible.value = false
+  } finally {
+    prizeSaving.value = false
+  }
+}
+
 // 取消活动
 async function handleCancel(row: Activity): Promise<void> {
   try {
@@ -289,9 +447,16 @@ async function handleDelete(row: Activity): Promise<void> {
 // 开奖
 async function handleOpenLottery(row: Activity): Promise<void> {
   try {
+    const configuredIds = await getConfiguredPrizes(row.id)
+    if (!configuredIds || configuredIds.length === 0) {
+      ElMessage.warning('请先为该活动配置奖品')
+      await handleConfigurePrizes(row)
+      return
+    }
+
     // 先查询报名人数
     const registerCount = await countRegistrations(row.id)
-    
+
     if (registerCount === 0) {
       ElMessage.warning('暂无用户报名，无法开奖')
       return
@@ -303,15 +468,19 @@ async function handleOpenLottery(row: Activity): Promise<void> {
       { type: 'warning' }
     )
 
-    ElMessage.loading('正在开奖...', 0)
-    const result = await openLottery(row.id)
-    ElMessage.closeAll()
-    
+    const loadingInstance = ElLoading.service({ text: '正在开奖...' })
+    let result: WinnerVO[]
+    try {
+      result = await openLottery(row.id)
+    } finally {
+      loadingInstance.close()
+    }
+
     lotteryResult.value = result || []
     lotteryDialogVisible.value = true
-    
+
     ElMessage.success(`开奖完成！共产生 ${result?.length || 0} 位中奖者`)
-    
+
     // 刷新活动列表
     loadData()
   } catch (err: any) {
@@ -325,7 +494,7 @@ async function handleOpenLottery(row: Activity): Promise<void> {
 async function handleViewWinners(row: Activity): Promise<void> {
   winnersLoading.value = true
   winnersDialogVisible.value = true
-  
+
   try {
     const winners = await getWinners(row.id)
     winnersList.value = winners || []
@@ -352,5 +521,27 @@ onActivated(loadData)
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+}
+
+.probability-summary {
+  margin-top: 12px;
+  text-align: right;
+  color: $color-text-secondary;
+}
+
+.text-danger {
+  color: #f56c6c;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 </style>

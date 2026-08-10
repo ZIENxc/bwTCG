@@ -138,7 +138,8 @@ public class MerchantLotteryController {
     public R<List<Long>> getConfiguredPrizes(
             @Parameter(description = "活动ID")
             @PathVariable Long activityId) {
-        return R.ok(lotteryService.getConfiguredPrizeIds(activityId));
+        Long merchantId = UserContext.getUserId();
+        return R.ok(lotteryService.getConfiguredPrizeIds(merchantId, activityId));
     }
 
     /**
@@ -156,7 +157,7 @@ public class MerchantLotteryController {
             @RequestBody List<Long> prizeIds) {
         Long merchantId = UserContext.getUserId();
         log.info("配置活动奖品: merchantId={}, activityId={}, prizeCount={}",
-                merchantId, activityId, prizeIds.size());
+                merchantId, activityId, prizeIds == null ? 0 : prizeIds.size());
         lotteryService.configActivityPrizes(merchantId, activityId, prizeIds);
         return R.ok();
     }

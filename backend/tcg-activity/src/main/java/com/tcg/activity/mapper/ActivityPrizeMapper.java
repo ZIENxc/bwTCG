@@ -3,6 +3,7 @@ package com.tcg.activity.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.tcg.activity.entity.ActivityPrize;
 import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -18,6 +19,17 @@ import java.util.List;
  */
 @Mapper
 public interface ActivityPrizeMapper extends BaseMapper<ActivityPrize> {
+
+    /**
+     * 新增活动奖品关联。
+     * 关联表没有update_time字段，因此使用与表结构一致的专用SQL。
+     *
+     * @param activityId 活动ID
+     * @param prizeId    奖品ID
+     */
+    @Insert("INSERT INTO activity_prize (activity_id, prize_id, create_time, deleted) "
+            + "VALUES (#{activityId}, #{prizeId}, NOW(), 0)")
+    void insertAssociation(@Param("activityId") Long activityId, @Param("prizeId") Long prizeId);
 
     /**
      * 根据活动ID查询奖品ID列表

@@ -3,7 +3,6 @@ package com.tcg.activity.service.impl;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.tcg.activity.dto.PrizeDTO;
-import com.tcg.activity.entity.ActivityPrize;
 import com.tcg.activity.entity.LotteryPrize;
 import com.tcg.activity.entity.LotteryRecord;
 import com.tcg.activity.enums.LotteryRecordStatus;
@@ -167,43 +166,33 @@ public class LotteryServiceImpl implements LotteryService {
         List<LotteryRecord> shuffledRegistrations = new ArrayList<>(registrations);
         Collections.shuffle(shuffledRegistrations, random);
 
-        int registrationIndex = 0;
-
-        // 按奖品等级从高到低发放
+        // 按奖品等级从高到低计算累计中奖概率
         List<LotteryPrize> sortedPrizes = prizes.stream()
                 .sorted(Comparator.comparing(LotteryPrize::getLevel))
                 .collect(Collectors.toList());
 
-        for (LotteryPrize prize : sortedPrizes) {
-            int prizeStock = prize.getStock();
-            int winnersForThisPrize = Math.min(prizeStock, shuffledRegistrations.size() - registrationIndex);
-
-            for (int i = 0; i < winnersForThisPrize && registrationIndex < shuffledRegistrations.size(); i++) {
-                LotteryRecord registration = shuffledRegistrations.get(registrationIndex);
-
-                // 更新原报名记录为中奖状态
-                registration.setType(2); // 中奖记录
-                registration.setStatus(1); // 中奖待领取
-                registration.setPrizeId(prize.getId());
-                registration.setPrizeName(prize.getName());
-                registration.setPrizeImage(prize.getImage());
-                registration.setWinTime(winTime);
+        for (LotteryRecord registration : shuffledRegistrations) {
+            LotteryPrize wonPrize = selectPrize(sortedPrizes, random);
+            if (wonPrize == null) {
+                registration.setStatus(LotteryRecordStatus.NOT_WON.getCode());
                 recordMapper.updateById(registration);
-
-                // 扣减库存
-                prize.setStock(prize.getStock() - 1);
-                prizeMapper.updateById(prize);
-
-                // 构建中奖VO
-                WinnerVO winner = convertToWinnerVO(registration, prize);
-                winners.add(winner);
-
-                registrationIndex++;
+                continue;
             }
 
-            if (registrationIndex >= shuffledRegistrations.size()) {
-                break;
-            }
+            // 更新原报名记录为中奖状态，并保存奖品快照
+            registration.setType(2);
+            registration.setStatus(LotteryRecordStatus.PENDING_CLAIM.getCode());
+            registration.setPrizeId(wonPrize.getId());
+            registration.setPrizeName(wonPrize.getName());
+            registration.setPrizeImage(wonPrize.getImage());
+            registration.setWinTime(winTime);
+            recordMapper.updateById(registration);
+
+            // 扣减库存；后续参与者不会再抽到库存为0的奖品
+            wonPrize.setStock(wonPrize.getStock() - 1);
+            prizeMapper.updateById(wonPrize);
+
+            winners.add(convertToWinnerVO(registration, wonPrize));
         }
 
         // 6. 标记活动已开奖
@@ -411,24 +400,40 @@ public class LotteryServiceImpl implements LotteryService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void configActivityPrizes(Long merchantId, Long activityId, List<Long> prizeIds) {
+        Activity activity = requireMerchantLotteryActivity(merchantId, activityId);
+        if (activity.getLotteryDrawn() != null && activity.getLotteryDrawn() == 1) {
+            throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN);
+        }
+
+        List<Long> distinctPrizeIds = prizeIds == null
+                ? Collections.emptyList()
+                : new ArrayList<>(new LinkedHashSet<>(prizeIds));
+        BigDecimal totalWinRate = BigDecimal.ZERO;
+        for (Long prizeId : distinctPrizeIds) {
+            LotteryPrize prize = prizeMapper.selectById(prizeId);
+            if (prize == null || !merchantId.equals(prize.getMerchantId())) {
+                throw new BusinessException(ResultCode.PRIZE_NOT_EXIST);
+            }
+            BigDecimal winRate = prize.getWinRate() == null ? BigDecimal.ZERO : prize.getWinRate();
+            if (winRate.compareTo(BigDecimal.ZERO) < 0 || winRate.compareTo(BigDecimal.ONE) > 0) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "单个奖品中奖概率必须在0%到100%之间");
+            }
+            totalWinRate = totalWinRate.add(winRate);
+        }
+        if (totalWinRate.compareTo(BigDecimal.ONE) > 0) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "活动奖品中奖概率总和不能超过100%");
+        }
+
         activityPrizeMapper.deleteByActivityId(activityId);
 
-        if (prizeIds != null && !prizeIds.isEmpty()) {
-            List<ActivityPrize> associations = new ArrayList<>();
-            for (Long prizeId : prizeIds) {
-                ActivityPrize ap = new ActivityPrize();
-                ap.setActivityId(activityId);
-                ap.setPrizeId(prizeId);
-                associations.add(ap);
-            }
-            for (ActivityPrize ap : associations) {
-                activityPrizeMapper.insert(ap);
-            }
+        for (Long prizeId : distinctPrizeIds) {
+            activityPrizeMapper.insertAssociation(activityId, prizeId);
         }
     }
 
     @Override
-    public List<Long> getConfiguredPrizeIds(Long activityId) {
+    public List<Long> getConfiguredPrizeIds(Long merchantId, Long activityId) {
+        requireMerchantLotteryActivity(merchantId, activityId);
         return activityPrizeMapper.selectPrizeIdsByActivityId(activityId);
     }
 
@@ -569,6 +574,39 @@ public class LotteryServiceImpl implements LotteryService {
         log.info("核销奖品成功: merchantId={}, recordId={}, remark={}", merchantId, recordId, remark);
     }
 
+    /**
+     * 按配置概率为单个参与者抽取一个仍有库存的奖品。
+     * 概率总和小于1时，剩余区间表示未中奖。
+     */
+    LotteryPrize selectPrize(List<LotteryPrize> prizes, Random random) {
+        BigDecimal ticket = BigDecimal.valueOf(random.nextDouble());
+        BigDecimal cumulativeRate = BigDecimal.ZERO;
+
+        for (LotteryPrize prize : prizes) {
+            if (prize.getStock() == null || prize.getStock() <= 0
+                    || prize.getWinRate() == null || prize.getWinRate().compareTo(BigDecimal.ZERO) <= 0) {
+                continue;
+            }
+            cumulativeRate = cumulativeRate.add(prize.getWinRate());
+            if (ticket.compareTo(cumulativeRate) < 0) {
+                return prize;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 校验活动存在、属于当前商家且为抽奖活动。
+     */
+    private Activity requireMerchantLotteryActivity(Long merchantId, Long activityId) {
+        Activity activity = activityService.getActivityDetail(activityId);
+        if (activity == null || !merchantId.equals(activity.getMerchantId())
+                || activity.getType() == null || activity.getType() != 2) {
+            throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
+        }
+        return activity;
+    }
+
     private PrizeVO convertToPrizeVO(LotteryPrize prize) {
         PrizeVO vo = new PrizeVO();
         vo.setId(prize.getId());
@@ -581,6 +619,7 @@ public class LotteryServiceImpl implements LotteryService {
         vo.setLevelDesc(prize.getLevel() != null && PrizeLevel.getByCode(prize.getLevel()) != null
                 ? PrizeLevel.getByCode(prize.getLevel()).getDescription() : "");
         vo.setSortOrder(prize.getSortOrder());
+        vo.setStatus(prize.getStatus());
         vo.setHasStock(prize.getStock() != null && prize.getStock() > 0);
         return vo;
     }
