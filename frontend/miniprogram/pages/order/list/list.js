@@ -12,10 +12,10 @@ Page({
     // 状态标签
     tabs: [
       { value: '', label: '全部' },
-      { value: '0', label: '待付款' },
-      { value: '1', label: '待发货' },
-      { value: '2', label: '待收货' },
-      { value: '3', label: '已完成' }
+      { value: '1', label: '待付款' },
+      { value: '2', label: '待发货' },
+      { value: '3', label: '待收货' },
+      { value: '4', label: '已完成' }
     ],
     activeStatus: '',
     list: [],
@@ -63,6 +63,9 @@ Page({
       const data = res.data || {};
       const records = data.records || data.list || [];
       const newList = records.map((item) => {
+        item.items = (item.items || []).map((goods) => Object.assign({}, goods, {
+          priceText: util.formatPrice(goods.price)
+        }));
         return Object.assign({}, item, {
           totalText: util.formatPrice(item.totalAmount),
           createTimeText: util.formatTime(item.createTime),
@@ -83,7 +86,7 @@ Page({
    * 状态文案
    */
   getStatusText(status) {
-    const map = { 0: '待付款', 1: '待发货', 2: '待收货', 3: '已完成', 4: '已取消' };
+    const map = { 0: '已取消', 1: '待付款', 2: '待发货', 3: '待收货', 4: '已完成' };
     return map[status] !== undefined ? map[status] : '未知';
   },
 

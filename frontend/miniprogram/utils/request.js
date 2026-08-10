@@ -4,9 +4,10 @@
  * 所有页面禁止直接调用 wx.request，统一走此模块
  */
 const storage = require('./storage.js');
+const { getApiBaseUrl } = require('../config.js');
 
-// 后端基础地址
-const BASE_URL = 'http://localhost:8080';
+// 后端基础地址按小程序环境解析，也可通过本地存储 api_base_url 覆盖。
+const BASE_URL = getApiBaseUrl();
 
 // 业务成功码
 const SUCCESS_CODE = 200;

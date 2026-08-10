@@ -4,10 +4,13 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.tcg.common.entity.Product;
+import com.tcg.common.entity.ProductSpec;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.result.ResultCode;
 import com.tcg.mall.mapper.ProductMapper;
+import com.tcg.mall.mapper.ProductSpecMapper;
 import com.tcg.mall.service.ProductService;
+import com.tcg.mall.vo.ProductDetailVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProductServiceImpl implements ProductService {
 
     private final ProductMapper productMapper;
+    private final ProductSpecMapper productSpecMapper;
 
     /**
      * 分页查询商品列表
@@ -60,12 +64,50 @@ public class ProductServiceImpl implements ProductService {
      * @return 商品详情
      */
     @Override
-    public Product getProductDetail(Long productId) {
+    public ProductDetailVO getProductDetail(Long productId) {
         Product product = productMapper.selectById(productId);
         if (product == null) {
             throw new BusinessException(ResultCode.PRODUCT_NOT_EXIST);
         }
-        return product;
+        java.util.List<ProductSpec> productSpecs = productSpecMapper.selectList(
+                new LambdaQueryWrapper<ProductSpec>()
+                        .eq(ProductSpec::getProductId, productId)
+                        .orderByAsc(ProductSpec::getId));
+        ProductDetailVO vo = new ProductDetailVO();
+        vo.setId(product.getId());
+        vo.setName(product.getName());
+        vo.setCoverImage(product.getCoverImage());
+        vo.setCoverUrl(product.getCoverImage());
+        vo.setImages(product.getImages());
+        vo.setDescription(product.getDescription());
+        vo.setBasePrice(product.getBasePrice());
+        vo.setTotalStock(product.getTotalStock());
+        if (productSpecs.isEmpty()) {
+            vo.setSpecs(java.util.List.of());
+            vo.setSkuList(java.util.List.of());
+            return vo;
+        }
+
+        ProductDetailVO.SpecGroup group = new ProductDetailVO.SpecGroup();
+        group.setId("sku");
+        group.setName("规格");
+        group.setOptions(productSpecs.stream().map(spec -> {
+            ProductDetailVO.SpecOption option = new ProductDetailVO.SpecOption();
+            option.setId(spec.getId());
+            option.setName(spec.getSpecName());
+            option.setValue(spec.getSpecName());
+            return option;
+        }).toList());
+        vo.setSpecs(java.util.List.of(group));
+        vo.setSkuList(productSpecs.stream().map(spec -> {
+            ProductDetailVO.Sku sku = new ProductDetailVO.Sku();
+            sku.setId(spec.getId());
+            sku.setSpecOptionIds(java.util.List.of(String.valueOf(spec.getId())));
+            sku.setPrice(spec.getPrice());
+            sku.setStock(spec.getStock());
+            return sku;
+        }).toList());
+        return vo;
     }
 
     /**

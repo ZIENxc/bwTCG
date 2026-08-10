@@ -33,6 +33,8 @@ Page({
     }
     activityApi.getActivityDetail(this.data.activityId).then((res) => {
       const detail = res.data || {};
+      detail.coverUrl = detail.coverImage;
+      detail.location = detail.address;
       this.setData({
         detail: detail,
         feeText: detail.fee ? util.formatPrice(detail.fee) : '0.00',

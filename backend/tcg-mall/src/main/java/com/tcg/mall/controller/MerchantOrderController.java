@@ -1,13 +1,14 @@
 package com.tcg.mall.controller;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tcg.common.context.UserContext;
 import com.tcg.common.entity.Order;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.result.R;
 import com.tcg.common.result.ResultCode;
 import com.tcg.mall.mapper.OrderMapper;
+import com.tcg.mall.service.OrderService;
+import com.tcg.mall.vo.OrderVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -39,6 +40,7 @@ import java.util.Map;
 public class MerchantOrderController {
 
     private final OrderMapper orderMapper;
+    private final OrderService orderService;
 
     /**
      * 分页查询当前商家订单列表
@@ -52,23 +54,19 @@ public class MerchantOrderController {
      */
     @GetMapping("/list")
     @Operation(summary = "查询商家订单列表", description = "分页查询当前商家的订单，支持订单状态和支付状态筛选")
-    public R<Page<Order>> listOrders(
+    public R<IPage<OrderVO>> listOrders(
             @Parameter(description = "当前页码") @RequestParam(defaultValue = "1") Integer page,
             @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") Integer size,
             @Parameter(description = "订单状态") @RequestParam(required = false) Integer orderStatus,
+            @Parameter(description = "兼容管理端的订单状态参数") @RequestParam(required = false) Integer status,
+            @Parameter(description = "订单号") @RequestParam(required = false) String orderNo,
             @Parameter(description = "支付状态") @RequestParam(required = false) Integer payStatus) {
         Long merchantId = UserContext.getUserId();
         log.info("查询商家订单列表: merchantId={}, page={}, size={}, orderStatus={}, payStatus={}",
                 merchantId, page, size, orderStatus, payStatus);
 
-        Page<Order> pageObj = new Page<>(page, size);
-        LambdaQueryWrapper<Order> wrapper = new LambdaQueryWrapper<Order>()
-                .eq(Order::getMerchantId, merchantId)
-                .eq(orderStatus != null, Order::getOrderStatus, orderStatus)
-                .eq(payStatus != null, Order::getPayStatus, payStatus)
-                .orderByDesc(Order::getCreateTime);
-        Page<Order> result = orderMapper.selectPage(pageObj, wrapper);
-        return R.ok(result);
+        Integer queryStatus = orderStatus != null ? orderStatus : status;
+        return R.ok(orderService.pageMerchantOrders(merchantId, page, size, queryStatus, orderNo));
     }
 
     /**
@@ -79,13 +77,9 @@ public class MerchantOrderController {
      */
     @GetMapping("/{id}")
     @Operation(summary = "获取订单详情", description = "根据订单ID获取订单详细信息")
-    public R<Order> getOrder(@Parameter(description = "订单ID") @PathVariable Long id) {
+    public R<OrderVO> getOrder(@Parameter(description = "订单ID") @PathVariable Long id) {
         log.info("获取订单详情: id={}", id);
-        Order order = orderMapper.selectById(id);
-        if (order == null) {
-            throw new BusinessException(ResultCode.ORDER_NOT_EXIST);
-        }
-        return R.ok(order);
+        return R.ok(orderService.getDetail(id));
     }
 
     /**
@@ -101,7 +95,9 @@ public class MerchantOrderController {
     public R<Void> shipOrder(
             @Parameter(description = "订单ID") @PathVariable Long id,
             @RequestBody Map<String, Object> body) {
-        String shippingCompany = toStr(body.get("shippingCompany"));
+        Object company = body.containsKey("shippingCompany")
+                ? body.get("shippingCompany") : body.get("company");
+        String shippingCompany = toStr(company);
         String trackingNo = toStr(body.get("trackingNo"));
         log.info("订单发货: id={}, shippingCompany={}, trackingNo={}", id, shippingCompany, trackingNo);
 

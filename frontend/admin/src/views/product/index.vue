@@ -59,9 +59,9 @@
               <el-button
                 size="small"
                 :type="row.status === 1 ? 'warning' : 'success'"
-                @click="handleToggleStatus(row)"
+                @click="handleToggleStatus(row as Product)"
               >{{ row.status === 1 ? '下架' : '上架' }}</el-button>
-              <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
+              <el-button size="small" type="danger" @click="handleDelete(row as Product)">删除</el-button>
             </div>
           </template>
         </el-table-column>

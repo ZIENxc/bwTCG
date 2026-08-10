@@ -210,7 +210,7 @@
           <el-table-column label="中奖奖品" prop="prizeName" min-width="150" />
           <el-table-column label="等级" width="100" align="center">
             <template #default="{ row }">
-              <el-tag v-if="row.levelDesc" size="small">{{ row.levelDesc }}</el-tag>
+              <el-tag v-if="row.prizeLevelDesc" size="small">{{ row.prizeLevelDesc }}</el-tag>
               <span v-else>-</span>
             </template>
           </el-table-column>
@@ -234,7 +234,7 @@
           <el-table-column label="中奖奖品" prop="prizeName" min-width="150" />
           <el-table-column label="等级" width="100" align="center">
             <template #default="{ row }">
-              <el-tag v-if="row.levelDesc" size="small">{{ row.levelDesc }}</el-tag>
+              <el-tag v-if="row.prizeLevelDesc" size="small">{{ row.prizeLevelDesc }}</el-tag>
               <span v-else>-</span>
             </template>
           </el-table-column>

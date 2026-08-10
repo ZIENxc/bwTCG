@@ -34,6 +34,8 @@ Page({
     this.setData({ loading: true });
     activityApi.getActivityDetail(this.data.id).then((res) => {
       const detail = res.data || {};
+      detail.coverUrl = detail.coverImage;
+      detail.location = detail.address;
       this.setData({
         detail: detail,
         startText: util.formatTime(detail.startTime),
@@ -51,7 +53,7 @@ Page({
    * 状态文案
    */
   getStatusText(status) {
-    const map = { 0: '待开始', 1: '报名中', 2: '进行中', 3: '已结束' };
+    const map = { 0: '已取消', 1: '报名中', 2: '进行中', 3: '已结束' };
     return map[status] || '报名中';
   },
 

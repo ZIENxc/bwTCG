@@ -2,6 +2,7 @@ package com.tcg.mall.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tcg.common.entity.Product;
+import com.tcg.mall.vo.ProductDetailVO;
 
 /**
  * 商品服务接口
@@ -29,7 +30,7 @@ public interface ProductService {
      * @param productId 商品ID
      * @return 商品详情
      */
-    Product getProductDetail(Long productId);
+    ProductDetailVO getProductDetail(Long productId);
 
     /**
      * 创建商品（商家）

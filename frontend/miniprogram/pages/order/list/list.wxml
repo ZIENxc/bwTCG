@@ -39,13 +39,13 @@
         </view>
         <view class="order-actions">
           <button
-            wx:if="{{item.status === 0}}"
+            wx:if="{{item.status === 1}}"
             class="btn btn-primary mini-btn"
             data-id="{{item.id}}"
             catchtap="onPay"
           >去支付</button>
           <button
-            wx:if="{{item.status === 0}}"
+            wx:if="{{item.status === 1}}"
             class="btn btn-ghost mini-btn"
             data-id="{{item.id}}"
             catchtap="onCancel"

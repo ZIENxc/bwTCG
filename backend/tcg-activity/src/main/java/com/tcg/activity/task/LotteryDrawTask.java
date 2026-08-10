@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.tcg.common.entity.Activity;
 import com.tcg.activity.mapper.ActivityMapper;
 import com.tcg.activity.service.LotteryService;
+import com.tcg.common.exception.BusinessException;
+import com.tcg.common.result.ResultCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -51,6 +53,13 @@ public class LotteryDrawTask {
                 log.info("自动开奖: activityId={}, merchantId={}", activity.getId(), activity.getMerchantId());
                 lotteryService.openLottery(activity.getMerchantId(), activity.getId());
                 log.info("自动开奖成功: activityId={}", activity.getId());
+            } catch (BusinessException e) {
+                if (ResultCode.NO_REGISTRATIONS.getCode().equals(e.getCode())) {
+                    activityMapper.completeEmptyLottery(activity.getId());
+                    log.info("到期抽奖无人报名，活动已正常结束: activityId={}", activity.getId());
+                    continue;
+                }
+                log.error("自动开奖失败: activityId={}, error={}", activity.getId(), e.getMessage(), e);
             } catch (Exception e) {
                 log.error("自动开奖失败: activityId={}, error={}", activity.getId(), e.getMessage(), e);
             }

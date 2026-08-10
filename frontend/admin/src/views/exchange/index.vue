@@ -42,13 +42,13 @@
         <el-table-column label="操作" width="220" fixed="right">
           <template #default="{ row }">
             <div class="table-actions">
-              <el-button size="small" @click="openDialog(row)">编辑</el-button>
+              <el-button size="small" @click="openDialog(row as ExchangeProduct)">编辑</el-button>
               <el-button
                 size="small"
                 :type="row.status === 1 ? 'warning' : 'success'"
-                @click="handleToggle(row)"
+                @click="handleToggle(row as ExchangeProduct)"
               >{{ row.status === 1 ? '下架' : '上架' }}</el-button>
-              <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
+              <el-button size="small" type="danger" @click="handleDelete(row as ExchangeProduct)">删除</el-button>
             </div>
           </template>
         </el-table-column>

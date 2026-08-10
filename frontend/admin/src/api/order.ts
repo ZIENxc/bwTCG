@@ -5,14 +5,11 @@ import { request, type PageQuery, type PageResult } from './request'
 
 /** 订单状态枚举 */
 export enum OrderStatus {
-  PENDING_PAY = 0,
-  PAID = 1,
+  CANCELED = 0,
+  PENDING_PAY = 1,
   PENDING_SHIP = 2,
   SHIPPED = 3,
-  COMPLETED = 4,
-  CANCELED = 5,
-  REFUNDING = 6,
-  REFUNDED = 7
+  COMPLETED = 4
 }
 
 /** 订单查询参数 */
@@ -35,22 +32,23 @@ export interface OrderItem {
 
 /** 订单实体 */
 export interface Order {
-  id: number
+  id: string
   orderNo: string
-  userId: number
+  userId: string
   nickname?: string
   items: OrderItem[]
   totalAmount: number
   actualAmount: number
   status: number
+  refundStatus: number
   receiver?: string
   phone?: string
-  address?: string
+  addressText?: string
   trackingNo?: string
   remark?: string
-  createdAt: number
-  paidAt?: number
-  shippedAt?: number
+  createdAt: string
+  paidAt?: string
+  shippedAt?: string
 }
 
 /** 发货参数 */
@@ -69,7 +67,7 @@ export function getOrderList(params: OrderQuery) {
 }
 
 /** 获取订单详情 */
-export function getOrderDetail(id: number) {
+export function getOrderDetail(id: string) {
   return request<Order>({
     url: `/merchant/order/${id}`,
     method: 'get'
@@ -77,7 +75,7 @@ export function getOrderDetail(id: number) {
 }
 
 /** 订单发货 */
-export function shipOrder(id: number, data: ShipParams) {
+export function shipOrder(id: string, data: ShipParams) {
   return request<void>({
     url: `/merchant/order/${id}/ship`,
     method: 'put',
@@ -86,7 +84,7 @@ export function shipOrder(id: number, data: ShipParams) {
 }
 
 /** 同意退款 */
-export function approveRefund(id: number) {
+export function approveRefund(id: string) {
   return request<void>({
     url: `/merchant/order/${id}/refund/approve`,
     method: 'put'
@@ -94,7 +92,7 @@ export function approveRefund(id: number) {
 }
 
 /** 拒绝退款 */
-export function rejectRefund(id: number, reason: string) {
+export function rejectRefund(id: string, reason: string) {
   return request<void>({
     url: `/merchant/order/${id}/refund/reject`,
     method: 'put',

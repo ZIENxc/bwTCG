@@ -23,7 +23,7 @@
               :min="0"
               :controls="false"
               size="small"
-              @change="handleSave(row)"
+              @change="handleSave(row as PointsRule)"
             />
           </template>
         </el-table-column>
@@ -35,7 +35,7 @@
               :controls="false"
               size="small"
               :disabled="!row.dailyLimit && row.dailyLimit !== 0"
-              @change="handleSave(row)"
+              @change="handleSave(row as PointsRule)"
             />
           </template>
         </el-table-column>
@@ -44,7 +44,7 @@
           <template #default="{ row }">
             <el-switch
               v-model="row.enabled"
-              @change="handleToggle(row)"
+              @change="handleToggle(row as PointsRule)"
             />
           </template>
         </el-table-column>

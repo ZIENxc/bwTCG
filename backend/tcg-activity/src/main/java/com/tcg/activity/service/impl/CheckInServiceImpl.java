@@ -57,6 +57,9 @@ public class CheckInServiceImpl implements CheckInService {
         if (enrollment == null) {
             throw new BusinessException(ResultCode.ENROLLMENT_NOT_EXIST);
         }
+        if (!userId.equals(enrollment.getUserId())) {
+            throw new BusinessException(ResultCode.ENROLLMENT_NOT_EXIST);
+        }
 
         // 检查是否已签到
         CheckIn existing = checkInMapper.selectOne(

@@ -14,19 +14,6 @@ const getPrizes = (activityId) => {
 };
 
 /**
- * 用户抽奖
- * @param {number} activityId - 活动ID
- * @returns {Promise} 抽奖结果
- */
-const draw = (activityId) => {
-  return request({
-    url: '/api/lottery/draw',
-    method: 'POST',
-    data: { activityId }
-  });
-};
-
-/**
  * 获取我的抽奖记录
  * @param {Object} params - 查询参数
  * @param {number} [params.activityId] - 活动ID(可选)
@@ -42,21 +29,7 @@ const getMyRecords = (params) => {
   });
 };
 
-/**
- * 领取奖品
- * @param {number} recordId - 抽奖记录ID
- * @returns {Promise} 领取结果
- */
-const claimPrize = (recordId) => {
-  return request({
-    url: `/api/lottery/claim/${recordId}`,
-    method: 'POST'
-  });
-};
-
 module.exports = {
   getPrizes,
-  draw,
-  getMyRecords,
-  claimPrize
+  getMyRecords
 };

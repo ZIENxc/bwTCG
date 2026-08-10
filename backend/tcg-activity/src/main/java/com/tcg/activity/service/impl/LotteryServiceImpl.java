@@ -8,6 +8,7 @@ import com.tcg.activity.entity.LotteryRecord;
 import com.tcg.activity.enums.LotteryRecordStatus;
 import com.tcg.activity.enums.PrizeLevel;
 import com.tcg.activity.mapper.ActivityPrizeMapper;
+import com.tcg.activity.mapper.ActivityMapper;
 import com.tcg.activity.mapper.LotteryPrizeMapper;
 import com.tcg.activity.mapper.LotteryRecordMapper;
 import com.tcg.activity.mapper.MatchRecordMapper;
@@ -55,6 +56,7 @@ public class LotteryServiceImpl implements LotteryService {
     private final ActivityService activityService;
     private final EnrollmentService enrollmentService;
     private final UserService userService;
+    private final ActivityMapper activityMapper;
 
     @Override
     public List<PrizeVO> getPrizesByActivity(Long activityId) {
@@ -76,6 +78,9 @@ public class LotteryServiceImpl implements LotteryService {
         // 2. 校验活动是否已开奖
         if (activity.getLotteryDrawn() != null && activity.getLotteryDrawn() == 1) {
             throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN);
+        }
+        if (activity.getDrawTime() != null && !LocalDateTime.now().isBefore(activity.getDrawTime())) {
+            throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN, "抽奖报名已截止");
         }
 
         // 3. 根据活动类型校验参与条件
@@ -142,6 +147,11 @@ public class LotteryServiceImpl implements LotteryService {
             throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN);
         }
 
+        LocalDateTime winTime = LocalDateTime.now();
+        if (activityMapper.claimLottery(merchantId, activityId, winTime) == 0) {
+            throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN);
+        }
+
         // 3. 查询所有报名用户
         List<LotteryRecord> registrations = recordMapper.selectByActivityAndType(activityId, 1);
         if (registrations.isEmpty()) {
@@ -160,7 +170,6 @@ public class LotteryServiceImpl implements LotteryService {
         // 5. 执行开奖逻辑
         List<WinnerVO> winners = new ArrayList<>();
         Random random = new Random();
-        LocalDateTime winTime = LocalDateTime.now();
 
         // 打乱报名用户顺序
         List<LotteryRecord> shuffledRegistrations = new ArrayList<>(registrations);
@@ -188,17 +197,18 @@ public class LotteryServiceImpl implements LotteryService {
             registration.setWinTime(winTime);
             recordMapper.updateById(registration);
 
-            // 扣减库存；后续参与者不会再抽到库存为0的奖品
+            // 按活动维度原子扣减库存；奖品模板库存不受其他活动消耗影响
+            if (activityPrizeMapper.decrementStock(activityId, wonPrize.getId()) == 0) {
+                throw new BusinessException(ResultCode.NO_PRIZES, "奖品库存已发生变化，请重试");
+            }
             wonPrize.setStock(wonPrize.getStock() - 1);
-            prizeMapper.updateById(wonPrize);
 
             winners.add(convertToWinnerVO(registration, wonPrize));
         }
 
-        // 6. 标记活动已开奖
+        // 6. 同步内存状态；数据库状态已由开奖占位原子更新
         activity.setLotteryDrawn(1);
         activity.setDrawTime(winTime);
-        activityService.updateActivity(activity.getId(), activity);
 
         log.info("开奖完成: activityId={}, 报名人数={}, 中奖人数={}",
                 activityId, registrations.size(), winners.size());
@@ -427,7 +437,9 @@ public class LotteryServiceImpl implements LotteryService {
         activityPrizeMapper.deleteByActivityId(activityId);
 
         for (Long prizeId : distinctPrizeIds) {
-            activityPrizeMapper.insertAssociation(activityId, prizeId);
+            LotteryPrize prize = prizeMapper.selectById(prizeId);
+            activityPrizeMapper.insertAssociation(activityId, prizeId,
+                    prize.getStock() == null ? 0 : prize.getStock());
         }
     }
 
@@ -441,19 +453,21 @@ public class LotteryServiceImpl implements LotteryService {
     public LotteryEligibilityVO getEligibility(Long userId, Long activityId) {
         LotteryEligibilityVO vo = new LotteryEligibilityVO();
 
-        // 1. 校验是否报名活动
-        Enrollment enrollment = enrollmentService.getByUserAndActivity(userId, activityId);
-        boolean enrolled = enrollment != null;
+        // 1. 直接抽奖活动无需活动报名；赛事活动仍要求先报名
+        Activity activity = activityService.getActivityDetail(activityId);
+        boolean requiresEnrollment = activity == null || activity.getType() == null || activity.getType() == 1;
+        Enrollment enrollment = requiresEnrollment
+                ? enrollmentService.getByUserAndActivity(userId, activityId) : null;
+        boolean enrolled = !requiresEnrollment || enrollment != null;
         vo.setEnrolled(enrolled);
 
         // 2. 校验场次达标
-        Activity activity = activityService.getActivityDetail(activityId);
         Integer requiredMatchCount = activity != null ? activity.getRequiredMatchCount() : 0;
         if (requiredMatchCount == null) requiredMatchCount = 0;
         vo.setRequiredMatchCount(requiredMatchCount);
 
         int currentMatchCount = 0;
-        if (enrolled) {
+        if (enrolled && requiredMatchCount > 0) {
             currentMatchCount = matchRecordMapper.countUserMatchCount(userId, activityId);
         }
         vo.setCurrentMatchCount(currentMatchCount);
@@ -486,7 +500,9 @@ public class LotteryServiceImpl implements LotteryService {
             if (registerCount > 0) {
                 vo.setMessage("您已报名抽奖，等待开奖");
             } else {
-                vo.setMessage(String.format("场次达标（%d/%d场），可以报名抽奖", currentMatchCount, requiredMatchCount));
+                vo.setMessage(requiredMatchCount > 0
+                        ? String.format("场次达标（%d/%d场），可以报名抽奖", currentMatchCount, requiredMatchCount)
+                        : "可以报名抽奖");
             }
         } else {
             if (vo.getPrizeName() != null) {
@@ -651,6 +667,16 @@ public class LotteryServiceImpl implements LotteryService {
         vo.setPrizeImage(record.getPrizeImage());
         vo.setWinTime(record.getWinTime());
         vo.setClaimStatus(1);
+
+        try {
+            UserInfoVO userInfo = userService.getUserInfo(record.getUserId());
+            if (userInfo != null) {
+                vo.setUsername(userInfo.getNickname());
+                vo.setAvatar(userInfo.getAvatarUrl());
+            }
+        } catch (Exception e) {
+            log.warn("获取中奖用户信息失败: userId={}", record.getUserId());
+        }
 
         if (prize != null) {
             vo.setPrizeLevel(prize.getLevel());

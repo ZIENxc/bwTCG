@@ -3,6 +3,8 @@ package com.tcg.activity.controller;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.tcg.activity.mapper.ActivityMapper;
+import com.tcg.activity.dto.ActivityDTO;
+import com.tcg.activity.vo.ActivityVO;
 import com.tcg.common.context.UserContext;
 import com.tcg.common.entity.Activity;
 import com.tcg.common.exception.BusinessException;
@@ -16,6 +18,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.time.Instant;
+import java.time.ZoneId;
 
 /**
  * 商家活动管理控制器
@@ -45,7 +49,7 @@ public class MerchantActivityController {
      */
     @GetMapping("/list")
     @Operation(summary = "查询商家活动列表", description = "分页查询当前商家的活动，支持状态和关键词筛选")
-    public R<Page<Activity>> listActivities(
+    public R<Page<ActivityVO>> listActivities(
             @Parameter(description = "当前页码") @RequestParam(defaultValue = "1") Integer page,
             @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") Integer size,
             @Parameter(description = "活动状态") @RequestParam(required = false) Integer status,
@@ -60,7 +64,9 @@ public class MerchantActivityController {
                 .eq(status != null, Activity::getStatus, status)
                 .like(keyword != null && !keyword.trim().isEmpty(), Activity::getTitle, keyword)
                 .orderByDesc(Activity::getStartTime);
-        Page<Activity> result = activityMapper.selectPage(pageObj, wrapper);
+        Page<Activity> source = activityMapper.selectPage(pageObj, wrapper);
+        Page<ActivityVO> result = new Page<>(source.getCurrent(), source.getSize(), source.getTotal());
+        result.setRecords(source.getRecords().stream().map(ActivityVO::from).toList());
         return R.ok(result);
     }
 
@@ -72,13 +78,13 @@ public class MerchantActivityController {
      */
     @GetMapping("/{id}")
     @Operation(summary = "获取活动详情", description = "根据活动ID获取活动详细信息")
-    public R<Activity> getActivity(@Parameter(description = "活动ID") @PathVariable Long id) {
+    public R<ActivityVO> getActivity(@Parameter(description = "活动ID") @PathVariable Long id) {
         log.info("获取活动详情: id={}", id);
         Activity activity = activityMapper.selectById(id);
         if (activity == null) {
             throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
         }
-        return R.ok(activity);
+        return R.ok(ActivityVO.from(activity));
     }
 
     /**
@@ -90,11 +96,17 @@ public class MerchantActivityController {
      */
     @PostMapping("")
     @Operation(summary = "创建活动", description = "商家创建新活动")
-    public R<Activity> createActivity(@RequestBody Activity activity) {
+    public R<ActivityVO> createActivity(@RequestBody ActivityDTO request) {
         Long merchantId = UserContext.getUserId();
+        Activity activity = toActivity(request);
         activity.setMerchantId(merchantId);
         activity.setCurrentParticipants(0);
         activity.setStatus(1);
+        activity.setLatitude(0D);
+        activity.setLongitude(0D);
+        if (activity.getAddress() == null) {
+            activity.setAddress("");
+        }
         if (activity.getFormat() == null) {
             activity.setFormat(1);
         }
@@ -110,7 +122,7 @@ public class MerchantActivityController {
         }
         log.info("创建活动: merchantId={}", merchantId);
         activityMapper.insert(activity);
-        return R.ok(activity);
+        return R.ok(ActivityVO.from(activity));
     }
 
     /**
@@ -124,11 +136,35 @@ public class MerchantActivityController {
     @Operation(summary = "更新活动", description = "商家更新活动信息")
     public R<Void> updateActivity(
             @Parameter(description = "活动ID") @PathVariable Long id,
-            @RequestBody Activity activity) {
+            @RequestBody ActivityDTO request) {
         log.info("更新活动: id={}", id);
+        Activity activity = toActivity(request);
         activity.setId(id);
         activityMapper.updateById(activity);
         return R.ok();
+    }
+
+    private Activity toActivity(ActivityDTO request) {
+        Activity activity = new Activity();
+        activity.setType(request.getType());
+        activity.setTitle(request.getTitle());
+        activity.setDescription(request.getDescription());
+        activity.setCoverImage(request.getCoverImage());
+        activity.setAddress(request.getLocation());
+        activity.setEnrollStartTime(toDateTime(request.getEnrollStartTime()));
+        activity.setEnrollEndTime(toDateTime(request.getEnrollEndTime()));
+        activity.setStartTime(toDateTime(request.getActivityStartTime()));
+        activity.setEndTime(toDateTime(request.getActivityEndTime()));
+        activity.setDrawTime(toDateTime(request.getDrawTime()));
+        activity.setMaxParticipants(request.getMaxParticipants());
+        activity.setFee(request.getFee());
+        activity.setRequiredMatchCount(request.getRequiredMatchCount());
+        return activity;
+    }
+
+    private LocalDateTime toDateTime(Long timestamp) {
+        return timestamp == null ? null
+                : LocalDateTime.ofInstant(Instant.ofEpochMilli(timestamp), ZoneId.systemDefault());
     }
 
     /**

@@ -59,7 +59,7 @@
         </view>
         
         <view class="action-area" wx:if="{{item.status === 1}}">
-          <button class="claim-btn" bindtap="claimPrize" data-id="{{item.id}}">领取奖品</button>
+          <button class="claim-btn" bindtap="claimPrize" data-id="{{item.id}}">到店核销</button>
         </view>
         <view class="action-area" wx:elif="{{item.status === 2}}">
           <text class="claimed-text">✓ 已领取</text>

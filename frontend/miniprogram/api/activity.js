@@ -10,7 +10,9 @@ const { get, post } = require('../utils/request.js');
  * @returns {Promise}
  */
 function getActivityList(params = {}) {
-  return get('/api/activity/list', params);
+  const query = Object.assign({}, params, { current: params.current || params.page || 1 });
+  delete query.page;
+  return get('/api/activity/list', query);
 }
 
 /**

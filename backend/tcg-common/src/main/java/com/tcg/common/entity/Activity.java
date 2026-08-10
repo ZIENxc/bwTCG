@@ -51,6 +51,14 @@ public class Activity extends BaseEntity {
     @TableField("format")
     private Integer format;
 
+    /** 报名开始时间。 */
+    @TableField("enroll_start_time")
+    private LocalDateTime enrollStartTime;
+
+    /** 报名结束时间。 */
+    @TableField("enroll_end_time")
+    private LocalDateTime enrollEndTime;
+
     /**
      * 活动开始时间
      */

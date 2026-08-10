@@ -5,11 +5,10 @@ import { request, type PageQuery, type PageResult } from './request'
 
 /** 活动状态枚举 */
 export enum ActivityStatus {
-  DRAFT = 0,
+  CANCELED = 0,
   ENROLLING = 1,
   ONGOING = 2,
-  FINISHED = 3,
-  CANCELED = 4
+  FINISHED = 3
 }
 
 /** 活动类型：1-赛事活动，2-抽奖活动 */
@@ -137,8 +136,8 @@ export interface WinnerVO {
   prizeId: string
   prizeName: string
   prizeImage?: string
-  level?: number
-  levelDesc?: string
+  prizeLevel?: number
+  prizeLevelDesc?: string
   winTime?: string
 }
 

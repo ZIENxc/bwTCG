@@ -10,7 +10,9 @@ const { get } = require('../utils/request.js');
  * @returns {Promise}
  */
 function getProductList(params = {}) {
-  return get('/api/product/list', params);
+  const query = Object.assign({}, params, { current: params.current || params.page || 1 });
+  delete query.page;
+  return get('/api/product/list', query);
 }
 
 /**

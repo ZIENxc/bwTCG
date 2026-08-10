@@ -18,8 +18,8 @@ export interface ApiResponse<T = unknown> {
 
 /** 分页查询通用参数 */
 export interface PageQuery {
-  page?: number
-  size?: number
+  page: number
+  size: number
   keyword?: string
 }
 
@@ -115,7 +115,7 @@ function handleUnauthorized(): void {
  * 通用请求方法封装，返回解包后的 data
  */
 export function request<T = unknown>(config: AxiosRequestConfig): Promise<T> {
-  return service.request<unknown, T>(config)
+  return service.request(config) as Promise<T>
 }
 
 export default service

@@ -24,10 +24,10 @@ public interface LotteryPrizeMapper extends BaseMapper<LotteryPrize> {
      * @param activityId 活动ID
      * @return 奖品列表
      */
-    @Select("SELECT p.* FROM lottery_prize p "
+    @Select("SELECT p.*, ap.stock AS stock FROM lottery_prize p "
             + "INNER JOIN activity_prize ap ON p.id = ap.prize_id "
             + "WHERE ap.activity_id = #{activityId} "
-            + "AND p.status = 1 AND p.stock > 0 "
+            + "AND p.status = 1 AND ap.stock > 0 "
             + "ORDER BY p.sort_order")
     List<LotteryPrize> selectByActivityId(@Param("activityId") Long activityId);
 
@@ -37,7 +37,7 @@ public interface LotteryPrizeMapper extends BaseMapper<LotteryPrize> {
      * @param activityId 活动ID
      * @return 奖品列表
      */
-    @Select("SELECT p.* FROM lottery_prize p "
+    @Select("SELECT p.*, ap.stock AS stock FROM lottery_prize p "
             + "INNER JOIN activity_prize ap ON p.id = ap.prize_id "
             + "WHERE ap.activity_id = #{activityId} "
             + "AND p.status = 1 "

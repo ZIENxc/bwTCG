@@ -7,6 +7,7 @@ import com.tcg.common.entity.Activity;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,24 @@ import java.util.Map;
  */
 @Mapper
 public interface ActivityMapper extends BaseMapper<Activity> {
+
+    /**
+     * 原子占用开奖执行权，避免定时任务和人工操作重复开奖。
+     * 该更新与开奖逻辑处于同一事务，后续失败会自动回滚。
+     *
+     * @return 1 表示占用成功，0 表示活动已开奖
+     */
+    @Update("UPDATE activity SET lottery_drawn = 1, draw_time = #{drawTime}, update_time = NOW() "
+            + "WHERE id = #{activityId} AND merchant_id = #{merchantId} "
+            + "AND deleted = 0 AND COALESCE(lottery_drawn, 0) = 0")
+    int claimLottery(@Param("merchantId") Long merchantId,
+                     @Param("activityId") Long activityId,
+                     @Param("drawTime") java.time.LocalDateTime drawTime);
+
+    /** 将到期且无人报名的抽奖正常结束，避免定时任务无限重试。 */
+    @Update("UPDATE activity SET lottery_drawn = 1, update_time = NOW() "
+            + "WHERE id = #{activityId} AND COALESCE(lottery_drawn, 0) = 0")
+    int completeEmptyLottery(@Param("activityId") Long activityId);
 
     /**
      * 分页查询活动列表（支持多条件筛选）

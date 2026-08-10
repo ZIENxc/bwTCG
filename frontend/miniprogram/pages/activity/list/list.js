@@ -30,9 +30,9 @@ Page({
     ],
     formatOptions: [
       { value: '', label: '全部' },
-      { value: 'STANDARD', label: '标准赛' },
-      { value: 'MODERN', label: '摩登赛' },
-      { value: 'DRAFT', label: '轮抽赛' }
+      { value: '1', label: '瑞士制' },
+      { value: '2', label: '淘汰赛' },
+      { value: '3', label: '混合赛制' }
     ],
     distanceOptions: [
       { value: '', label: '全部' },
@@ -69,10 +69,12 @@ Page({
       const records = data.records || data.list || [];
       const newList = records.map((item) => {
         return Object.assign({}, item, {
+          coverUrl: item.coverImage,
+          location: item.address,
           feeText: item.fee ? util.formatPrice(item.fee) : '0.00',
           statusText: this.getStatusText(item.status),
           statusType: this.getStatusType(item.status),
-          formatText: item.format || '标准赛',
+          formatText: ({ 1: '瑞士制', 2: '淘汰赛', 3: '混合赛制' })[item.format] || '瑞士制',
           distanceText: util.formatDistance(item.distance)
         });
       });
@@ -114,7 +116,7 @@ Page({
    * 状态文案
    */
   getStatusText(status) {
-    const map = { 0: '待开始', 1: '报名中', 2: '进行中', 3: '已结束' };
+    const map = { 0: '已取消', 1: '报名中', 2: '进行中', 3: '已结束' };
     return map[status] || '报名中';
   },
 

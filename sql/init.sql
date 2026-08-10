@@ -80,9 +80,12 @@ DROP TABLE IF EXISTS `activity`;
 CREATE TABLE `activity` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT '主键ID',
     `merchant_id`   BIGINT          NOT NULL                 COMMENT '商家ID',
+    `type`          TINYINT         NOT NULL DEFAULT 1       COMMENT '活动类型(1-赛事活动,2-抽奖活动)',
     `title`         VARCHAR(200)    NOT NULL                 COMMENT '活动标题',
     `description`   TEXT            DEFAULT NULL             COMMENT '活动描述',
     `format`        TINYINT         NOT NULL                 COMMENT '赛制(1-瑞士制,2-淘汰赛,3-混合赛制)',
+    `enroll_start_time` DATETIME    DEFAULT NULL             COMMENT '报名开始时间',
+    `enroll_end_time` DATETIME      DEFAULT NULL             COMMENT '报名结束时间',
     `start_time`    DATETIME        NOT NULL                 COMMENT '活动开始时间',
     `end_time`      DATETIME        NOT NULL                 COMMENT '活动结束时间',
     `address`       VARCHAR(500)    NOT NULL                 COMMENT '活动地点',
@@ -541,11 +544,13 @@ CREATE TABLE `activity_prize` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT '主键ID',
     `activity_id`   BIGINT          NOT NULL                 COMMENT '活动ID',
     `prize_id`      BIGINT          NOT NULL                 COMMENT '奖品ID',
+    `stock`         INT             NOT NULL DEFAULT 0       COMMENT '本活动可用奖品库存',
     `create_time`   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `deleted`       TINYINT         NOT NULL DEFAULT 0       COMMENT '逻辑删除(0-未删除,1-已删除)',
     PRIMARY KEY (`id`),
     KEY `idx_activity_id` (`activity_id`),
     KEY `idx_prize_id` (`prize_id`),
+    UNIQUE KEY `uk_activity_prize` (`activity_id`, `prize_id`),
     CONSTRAINT `fk_ap_activity` FOREIGN KEY (`activity_id`) REFERENCES `activity` (`id`),
     CONSTRAINT `fk_ap_prize` FOREIGN KEY (`prize_id`) REFERENCES `lottery_prize` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='活动奖品关联表';
@@ -589,5 +594,5 @@ INSERT INTO `lottery_prize` (`id`, `merchant_id`, `name`, `image`, `description`
 (6, 1, '谢谢参与', NULL, '下次再来哦', 9999, 0.4900, 5, NULL);
 
 -- 活动奖品关联初始数据 (活动1关联奖品)
-INSERT INTO `activity_prize` (`activity_id`, `prize_id`) VALUES
-(1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6);
+INSERT INTO `activity_prize` (`activity_id`, `prize_id`, `stock`) VALUES
+(1, 1, 1), (1, 2, 2), (1, 3, 5), (1, 4, 10), (1, 5, 100), (1, 6, 9999);

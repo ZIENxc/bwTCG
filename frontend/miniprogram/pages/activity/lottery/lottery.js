@@ -50,7 +50,7 @@ Page({
   async loadActivity() {
     try {
       const res = await request({
-        url: `/api/activity/${this.data.activityId}`,
+        url: `/api/activity/detail/${this.data.activityId}`,
         method: 'GET'
       });
       if (res.code === 200 && res.data) {
@@ -208,8 +208,6 @@ Page({
 
   // 查看完整中奖名单
   goWinners() {
-    wx.navigateTo({
-      url: `/pages/activity/winners/winners?activityId=${this.data.activityId}`
-    });
+    wx.pageScrollTo({ selector: '.winners-section', duration: 300 });
   }
 });

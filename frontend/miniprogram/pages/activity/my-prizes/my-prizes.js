@@ -123,41 +123,10 @@ Page({
    * 领取奖品
    */
   async claimPrize(e) {
-    const id = e.currentTarget.dataset.id;
     wx.showModal({
-      title: '确认领取',
-      content: '确定要领取这个奖品吗？',
-      success: async (res) => {
-        if (res.confirm) {
-          try {
-            wx.showLoading({ title: '领取中...' });
-            const response = await request({
-              url: `/api/lottery/claim/${id}`,
-              method: 'POST'
-            });
-
-            wx.hideLoading();
-
-            if (response.code === 200) {
-              wx.showToast({ title: '领取成功' });
-              this.setData({ page: 1, records: [], hasMore: true });
-              this.loadRecords();
-            } else {
-              wx.showToast({
-                title: response.message || '领取失败',
-                icon: 'none'
-              });
-            }
-          } catch (error) {
-            wx.hideLoading();
-            console.error('领取奖品失败:', error);
-            wx.showToast({
-              title: '领取失败',
-              icon: 'none'
-            });
-          }
-        }
-      }
+      title: '到店核销',
+      content: '请到店出示中奖记录，由商家工作人员核销领取。',
+      showCancel: false
     });
   },
 

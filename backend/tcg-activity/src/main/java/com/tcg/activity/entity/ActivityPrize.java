@@ -1,5 +1,6 @@
 package com.tcg.activity.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.tcg.common.entity.BaseEntity;
 import lombok.Data;
@@ -26,4 +27,10 @@ public class ActivityPrize extends BaseEntity {
      * 奖品ID
      */
     private Long prizeId;
+
+    /**
+     * 本活动可用库存。奖品表中的库存仅作为配置新活动时的默认值。
+     */
+    @TableField("stock")
+    private Integer stock;
 }

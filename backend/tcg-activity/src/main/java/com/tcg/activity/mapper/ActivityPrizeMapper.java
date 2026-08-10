@@ -27,9 +27,21 @@ public interface ActivityPrizeMapper extends BaseMapper<ActivityPrize> {
      * @param activityId 活动ID
      * @param prizeId    奖品ID
      */
-    @Insert("INSERT INTO activity_prize (activity_id, prize_id, create_time, deleted) "
-            + "VALUES (#{activityId}, #{prizeId}, NOW(), 0)")
-    void insertAssociation(@Param("activityId") Long activityId, @Param("prizeId") Long prizeId);
+    @Insert("INSERT INTO activity_prize (activity_id, prize_id, stock, create_time, deleted) "
+            + "VALUES (#{activityId}, #{prizeId}, #{stock}, NOW(), 0)")
+    void insertAssociation(@Param("activityId") Long activityId,
+                           @Param("prizeId") Long prizeId,
+                           @Param("stock") Integer stock);
+
+    /**
+     * 原子扣减指定活动的奖品库存。
+     *
+     * @return 实际更新行数，0 表示库存不足
+     */
+    @org.apache.ibatis.annotations.Update("UPDATE activity_prize SET stock = stock - 1 "
+            + "WHERE activity_id = #{activityId} AND prize_id = #{prizeId} "
+            + "AND deleted = 0 AND stock > 0")
+    int decrementStock(@Param("activityId") Long activityId, @Param("prizeId") Long prizeId);
 
     /**
      * 根据活动ID查询奖品ID列表

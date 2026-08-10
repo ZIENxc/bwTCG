@@ -70,21 +70,21 @@
               v-model="row.status"
               :active-value="1"
               :inactive-value="0"
-              @change="() => handleStatusChange(row)"
+              @change="() => handleStatusChange(row as Prize)"
             />
           </template>
         </el-table-column>
         <el-table-column label="操作" width="150" fixed="right" align="center">
           <template #default="{ row }">
-            <el-button size="small" @click="handleEdit(row)">编辑</el-button>
-            <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
+            <el-button size="small" @click="handleEdit(row as Prize)">编辑</el-button>
+            <el-button size="small" type="danger" @click="handleDelete(row as Prize)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
 
       <Pagination
-        v-model:current-page="query.page"
-        v-model:page-size="query.size"
+        v-model:page="query.page"
+        v-model:size="query.size"
         :total="total"
         @change="loadData"
       />
@@ -187,6 +187,7 @@ import {
   type PrizeQuery
 } from '@/api/activity/prize'
 import Pagination from '@/components/Pagination.vue'
+import { getToken } from '@/utils/auth'
 
 const loading = ref(false)
 const submitting = ref(false)
@@ -198,7 +199,7 @@ const formRef = ref()
 const isEdit = ref(false)
 
 const uploadHeaders = computed(() => ({
-  Authorization: 'Bearer ' + (localStorage.getItem('token') || '')
+  Authorization: 'Bearer ' + (getToken() || '')
 }))
 
 // 查询参数
@@ -270,7 +271,7 @@ async function handleStatusChange(row: Prize): Promise<void> {
 
 // 上传成功
 function handleUploadSuccess(res: any) {
-  form.image = res?.url || res
+  form.image = res?.data?.url || res?.url || res
 }
 
 // 上传前校验

@@ -5,6 +5,7 @@ import com.tcg.common.context.UserContext;
 import com.tcg.common.entity.Product;
 import com.tcg.common.result.R;
 import com.tcg.mall.service.ProductService;
+import com.tcg.mall.vo.ProductDetailVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -58,10 +59,10 @@ public class ProductController {
      */
     @GetMapping("/detail/{productId}")
     @Operation(summary = "获取商品详情", description = "获取指定商品的详细信息")
-    public R<Product> getProductDetail(
+    public R<ProductDetailVO> getProductDetail(
             @Parameter(description = "商品ID") @PathVariable Long productId) {
         log.info("获取商品详情: productId={}", productId);
-        Product product = productService.getProductDetail(productId);
+        ProductDetailVO product = productService.getProductDetail(productId);
         return R.ok(product);
     }
 

@@ -69,13 +69,13 @@
               size="small"
               type="primary"
               :disabled="!activityId"
-              @click="handleCheckinById(row)"
+              @click="handleCheckinById(row as Enrollment)"
             >手动核销</el-button>
             <el-button
               v-else
               size="small"
               type="warning"
-              @click="handleRevoke(row)"
+              @click="handleRevoke(row as Enrollment)"
             >撤销</el-button>
           </template>
         </el-table-column>
@@ -125,8 +125,8 @@ const STATUS_TYPE: Record<number, string> = { 0: 'info', 1: 'success', 2: 'dange
 function statusText(s: number): string {
   return STATUS_TEXT[s] || '未知'
 }
-function statusType(s: number): string {
-  return STATUS_TYPE[s] || 'info'
+function statusType(s: number): 'success' | 'warning' | 'info' | 'danger' {
+  return (STATUS_TYPE[s] || 'info') as 'success' | 'warning' | 'info' | 'danger'
 }
 
 // 加载进行中/报名中的活动供选择

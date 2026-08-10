@@ -94,9 +94,14 @@ Page({
     const selectedSpecs = Object.assign({}, this.data.selectedSpecs, {
       [specId]: optionId
     });
+    const optionIds = Object.keys(selectedSpecs).map((key) => String(selectedSpecs[key]));
+    const sku = (this.data.detail.skuList || []).find((item) => {
+      return optionIds.every((id) => (item.specOptionIds || []).map(String).indexOf(id) > -1);
+    });
     this.setData({
       selectedSpecs: selectedSpecs,
-      selectedSpecText: this.buildSpecText(selectedSpecs)
+      selectedSpecText: this.buildSpecText(selectedSpecs),
+      priceText: util.formatPrice(sku ? sku.price : this.data.detail.basePrice)
     });
   },
 

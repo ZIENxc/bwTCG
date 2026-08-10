@@ -55,14 +55,11 @@ export function formatNumber(num: number | undefined | null): string {
  * 订单状态文案映射
  */
 export const ORDER_STATUS_TEXT: Record<number, string> = {
-  0: '待付款',
-  1: '已付款',
+  0: '已取消',
+  1: '待付款',
   2: '待发货',
-  3: '已发货',
-  4: '已完成',
-  5: '已取消',
-  6: '退款中',
-  7: '已退款'
+  3: '待收货',
+  4: '已完成'
 }
 
 /** 订单状态标签类型 */
@@ -71,29 +68,24 @@ export const ORDER_STATUS_TYPE: Record<number, string> = {
   1: 'warning',
   2: 'warning',
   3: 'primary',
-  4: 'success',
-  5: 'info',
-  6: 'danger',
-  7: 'danger'
+  4: 'success'
 }
 
 /**
  * 活动状态文案映射
  */
 export const ACTIVITY_STATUS_TEXT: Record<number, string> = {
-  0: '草稿',
+  0: '已取消',
   1: '报名中',
   2: '进行中',
-  3: '已结束',
-  4: '已取消'
+  3: '已结束'
 }
 
 export const ACTIVITY_STATUS_TYPE: Record<number, string> = {
   0: 'info',
   1: 'success',
   2: 'warning',
-  3: 'info',
-  4: 'danger'
+  3: 'info'
 }
 
 /**

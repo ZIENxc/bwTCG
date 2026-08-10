@@ -74,7 +74,7 @@
   </view>
 
   <!-- 底部操作 -->
-  <view class="footer safe-bottom" wx:if="{{detail.status === 0}}">
+  <view class="footer safe-bottom" wx:if="{{detail.status === 1}}">
     <button class="btn btn-ghost footer-btn" bindtap="onCancel">取消订单</button>
     <button class="btn btn-primary footer-btn">去支付</button>
   </view>

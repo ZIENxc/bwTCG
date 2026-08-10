@@ -52,16 +52,16 @@
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
             <div class="table-actions">
-              <el-button v-if="row.status === 2" size="small" type="primary" @click="openShipDialog(row)">
+              <el-button v-if="row.status === 2" size="small" type="primary" @click="openShipDialog(row as Order)">
                 发货
               </el-button>
-              <el-button v-if="row.status === 6" size="small" type="success" @click="handleApproveRefund(row)">
+              <el-button v-if="row.refundStatus === 1" size="small" type="success" @click="handleApproveRefund(row as Order)">
                 同意退款
               </el-button>
-              <el-button v-if="row.status === 6" size="small" type="danger" @click="openRejectDialog(row)">
+              <el-button v-if="row.refundStatus === 1" size="small" type="danger" @click="openRejectDialog(row as Order)">
                 拒绝退款
               </el-button>
-              <el-button size="small" @click="openDetailDialog(row)">详情</el-button>
+              <el-button size="small" @click="openDetailDialog(row as Order)">详情</el-button>
             </div>
           </template>
         </el-table-column>
@@ -118,7 +118,7 @@
         <el-descriptions-item label="实付金额">¥{{ formatPrice(currentOrder.actualAmount) }}</el-descriptions-item>
         <el-descriptions-item label="收件人">{{ currentOrder.receiver }}</el-descriptions-item>
         <el-descriptions-item label="电话">{{ currentOrder.phone }}</el-descriptions-item>
-        <el-descriptions-item label="收货地址" :span="2">{{ currentOrder.address }}</el-descriptions-item>
+        <el-descriptions-item label="收货地址" :span="2">{{ currentOrder.addressText }}</el-descriptions-item>
         <el-descriptions-item label="物流单号" :span="2">{{ currentOrder.trackingNo || '-' }}</el-descriptions-item>
         <el-descriptions-item label="备注" :span="2">{{ currentOrder.remark || '-' }}</el-descriptions-item>
       </el-descriptions>

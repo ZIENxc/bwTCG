@@ -31,7 +31,7 @@ import { ref, watch } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import type { UploadFile, UploadRequestOptions, UploadUserFile } from 'element-plus'
-import { getCosCredential } from '@/api/settings'
+import { uploadImage } from '@/api/upload'
 
 /** Upload 组件 Props */
 const props = withDefaults(
@@ -101,50 +101,17 @@ function handleExceed(): void {
 }
 
 /**
- * 自定义上传：通过腾讯云 COS SDK 上传
- * 此处使用后端下发的临时凭证直传 COS
+ * 自定义上传：由后端转存到 COS，浏览器不接触云存储凭证。
  */
 async function handleUpload(options: UploadRequestOptions): Promise<void> {
   const { file } = options
   try {
-    const credential = await getCosCredential()
-    // 动态引入 COS SDK，按需加载
-    const Cos = (await import('cos-js-sdk-v5')).default
-    const cos = new Cos({
-      getAuthorization: (_options, callback) => {
-        callback({
-          TmpSecretId: credential.tmpSecretId,
-          TmpSecretKey: credential.tmpSecretKey,
-          SecurityToken: credential.sessionToken,
-          ExpiredTime: credential.expiredTime
-        })
-      }
-    })
-
-    const bucket = import.meta.env.VITE_COS_BUCKET
-    const region = import.meta.env.VITE_COS_REGION
-    // 生成唯一对象键
-    const key = `merchant/${Date.now()}_${file.name}`
-
-    cos.putObject(
-      {
-        Bucket: bucket,
-        Region: region,
-        Key: key,
-        Body: file
-      },
-      (err, data) => {
-        if (err) {
-          ElMessage.error('上传失败，请重试')
-          return
-        }
-        // 拼接访问 URL
-        const url = `https://${data.Location}`
-        emitUrl(url)
-      }
-    )
+    const result = await uploadImage(file)
+    emitUrl(result.url)
+    options.onSuccess({ url: result.url })
   } catch (e) {
-    ElMessage.error('获取上传凭证失败')
+    options.onError(e as any)
+    ElMessage.error('上传失败，请重试')
   }
 }
 

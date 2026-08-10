@@ -60,7 +60,7 @@ Page({
    * 状态文案
    */
   getStatusText(status) {
-    const map = { 0: '待付款', 1: '待发货', 2: '待收货', 3: '已完成', 4: '已取消' };
+    const map = { 0: '已取消', 1: '待付款', 2: '待发货', 3: '待收货', 4: '已完成' };
     return map[status] !== undefined ? map[status] : '未知';
   },
 
