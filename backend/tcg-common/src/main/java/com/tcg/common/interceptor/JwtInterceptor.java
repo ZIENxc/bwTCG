@@ -35,6 +35,11 @@ public class JwtInterceptor implements HandlerInterceptor {
      */
     private static final String TOKEN_PREFIX = "Bearer ";
 
+    /**
+     * 商户管理接口前缀
+     */
+    private static final String MERCHANT_API_PREFIX = "/api/merchant";
+
     private final JwtUtil jwtUtil;
 
     /**
@@ -47,6 +52,7 @@ public class JwtInterceptor implements HandlerInterceptor {
      */
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        UserContext.clear();
         String token = extractToken(request);
 
         if (token == null || token.isEmpty()) {
@@ -60,19 +66,31 @@ public class JwtInterceptor implements HandlerInterceptor {
             UserContext context = new UserContext();
             String userTypeStr = claims.get("userType", String.class);
             UserType userType = UserType.fromCode(userTypeStr);
+            if (userType == null) {
+                throw new BusinessException(ResultCode.UNAUTHORIZED, "Token用户类型无效");
+            }
+            if (isMerchantApi(request) && userType != UserType.MERCHANT) {
+                throw new BusinessException(ResultCode.FORBIDDEN, "普通用户无权访问商家管理接口");
+            }
             context.setUserType(userType);
 
             // 根据用户类型设置不同的ID字段
+            Long currentUserId;
             if (userType == UserType.USER) {
-                context.setUserId(claims.get("userId", Long.class));
+                currentUserId = claims.get("userId", Long.class);
                 context.setNickname(claims.get("nickname", String.class));
-            } else if (userType == UserType.MERCHANT) {
-                context.setUserId(claims.get("merchantId", Long.class));
+            } else {
+                currentUserId = claims.get("merchantId", Long.class);
                 context.setNickname(claims.get("username", String.class));
             }
 
+            if (currentUserId == null) {
+                throw new BusinessException(ResultCode.UNAUTHORIZED, "Token用户信息无效");
+            }
+            context.setUserId(currentUserId);
+
             UserContext.set(context);
-            log.debug("用户认证成功: userId={}, userType={}", context.getUserId(), userType);
+            log.debug("用户认证成功: userId={}, userType={}", currentUserId, userType);
 
             return true;
 
@@ -110,5 +128,21 @@ public class JwtInterceptor implements HandlerInterceptor {
             return authHeader.substring(TOKEN_PREFIX.length());
         }
         return null;
+    }
+
+    /**
+     * 判断当前请求是否属于商户管理接口。
+     *
+     * @param request HTTP请求
+     * @return 是否为商户管理接口
+     */
+    private boolean isMerchantApi(HttpServletRequest request) {
+        String requestUri = request.getRequestURI();
+        String contextPath = request.getContextPath();
+        if (contextPath != null && !contextPath.isEmpty() && requestUri.startsWith(contextPath)) {
+            requestUri = requestUri.substring(contextPath.length());
+        }
+        return MERCHANT_API_PREFIX.equals(requestUri)
+                || requestUri.startsWith(MERCHANT_API_PREFIX + "/");
     }
 }
