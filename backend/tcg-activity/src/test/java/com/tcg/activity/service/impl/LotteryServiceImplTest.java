@@ -122,6 +122,19 @@ class LotteryServiceImplTest {
         verify(enrollmentService, org.mockito.Mockito.never()).getByUserAndActivity(7L, 11L);
     }
 
+    @Test
+    void countRegistrationsIncludesEffectiveLegacyEnrollments() {
+        LotteryRecordMapper recordMapper = mock(LotteryRecordMapper.class);
+        LotteryServiceImpl service = new LotteryServiceImpl(
+                null, recordMapper, null, null, null, null, null, null, null);
+        when(recordMapper.countEffectiveRegistrations(11L)).thenReturn(1);
+
+        int result = service.countRegistrations(11L);
+
+        assertEquals(1, result);
+        verify(recordMapper).countEffectiveRegistrations(11L);
+    }
+
     private LotteryPrize prize(int stock, String winRate) {
         LotteryPrize prize = new LotteryPrize();
         prize.setStock(stock);

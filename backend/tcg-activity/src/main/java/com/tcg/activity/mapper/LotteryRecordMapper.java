@@ -3,6 +3,7 @@ package com.tcg.activity.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tcg.activity.entity.LotteryRecord;
+import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -45,6 +46,41 @@ public interface LotteryRecordMapper extends BaseMapper<LotteryRecord> {
             + "AND type = #{type} AND deleted = 0")
     int countByActivityAndType(@Param("activityId") Long activityId,
                                 @Param("type") Integer type);
+
+    /**
+     * 统计实际可参与开奖的用户数。
+     *
+     * <p>直接抽奖活动早期复用了活动报名入口，因此需要兼容 enrollment 中已生效的报名记录。
+     * 赛事活动仍只统计显式报名抽奖的用户。</p>
+     *
+     * @param activityId 活动ID
+     * @return 去重后的报名人数
+     */
+    @Select("SELECT COUNT(*) FROM ("
+            + "SELECT user_id FROM lottery_record "
+            + "WHERE activity_id = #{activityId} AND type = 1 AND deleted = 0 "
+            + "UNION "
+            + "SELECT e.user_id FROM enrollment e "
+            + "INNER JOIN activity a ON a.id = e.activity_id AND a.deleted = 0 "
+            + "WHERE e.activity_id = #{activityId} AND a.type = 2 "
+            + "AND e.payment_status = 1 AND e.enrollment_status IN (1, 2) AND e.deleted = 0"
+            + ") effective_registration")
+    int countEffectiveRegistrations(@Param("activityId") Long activityId);
+
+    /**
+     * 将直接抽奖活动中历史有效报名幂等同步为待开奖记录。
+     *
+     * @param activityId 活动ID
+     * @return 新增记录数
+     */
+    @Insert("INSERT IGNORE INTO lottery_record "
+            + "(activity_id, user_id, type, status, enroll_time) "
+            + "SELECT e.activity_id, e.user_id, 1, 0, e.create_time "
+            + "FROM enrollment e "
+            + "INNER JOIN activity a ON a.id = e.activity_id AND a.deleted = 0 "
+            + "WHERE e.activity_id = #{activityId} AND a.type = 2 "
+            + "AND e.payment_status = 1 AND e.enrollment_status IN (1, 2) AND e.deleted = 0")
+    int syncDirectLotteryEnrollments(@Param("activityId") Long activityId);
 
     /**
      * 查询活动中指定类型的记录列表

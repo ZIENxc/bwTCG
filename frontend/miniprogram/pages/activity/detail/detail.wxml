@@ -51,9 +51,11 @@
     <button
       class="btn btn-primary action-btn flex-1"
       bindtap="onEnroll"
-      disabled="{{!canEnroll}}"
+      disabled="{{detail.type === 2 ? (detail.lotteryDrawn !== 1 && !canEnroll) : !canEnroll}}"
     >
-      {{detail.enrolled ? '已报名' : (canEnroll ? '立即报名' : '不可报名')}}
+      {{detail.type === 2
+        ? (detail.lotteryDrawn === 1 ? '查看开奖结果' : (canEnroll ? '参与抽奖' : '暂不可参与'))
+        : (detail.enrolled ? '已报名' : (canEnroll ? '立即报名' : '不可报名'))}}
     </button>
   </view>
 </view>

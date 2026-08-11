@@ -27,7 +27,8 @@ Page({
   onLoad(options) {
     const activityId = options.activityId;
     if (activityId) {
-      this.setData({ activityId: Number(activityId) });
+      // 后端使用 19 位 Long ID，必须以字符串传递，避免 JavaScript Number 精度丢失。
+      this.setData({ activityId });
       this.loadActivity();
       this.loadPrizes();
       this.loadEligibility();

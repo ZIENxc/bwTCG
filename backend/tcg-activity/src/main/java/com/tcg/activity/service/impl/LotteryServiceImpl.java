@@ -151,6 +151,12 @@ public class LotteryServiceImpl implements LotteryService {
             throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN);
         }
 
+        // 兼容旧版小程序将直接抽奖活动写入通用报名表的数据。
+        int syncedCount = recordMapper.syncDirectLotteryEnrollments(activityId);
+        if (syncedCount > 0) {
+            log.info("同步直接抽奖活动历史报名: activityId={}, count={}", activityId, syncedCount);
+        }
+
         LocalDateTime winTime = LocalDateTime.now();
         if (activityMapper.claimLottery(merchantId, activityId, winTime) == 0) {
             throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN);
@@ -528,7 +534,7 @@ public class LotteryServiceImpl implements LotteryService {
 
     @Override
     public int countRegistrations(Long activityId) {
-        return recordMapper.countByActivityAndType(activityId, 1);
+        return recordMapper.countEffectiveRegistrations(activityId);
     }
 
     @Override

@@ -42,7 +42,7 @@ Page({
         endText: util.formatTime(detail.endTime),
         feeText: detail.fee ? util.formatPrice(detail.fee) : '0.00',
         statusText: this.getStatusText(detail.status),
-        canEnroll: detail.status === 1 && !detail.enrolled
+        canEnroll: detail.status === 1 && (detail.type === 2 || !detail.enrolled)
       });
     }).catch(() => {}).finally(() => {
       this.setData({ loading: false });
@@ -62,6 +62,12 @@ Page({
    */
   onEnroll() {
     if (!app.checkLogin()) {
+      return;
+    }
+    if (this.data.detail.type === 2) {
+      wx.navigateTo({
+        url: '/pages/activity/lottery/lottery?activityId=' + this.data.id
+      });
       return;
     }
     if (this.data.detail.enrolled) {
