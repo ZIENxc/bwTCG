@@ -45,7 +45,7 @@ export interface Activity {
   fee: number
   requiredMatchCount: number
   lotteryDrawn?: number
-  drawTime?: string
+  drawTime?: number
   status: number
   createdAt?: string
 }
@@ -60,6 +60,8 @@ export interface ActivityForm {
   location?: string
   enrollStartTime: number
   enrollEndTime: number
+  /** 活动开始时间（赛事活动必填） */
+  activityStartTime?: number
   /** 活动结束时间（赛事活动必填，抽奖活动可不填） */
   activityEndTime?: number
   maxParticipants?: number

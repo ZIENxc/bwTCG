@@ -1,0 +1,55 @@
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  height: calc(100rpx + constant(safe-area-inset-bottom));
+  height: calc(100rpx + env(safe-area-inset-bottom));
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+  background-color: #15171d;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 -8rpx 24rpx rgba(0, 0, 0, 0.22);
+  box-sizing: border-box;
+}
+
+.tab-item {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: 100rpx;
+}
+
+.tab-item-pressed {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.active-mark {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 32rpx;
+  height: 4rpx;
+  border-radius: 0 0 4rpx 4rpx;
+  background-color: transparent;
+  transform: translateX(-50%);
+}
+
+.tab-text {
+  color: #8d8e94;
+  font-size: 24rpx;
+  line-height: 1;
+}
+
+.tab-item.active .active-mark {
+  background-color: #f2bd5b;
+}
+
+.tab-item.active .tab-text {
+  color: #f2bd5b;
+  font-weight: 600;
+}

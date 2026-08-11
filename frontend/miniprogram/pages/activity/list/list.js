@@ -48,6 +48,20 @@ Page({
     this.loadList(true);
   },
 
+  onShow() {
+    this.syncTabBar();
+  },
+
+  syncTabBar() {
+    if (typeof this.getTabBar !== 'function') {
+      return;
+    }
+    const tabBar = this.getTabBar();
+    if (tabBar) {
+      tabBar.setData({ selected: 1, switching: false });
+    }
+  },
+
   /**
    * 加载活动列表
    * @param {boolean} reset - 是否重置为第一页

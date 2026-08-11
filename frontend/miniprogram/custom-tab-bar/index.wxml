@@ -1,0 +1,15 @@
+<view class="tab-bar">
+  <view
+    class="tab-item {{selected === index ? 'active' : ''}}"
+    wx:for="{{tabs}}"
+    wx:key="path"
+    data-index="{{index}}"
+    bindtap="onSwitch"
+    hover-class="tab-item-pressed"
+    hover-start-time="0"
+    hover-stay-time="60"
+  >
+    <view class="active-mark"></view>
+    <text class="tab-text">{{item.text}}</text>
+  </view>
+</view>

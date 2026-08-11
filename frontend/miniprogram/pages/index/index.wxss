@@ -1,6 +1,7 @@
 /* index.wxss 首页样式 */
 .page {
-  padding: 0 24rpx 24rpx;
+  padding: 0 24rpx calc(124rpx + constant(safe-area-inset-bottom));
+  padding: 0 24rpx calc(124rpx + env(safe-area-inset-bottom));
 }
 
 /* Banner */

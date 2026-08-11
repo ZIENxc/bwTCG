@@ -29,10 +29,21 @@ Page({
   },
 
   onShow() {
+    this.syncTabBar();
     // 刷新登录态展示
     this.setData({
       // 触发视图刷新用户态
     });
+  },
+
+  syncTabBar() {
+    if (typeof this.getTabBar !== 'function') {
+      return;
+    }
+    const tabBar = this.getTabBar();
+    if (tabBar) {
+      tabBar.setData({ selected: 0, switching: false });
+    }
   },
 
   /**

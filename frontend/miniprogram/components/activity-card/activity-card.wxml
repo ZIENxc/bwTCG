@@ -1,5 +1,11 @@
 <!-- activity-card.wxml 活动卡片 -->
-<view class="activity-card" bindtap="onTap" hover-class="activity-card-active">
+<view
+  class="activity-card {{navigating ? 'activity-card-navigating' : ''}}"
+  bindtap="onTap"
+  hover-class="activity-card-active"
+  hover-start-time="0"
+  hover-stay-time="80"
+>
   <view class="cover-wrap">
     <image class="cover" wx:if="{{item.coverUrl}}" src="{{item.coverUrl}}" mode="aspectFill" />
     <view class="cover-placeholder" wx:else>

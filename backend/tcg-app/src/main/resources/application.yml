@@ -90,8 +90,8 @@ tcg:
 
   # 微信小程序配置
   wechat:
-    app-id: your-wechat-app-id
-    app-secret: your-wechat-app-secret
+    app-id: wx6bb6a227b8091746
+    app-secret: 765a9ca79ff03445f58a9e23372b15ee
     # 订阅消息模板ID
     subscribe:
       enrollment-success: YOUR_TEMPLATE_ID_1

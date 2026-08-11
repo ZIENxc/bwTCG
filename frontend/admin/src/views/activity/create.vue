@@ -47,7 +47,6 @@
             range-separator="至"
             start-placeholder="报名开始"
             end-placeholder="报名结束"
-            value-format="x"
             style="width: 100%"
           />
         </el-form-item>
@@ -60,7 +59,6 @@
             range-separator="至"
             start-placeholder="活动开始"
             end-placeholder="活动结束"
-            value-format="x"
             style="width: 100%"
           />
         </el-form-item>
@@ -71,7 +69,6 @@
             v-model="form.drawTime"
             type="datetime"
             placeholder="请选择开奖时间"
-            value-format="x"
             style="width: 100%"
           />
           <div class="form-tip">到时间系统自动开奖，也可手动开奖</div>
@@ -124,15 +121,33 @@ const submitting = ref(false)
 const isEdit = computed(() => !!route.params.id)
 const isLottery = computed(() => form.type === ACTIVITY_TYPE.LOTTERY)
 
+const HOUR_MS = 60 * 60 * 1000
+const DAY_MS = 24 * HOUR_MS
+
+function createDefaultSchedule() {
+  const enrollStart = new Date()
+  enrollStart.setSeconds(0, 0)
+  const enrollEnd = new Date(enrollStart.getTime() + 7 * DAY_MS)
+  const activityStart = new Date(enrollEnd.getTime() + HOUR_MS)
+  const activityEnd = new Date(activityStart.getTime() + 3 * HOUR_MS)
+  return {
+    enrollRange: [enrollStart, enrollEnd] as [Date, Date],
+    activityRange: [activityStart, activityEnd] as [Date, Date],
+    drawTime: new Date(activityStart)
+  }
+}
+
+const defaultSchedule = createDefaultSchedule()
+
 // 表单数据
 const form = reactive<{
   type: number
   title: string
   coverImage: string
   location: string
-  enrollRange: [string, string] | null
-  activityRange: [string, string] | null
-  drawTime: string | null
+  enrollRange: [Date, Date] | null
+  activityRange: [Date, Date] | null
+  drawTime: Date | null
   maxParticipants: number
   feeYuan: number
   description: string
@@ -142,9 +157,9 @@ const form = reactive<{
   title: '',
   coverImage: '',
   location: '',
-  enrollRange: null,
-  activityRange: null,
-  drawTime: null,
+  enrollRange: defaultSchedule.enrollRange,
+  activityRange: defaultSchedule.activityRange,
+  drawTime: defaultSchedule.drawTime,
   maxParticipants: 0,
   feeYuan: 0,
   description: '',
@@ -180,12 +195,27 @@ const currentRules = computed<FormRules>(() => {
 // 切换活动类型时，清理不相关字段
 watch(() => form.type, (newType) => {
   if (newType === ACTIVITY_TYPE.LOTTERY) {
+    if (!form.drawTime) {
+      const enrollEnd = form.enrollRange?.[1] || new Date()
+      form.drawTime = new Date(enrollEnd.getTime() + HOUR_MS)
+    }
     form.activityRange = null
     form.location = ''
   } else {
+    if (!form.activityRange) {
+      const enrollEnd = form.enrollRange?.[1] || new Date()
+      const activityStart = new Date(enrollEnd.getTime() + HOUR_MS)
+      form.activityRange = [activityStart, new Date(activityStart.getTime() + 3 * HOUR_MS)]
+    }
     form.drawTime = null
   }
 })
+
+function toDate(timestamp: number | undefined): Date | null {
+  if (timestamp === undefined || timestamp === null) return null
+  const date = new Date(Number(timestamp))
+  return Number.isNaN(date.getTime()) ? null : date
+}
 
 // 编辑模式加载详情
 async function loadDetail(): Promise<void> {
@@ -196,13 +226,20 @@ async function loadDetail(): Promise<void> {
   form.title = data.title
   form.coverImage = data.coverImage || ''
   form.location = data.location || ''
-  form.enrollRange = [String(data.enrollStartTime), String(data.enrollEndTime)]
+  const enrollStart = toDate(data.enrollStartTime)
+  const enrollEnd = toDate(data.enrollEndTime)
+  if (enrollStart && enrollEnd) {
+    form.enrollRange = [enrollStart, enrollEnd]
+  }
   if (data.activityStartTime != null && data.activityEndTime != null) {
-    form.activityRange = [String(data.activityStartTime), String(data.activityEndTime)]
+    const activityStart = toDate(data.activityStartTime)
+    const activityEnd = toDate(data.activityEndTime)
+    if (activityStart && activityEnd) {
+      form.activityRange = [activityStart, activityEnd]
+    }
   }
   if (data.drawTime) {
-    // drawTime 是 ISO 字符串，转为时间戳
-    form.drawTime = String(new Date(data.drawTime).getTime())
+    form.drawTime = toDate(data.drawTime)
   }
   form.maxParticipants = data.maxParticipants || 0
   form.feeYuan = data.fee / 100
@@ -222,8 +259,8 @@ async function handleSubmit(): Promise<void> {
         title: form.title,
         coverImage: form.coverImage,
         location: form.location,
-        enrollStartTime: Number(form.enrollRange![0]),
-        enrollEndTime: Number(form.enrollRange![1]),
+        enrollStartTime: form.enrollRange![0].getTime(),
+        enrollEndTime: form.enrollRange![1].getTime(),
         maxParticipants: form.maxParticipants,
         fee: yuanToFen(form.feeYuan),
         description: form.description,
@@ -231,11 +268,12 @@ async function handleSubmit(): Promise<void> {
       }
 
       if (isLottery.value) {
-        payload.drawTime = Number(form.drawTime)
+        payload.drawTime = form.drawTime!.getTime()
         // 抽奖活动用报名结束时间作为活动结束时间
-        payload.activityEndTime = Number(form.enrollRange![1])
+        payload.activityEndTime = form.enrollRange![1].getTime()
       } else {
-        payload.activityEndTime = Number(form.activityRange![1])
+        payload.activityStartTime = form.activityRange![0].getTime()
+        payload.activityEndTime = form.activityRange![1].getTime()
       }
 
       if (isEdit.value) {

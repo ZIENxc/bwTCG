@@ -34,9 +34,20 @@ Page({
   },
 
   onShow() {
+    this.syncTabBar();
     this.refreshLoginState();
     if (this.data.isLogin) {
       this.loadUserInfo();
+    }
+  },
+
+  syncTabBar() {
+    if (typeof this.getTabBar !== 'function') {
+      return;
+    }
+    const tabBar = this.getTabBar();
+    if (tabBar) {
+      tabBar.setData({ selected: 3, switching: false });
     }
   },
 

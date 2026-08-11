@@ -15,6 +15,11 @@
   opacity: 0.88;
 }
 
+.activity-card-navigating {
+  transform: scale(0.99);
+  opacity: 0.9;
+}
+
 .cover-wrap {
   position: relative;
   width: 230rpx;

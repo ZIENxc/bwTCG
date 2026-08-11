@@ -40,6 +40,20 @@ Page({
     this.loadList(true);
   },
 
+  onShow() {
+    this.syncTabBar();
+  },
+
+  syncTabBar() {
+    if (typeof this.getTabBar !== 'function') {
+      return;
+    }
+    const tabBar = this.getTabBar();
+    if (tabBar) {
+      tabBar.setData({ selected: 2, switching: false });
+    }
+  },
+
   /**
    * 加载商品列表
    */

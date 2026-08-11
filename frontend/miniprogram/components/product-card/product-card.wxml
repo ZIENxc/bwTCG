@@ -1,5 +1,11 @@
 <!-- product-card.wxml 商品卡片 -->
-<view class="product-card" bindtap="onTap" hover-class="product-card-active">
+<view
+  class="product-card {{navigating ? 'product-card-navigating' : ''}}"
+  bindtap="onTap"
+  hover-class="product-card-active"
+  hover-start-time="0"
+  hover-stay-time="80"
+>
   <view class="cover-wrap">
     <image class="cover" wx:if="{{item.coverImage}}" src="{{item.coverImage}}" mode="aspectFill" />
     <view class="cover-placeholder" wx:else>

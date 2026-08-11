@@ -19,6 +19,8 @@ page {
   --success: #5fd09a;
   --shadow-card: 0 14rpx 36rpx rgba(0, 0, 0, 0.24);
 
+  width: 100%;
+  background-color: #0d0e12;
   background: var(--bg-primary);
   color: var(--text-primary);
   font-size: 28rpx;
@@ -211,5 +213,6 @@ button::after {
 
 /* 安全区底部占位 */
 .safe-bottom {
+  padding-bottom: constant(safe-area-inset-bottom);
   padding-bottom: env(safe-area-inset-bottom);
 }

@@ -16,7 +16,8 @@ Component({
   data: {
     // 格式化后的展示字段
     startTimeText: '',
-    distanceText: ''
+    distanceText: '',
+    navigating: false
   },
 
   observers: {
@@ -37,11 +38,18 @@ Component({
      */
     onTap() {
       const id = this.data.item.id;
-      if (!id) {
+      if (!id || this.data.navigating) {
         return;
       }
+      this.setData({ navigating: true });
       wx.navigateTo({
-        url: '/pages/activity/detail/detail?id=' + id
+        url: '/pages/activity/detail/detail?id=' + id,
+        success: () => {
+          setTimeout(() => this.setData({ navigating: false }), 400);
+        },
+        fail: () => {
+          this.setData({ navigating: false });
+        }
       });
     }
   }

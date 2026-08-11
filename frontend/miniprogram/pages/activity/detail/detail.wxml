@@ -58,5 +58,17 @@
   </view>
 </view>
 
-<view class="loading-tip" wx:elif="{{loading}}">加载中...</view>
+<view class="detail-skeleton" wx:elif="{{loading}}">
+  <view class="skeleton-cover skeleton-block"></view>
+  <view class="skeleton-card">
+    <view class="skeleton-line skeleton-title skeleton-block"></view>
+    <view class="skeleton-line skeleton-block"></view>
+    <view class="skeleton-line skeleton-short skeleton-block"></view>
+    <view class="skeleton-line skeleton-block"></view>
+  </view>
+  <view class="skeleton-card skeleton-small-card">
+    <view class="skeleton-line skeleton-short skeleton-block"></view>
+    <view class="skeleton-line skeleton-block"></view>
+  </view>
+</view>
 <view class="loading-tip" wx:else>活动不存在</view>

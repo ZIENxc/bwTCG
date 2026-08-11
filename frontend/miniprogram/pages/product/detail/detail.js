@@ -40,14 +40,48 @@ Page({
     this.setData({ loading: true });
     productApi.getProductDetail(this.data.id).then((res) => {
       const detail = res.data || {};
-      const specs = detail.specs || [];
+      this.showDetailAfterImageReady(detail);
+    }).catch(() => {
+      this.setData({ loading: false });
+    });
+  },
+
+  /**
+   * 首图解码完成后再一次性展示详情，避免底栏早于主体内容出现。
+   */
+  showDetailAfterImageReady(detail) {
+    const images = detail.images || [];
+    const firstImage = images.length > 0
+      ? (images[0].url || images[0])
+      : detail.coverImage;
+    let completed = false;
+    const showDetail = () => {
+      if (completed) {
+        return;
+      }
+      completed = true;
+      if (this.imageReadyTimer) {
+        clearTimeout(this.imageReadyTimer);
+        this.imageReadyTimer = null;
+      }
       this.setData({
         detail: detail,
-        specs: specs,
-        priceText: util.formatPrice(detail.basePrice)
+        specs: detail.specs || [],
+        priceText: util.formatPrice(detail.basePrice),
+        loading: false
       });
-    }).catch(() => {}).finally(() => {
-      this.setData({ loading: false });
+    };
+
+    if (!firstImage) {
+      showDetail();
+      return;
+    }
+
+    this.imageReadyTimer = setTimeout(showDetail, 800);
+    wx.getImageInfo({
+      src: firstImage,
+      success: showDetail,
+      fail: showDetail
     });
   },
 
@@ -233,5 +267,12 @@ Page({
   onPullDownRefresh() {
     this.loadDetail();
     wx.stopPullDownRefresh();
+  },
+
+  onUnload() {
+    if (this.imageReadyTimer) {
+      clearTimeout(this.imageReadyTimer);
+      this.imageReadyTimer = null;
+    }
   }
 });
