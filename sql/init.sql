@@ -401,6 +401,8 @@ CREATE TABLE `exchange_product` (
 DROP TABLE IF EXISTS `exchange_record`;
 CREATE TABLE `exchange_record` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT '主键ID',
+    `exchange_no`   VARCHAR(40)     NOT NULL                 COMMENT '兑换单号',
+    `request_no`    VARCHAR(64)     NOT NULL                 COMMENT '客户端请求号',
     `user_id`       BIGINT          NOT NULL                 COMMENT '用户ID',
     `exchange_product_id` BIGINT   NOT NULL                 COMMENT '兑换商品ID',
     `product_name`  VARCHAR(200)    NOT NULL                 COMMENT '商品名称(兑换时快照)',
@@ -416,6 +418,8 @@ CREATE TABLE `exchange_record` (
     `update_time`   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     `deleted`       TINYINT         NOT NULL DEFAULT 0       COMMENT '逻辑删除(0-未删除,1-已删除)',
     PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_exchange_no` (`exchange_no`),
+    UNIQUE KEY `uk_user_request_no` (`user_id`, `request_no`),
     KEY `idx_user_id` (`user_id`),
     KEY `idx_exchange_product_id` (`exchange_product_id`),
     CONSTRAINT `fk_exchange_record_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`),

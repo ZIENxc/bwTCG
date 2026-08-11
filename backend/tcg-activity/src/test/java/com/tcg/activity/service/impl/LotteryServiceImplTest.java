@@ -25,7 +25,7 @@ import static org.mockito.Mockito.when;
 class LotteryServiceImplTest {
 
     private final LotteryServiceImpl lotteryService = new LotteryServiceImpl(
-            null, null, null, null, null, null, null, null);
+            null, null, null, null, null, null, null, null, null);
 
     @Test
     void selectPrizeReturnsPrizeWhenTicketFallsWithinRate() {
@@ -62,7 +62,7 @@ class LotteryServiceImplTest {
     void getPrizeByIdIncludesEnabledStatus() {
         LotteryPrizeMapper prizeMapper = mock(LotteryPrizeMapper.class);
         LotteryServiceImpl service = new LotteryServiceImpl(
-                prizeMapper, null, null, null, null, null, null, null);
+                prizeMapper, null, null, null, null, null, null, null, null);
         LotteryPrize prize = prize(1, "0.3000");
         prize.setId(1L);
         prize.setMerchantId(9L);
@@ -80,7 +80,7 @@ class LotteryServiceImplTest {
         ActivityPrizeMapper activityPrizeMapper = mock(ActivityPrizeMapper.class);
         ActivityService activityService = mock(ActivityService.class);
         LotteryServiceImpl service = new LotteryServiceImpl(
-                prizeMapper, null, activityPrizeMapper, null, activityService, null, null, null);
+                prizeMapper, null, activityPrizeMapper, null, activityService, null, null, null, null);
 
         Activity activity = new Activity();
         activity.setId(11L);
@@ -107,7 +107,7 @@ class LotteryServiceImplTest {
         EnrollmentService enrollmentService = mock(EnrollmentService.class);
         LotteryServiceImpl service = new LotteryServiceImpl(
                 null, recordMapper, null, matchRecordMapper,
-                activityService, enrollmentService, null, null);
+                activityService, enrollmentService, null, null, null);
         Activity activity = new Activity();
         activity.setType(2);
         activity.setRequiredMatchCount(0);

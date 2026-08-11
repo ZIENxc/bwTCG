@@ -1,0 +1,12 @@
+.page { padding-bottom: 130rpx; }
+.cover-area { height: 650rpx; background: var(--bg-card); }
+.cover { width: 100%; height: 100%; }
+.cover-placeholder { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: radial-gradient(circle at 50% 40%, #403620, #111318 66%); }
+.art-card { display: flex; align-items: center; justify-content: center; width: 250rpx; height: 350rpx; color: var(--accent); font-size: 40rpx; font-weight: 800; letter-spacing: 8rpx; border: 3rpx solid rgba(242, 189, 91, .45); border-radius: 25rpx; box-shadow: inset 0 0 0 14rpx rgba(242, 189, 91, .04), 0 26rpx 60rpx rgba(0, 0, 0, .4); transform: rotate(-5deg); }
+.info-card { padding: 30rpx 26rpx; border-bottom: 1rpx solid var(--border-color); background: var(--bg-card); }
+.points-line { display: flex; align-items: baseline; }.points { color: var(--accent); font-size: 52rpx; font-weight: 800; }.unit { margin-left: 8rpx; color: var(--accent); font-size: 22rpx; }.balance { margin-left: auto; color: var(--text-secondary); font-size: 22rpx; }
+.title { margin-top: 15rpx; color: var(--text-primary); font-size: 34rpx; line-height: 1.45; font-weight: 700; }.stock { margin-top: 12rpx; color: var(--text-minor); font-size: 23rpx; }
+.card { margin: 22rpx 24rpx; }.quantity-card { display: flex; align-items: center; justify-content: space-between; }
+.qty { display: flex; align-items: center; overflow: hidden; border: 1rpx solid var(--border-color); border-radius: 12rpx; }.qty text { width: 62rpx; height: 58rpx; line-height: 58rpx; text-align: center; color: var(--text-primary); background: var(--bg-soft); }.qty .qty-value { color: var(--accent); background: var(--bg-primary); }
+.block-title { margin-bottom: 15rpx; color: var(--text-primary); font-size: 29rpx; font-weight: 700; }.description { color: var(--text-secondary); font-size: 26rpx; line-height: 1.8; white-space: pre-wrap; }
+.bottom-space { height: 30rpx; }.footer { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 14rpx 24rpx; border-top: 1rpx solid var(--border-color); background: rgba(21, 23, 29, .98); }.footer-label { display: block; color: var(--text-minor); font-size: 20rpx; }.footer-points { color: var(--accent); font-size: 31rpx; font-weight: 800; }.exchange-btn { width: 280rpx; margin: 0; }.loading-tip { padding: 180rpx 0; color: var(--text-minor); text-align: center; }

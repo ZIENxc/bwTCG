@@ -11,6 +11,9 @@ import com.tcg.common.enums.ActivityStatus;
 import com.tcg.common.enums.PayStatus;
 import com.tcg.common.enums.PointsSourceType;
 import com.tcg.common.exception.BusinessException;
+import com.tcg.common.messaging.DomainEvent;
+import com.tcg.common.messaging.DomainEventPublisher;
+import com.tcg.common.messaging.DomainEventTypes;
 import com.tcg.common.result.ResultCode;
 import com.tcg.common.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -38,6 +42,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     private final ActivityMapper activityMapper;
     private final EnrollmentMapper enrollmentMapper;
     private final RedisTemplate<String, Object> redisTemplate;
+    private final DomainEventPublisher eventPublisher;
 
     /**
      * 创建报名
@@ -129,6 +134,12 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             }
 
             enrollmentMapper.insert(enrollment);
+            eventPublisher.publish(DomainEvent.create(DomainEventTypes.ACTIVITY_ENROLLED,
+                    "enrollment", enrollment.getId(), Map.of(
+                            "enrollmentId", enrollment.getId(),
+                            "activityId", activityId,
+                            "userId", userId,
+                            "paymentStatus", enrollment.getPaymentStatus())));
             log.info("报名创建成功: enrollmentId={}, activityId={}, userId={}",
                     enrollment.getId(), activityId, userId);
 

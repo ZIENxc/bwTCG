@@ -3,7 +3,12 @@
 -->
 <template>
   <div class="app-container">
-    <div class="filter-container">
+    <el-tabs v-model="activeTab" class="exchange-tabs">
+      <el-tab-pane label="兑换商品" name="products" />
+      <el-tab-pane label="兑换订单" name="orders" />
+    </el-tabs>
+
+    <div v-if="activeTab === 'products'" class="filter-container">
       <el-input
         v-model="query.keyword"
         placeholder="兑换商品名称"
@@ -15,7 +20,7 @@
       <el-button type="primary" :icon="Plus" @click="openDialog()">新增兑换商品</el-button>
     </div>
 
-    <el-card shadow="never">
+    <el-card v-if="activeTab === 'products'" shadow="never">
       <el-table v-loading="loading" :data="tableData" border stripe>
         <el-table-column label="封面" width="80">
           <template #default="{ row }">
@@ -62,6 +67,46 @@
       />
     </el-card>
 
+    <template v-else>
+      <div class="filter-container">
+        <el-select v-model="orderQuery.status" placeholder="兑换状态" clearable style="width: 150px">
+          <el-option v-for="(label, value) in EXCHANGE_STATUS" :key="value" :label="label" :value="Number(value)" />
+        </el-select>
+        <el-button type="primary" :icon="Search" @click="handleOrderSearch">查询</el-button>
+      </div>
+      <el-card shadow="never">
+        <el-table v-loading="orderLoading" :data="orderData" border stripe>
+          <el-table-column label="兑换单号" prop="exchangeNo" min-width="190" />
+          <el-table-column label="商品" min-width="220">
+            <template #default="{ row }">
+              <div class="exchange-goods">
+                <el-image v-if="row.productImage" :src="row.productImage" class="goods-image" fit="cover" />
+                <div><div>{{ row.productName }}</div><span class="text-secondary">{{ row.pointsCost }}积分 × {{ row.quantity }}</span></div>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="用户" prop="nickname" width="120" />
+          <el-table-column label="收件信息" min-width="230">
+            <template #default="{ row }">
+              <div>{{ row.receiver }} {{ row.phone }}</div>
+              <div class="text-secondary">{{ row.addressText }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="状态" width="110" align="center">
+            <template #default="{ row }"><el-tag :type="row.status === 1 ? 'warning' : row.status === 2 ? 'primary' : 'success'">{{ EXCHANGE_STATUS[row.status] }}</el-tag></template>
+          </el-table-column>
+          <el-table-column label="兑换时间" prop="createdAt" width="180" />
+          <el-table-column label="操作" width="100" fixed="right">
+            <template #default="{ row }">
+              <el-button v-if="row.status === 1" size="small" type="primary" @click="handleShipOrder(row.id)">发货</el-button>
+              <span v-else class="text-secondary">-</span>
+            </template>
+          </el-table-column>
+        </el-table>
+        <Pagination v-model:page="orderQuery.page" v-model:size="orderQuery.size" :total="orderTotal" @change="loadOrders" />
+      </el-card>
+    </template>
+
     <!-- 新增/编辑弹窗 -->
     <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑兑换商品' : '新增兑换商品'" width="500px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
@@ -90,7 +135,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { Search, Plus } from '@element-plus/icons-vue'
 import {
@@ -99,22 +144,32 @@ import {
   updateExchangeProduct,
   deleteExchangeProduct,
   toggleExchangeStatus,
+  getExchangeOrders,
+  shipExchangeOrder,
   type ExchangeProduct,
-  type ExchangeForm
+  type ExchangeForm,
+  type ExchangeOrder,
+  type ExchangeOrderQuery
 } from '@/api/exchange'
 import type { PageQuery } from '@/api/request'
 import Pagination from '@/components/Pagination.vue'
 import Upload from '@/components/Upload.vue'
 
 const loading = ref(false)
+const activeTab = ref('products')
 const tableData = ref<ExchangeProduct[]>([])
 const total = ref(0)
 const query = reactive<PageQuery>({ page: 1, size: 10, keyword: '' })
+const orderLoading = ref(false)
+const orderData = ref<ExchangeOrder[]>([])
+const orderTotal = ref(0)
+const orderQuery = reactive<ExchangeOrderQuery>({ page: 1, size: 10, status: undefined })
+const EXCHANGE_STATUS: Record<number, string> = { 0: '已取消', 1: '待发货', 2: '已发货', 3: '已完成' }
 
 const dialogVisible = ref(false)
 const submitting = ref(false)
 const formRef = ref<FormInstance>()
-const editingId = ref<number | null>(null)
+const editingId = ref<string | null>(null)
 const isEdit = computed(() => editingId.value !== null)
 
 const form = reactive<ExchangeForm>({
@@ -195,6 +250,33 @@ async function handleDelete(row: ExchangeProduct): Promise<void> {
   }
 }
 
+async function loadOrders(): Promise<void> {
+  orderLoading.value = true
+  try {
+    const res = await getExchangeOrders(orderQuery)
+    orderData.value = res.records
+    orderTotal.value = res.total
+  } finally {
+    orderLoading.value = false
+  }
+}
+
+function handleOrderSearch(): void {
+  orderQuery.page = 1
+  loadOrders()
+}
+
+async function handleShipOrder(id: string): Promise<void> {
+  await ElMessageBox.confirm('确认该积分兑换订单已经发货？', '提示', { type: 'warning' })
+  await shipExchangeOrder(id)
+  ElMessage.success('发货成功')
+  loadOrders()
+}
+
+watch(activeTab, (value) => {
+  if (value === 'orders') loadOrders()
+})
+
 onMounted(loadData)
 </script>
 
@@ -203,4 +285,8 @@ onMounted(loadData)
   color: $color-text-secondary;
   font-size: 12px;
 }
+
+.exchange-tabs { margin-bottom: 12px; }
+.exchange-goods { display: flex; align-items: center; gap: 10px; }
+.goods-image { width: 48px; height: 48px; border-radius: 6px; flex-shrink: 0; }
 </style>

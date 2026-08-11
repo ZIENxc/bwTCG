@@ -1,0 +1,16 @@
+<view class="page" wx:if="{{product}}">
+  <view class="cover-area">
+    <image class="cover" wx:if="{{product.coverImage}}" src="{{product.coverImage}}" mode="aspectFill" />
+    <view class="cover-placeholder" wx:else><view class="art-card">TCG</view></view>
+  </view>
+  <view class="info-card">
+    <view class="points-line"><text class="points">{{product.pointsCost}}</text><text class="unit">积分</text><text class="balance">可用 {{balance}}</text></view>
+    <view class="title">{{product.name}}</view>
+    <view class="stock">已兑换 {{product.exchangedCount}} · 剩余 {{product.stock}}</view>
+  </view>
+  <view class="card quantity-card"><text>兑换数量</text><view class="qty"><text data-delta="-1" bindtap="changeQuantity">−</text><text class="qty-value">{{quantity}}</text><text data-delta="1" bindtap="changeQuantity">＋</text></view></view>
+  <view class="card"><view class="block-title">商品说明</view><view class="description">{{product.description || '暂无商品说明'}}</view></view>
+  <view class="bottom-space"></view>
+  <view class="footer safe-bottom"><view><text class="footer-label">合计</text><text class="footer-points">{{totalPoints}} 积分</text></view><button class="btn btn-primary exchange-btn" disabled="{{product.stock <= 0}}" bindtap="goConfirm">{{product.stock > 0 ? '立即兑换' : '已兑完'}}</button></view>
+</view>
+<view class="loading-tip" wx:else>{{loading ? '加载中...' : '商品不存在'}}</view>

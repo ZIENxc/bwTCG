@@ -24,7 +24,8 @@ Page({
       { icon: '报', text: '我的报名', desc: '查看已报名的赛事', path: '/pages/activity/list/list' },
       { icon: '单', text: '我的订单', desc: '管理购买与配送', path: '/pages/order/list/list' },
       { icon: '榜', text: '积分排行', desc: '查看本店玩家排名', path: '/pages/activity/ranking/ranking' },
-      { icon: '车', text: '购物车', desc: '查看待结算商品', path: '/pages/cart/cart' }
+      { icon: '车', text: '购物车', desc: '查看待结算商品', path: '/pages/cart/cart' },
+      { icon: '兑', text: '兑换记录', desc: '查看积分好礼进度', path: '/pages/exchange/records/records' }
     ]
   },
 
@@ -48,7 +49,7 @@ Page({
     this.setData({
       isLogin,
       userInfo,
-      points: (userInfo && userInfo.points) || 0
+      points: (userInfo && userInfo.availablePoints) || 0
     });
   },
 
@@ -61,7 +62,7 @@ Page({
       app.globalData.userInfo = info;
       this.setData({
         userInfo: info,
-        points: (info && info.points) || 0
+        points: (info && info.availablePoints) || 0
       });
     }).catch(() => {});
   },

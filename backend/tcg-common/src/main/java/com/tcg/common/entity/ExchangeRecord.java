@@ -19,6 +19,18 @@ import lombok.EqualsAndHashCode;
 public class ExchangeRecord extends BaseEntity {
 
     /**
+     * 兑换单号
+     */
+    @TableField("exchange_no")
+    private String exchangeNo;
+
+    /**
+     * 客户端请求号，用于防止重复兑换
+     */
+    @TableField("request_no")
+    private String requestNo;
+
+    /**
      * 用户ID
      */
     @TableField("user_id")

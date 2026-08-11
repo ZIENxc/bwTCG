@@ -1,0 +1,29 @@
+<view class="page" wx:if="{{product}}">
+  <view class="address-card" bindtap="chooseAddress">
+    <block wx:if="{{address}}">
+      <view class="address-icon">收</view>
+      <view class="address-info">
+        <view class="address-user"><text>{{address.receiverName}}</text><text>{{address.receiverPhone}}</text></view>
+        <view class="address-detail">{{address.province}}{{address.city}}{{address.district}} {{address.detailAddress}}</view>
+      </view>
+    </block>
+    <view class="address-empty" wx:else>暂无收货地址，点击选择微信收货地址</view>
+    <view class="address-arrow">›</view>
+  </view>
+
+  <view class="card product-row">
+    <image class="product-cover" wx:if="{{product.coverImage}}" src="{{product.coverImage}}" mode="aspectFill" />
+    <view class="product-placeholder" wx:else>TCG</view>
+    <view class="product-info"><view class="product-name ellipsis-2">{{product.name}}</view><view class="product-bottom"><text>{{product.pointsCost}} 积分</text><text>x{{quantity}}</text></view></view>
+  </view>
+
+  <view class="card account-card">
+    <view><text>当前可用积分</text><text>{{balance}}</text></view>
+    <view><text>本次消耗</text><text class="cost">-{{totalPoints}}</text></view>
+    <view class="balance-after"><text>兑换后剩余</text><text>{{balance - totalPoints}}</text></view>
+  </view>
+
+  <view class="card remark-row"><text>兑换备注</text><input placeholder="选填，请输入备注" maxlength="500" bindinput="onRemarkInput" /></view>
+  <view class="notice">积分兑换成功后暂不支持取消，请确认商品和收货信息。</view>
+  <view class="footer safe-bottom"><view><text>应付</text><text class="total">{{totalPoints}} 积分</text></view><button class="btn btn-primary submit-btn" loading="{{submitting}}" disabled="{{submitting || !address}}" bindtap="submit">确认兑换</button></view>
+</view>

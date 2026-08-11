@@ -4,7 +4,7 @@
   <view class="user-header">
     <view class="header-glow"></view>
     <view class="avatar-wrap" bindtap="onLoginTap">
-      <image class="avatar" wx:if="{{userInfo && userInfo.avatar}}" src="{{userInfo.avatar}}" mode="aspectFill" />
+      <image class="avatar" wx:if="{{userInfo && userInfo.avatarUrl}}" src="{{userInfo.avatarUrl}}" mode="aspectFill" />
       <view class="avatar-placeholder" wx:else>玩</view>
     </view>
     <view class="user-info">

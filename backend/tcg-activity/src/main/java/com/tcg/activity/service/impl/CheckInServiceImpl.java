@@ -10,6 +10,9 @@ import com.tcg.common.entity.Activity;
 import com.tcg.common.entity.CheckIn;
 import com.tcg.common.entity.Enrollment;
 import com.tcg.common.exception.BusinessException;
+import com.tcg.common.messaging.DomainEvent;
+import com.tcg.common.messaging.DomainEventPublisher;
+import com.tcg.common.messaging.DomainEventTypes;
 import com.tcg.common.result.ResultCode;
 import com.tcg.common.util.LocationUtil;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 /**
  * 签到服务实现类
@@ -34,6 +38,7 @@ public class CheckInServiceImpl implements CheckInService {
     private final CheckInMapper checkInMapper;
     private final EnrollmentMapper enrollmentMapper;
     private final ActivityMapper activityMapper;
+    private final DomainEventPublisher eventPublisher;
 
     /**
      * 扫码签到
@@ -107,6 +112,8 @@ public class CheckInServiceImpl implements CheckInService {
         enrollment.setEnrollmentStatus(2);
         enrollmentMapper.updateById(enrollment);
 
+        publishCheckInEvent(checkIn);
+
         log.info("扫码签到成功: checkInId={}, distance={}米", checkIn.getId(), distance);
     }
 
@@ -169,6 +176,8 @@ public class CheckInServiceImpl implements CheckInService {
         enrollment.setEnrollmentStatus(2);
         enrollmentMapper.updateById(enrollment);
 
+        publishCheckInEvent(checkIn);
+
         log.info("手动签到成功: checkInId={}, distance={}米", checkIn.getId(), distance);
     }
 
@@ -184,5 +193,15 @@ public class CheckInServiceImpl implements CheckInService {
                 new LambdaQueryWrapper<CheckIn>()
                         .eq(CheckIn::getEnrollmentId, enrollmentId)
         );
+    }
+
+    private void publishCheckInEvent(CheckIn checkIn) {
+        eventPublisher.publish(DomainEvent.create(DomainEventTypes.ACTIVITY_CHECKED_IN,
+                "check-in", checkIn.getId(), Map.of(
+                        "checkInId", checkIn.getId(),
+                        "enrollmentId", checkIn.getEnrollmentId(),
+                        "activityId", checkIn.getActivityId(),
+                        "userId", checkIn.getUserId(),
+                        "checkInType", checkIn.getCheckinType())));
     }
 }

@@ -20,6 +20,9 @@ import com.tcg.activity.vo.WinnerVO;
 import com.tcg.common.entity.Activity;
 import com.tcg.common.entity.Enrollment;
 import com.tcg.common.exception.BusinessException;
+import com.tcg.common.messaging.DomainEvent;
+import com.tcg.common.messaging.DomainEventPublisher;
+import com.tcg.common.messaging.DomainEventTypes;
 import com.tcg.common.result.ResultCode;
 import com.tcg.activity.service.ActivityService;
 import com.tcg.activity.service.EnrollmentService;
@@ -57,6 +60,7 @@ public class LotteryServiceImpl implements LotteryService {
     private final EnrollmentService enrollmentService;
     private final UserService userService;
     private final ActivityMapper activityMapper;
+    private final DomainEventPublisher eventPublisher;
 
     @Override
     public List<PrizeVO> getPrizesByActivity(Long activityId) {
@@ -212,6 +216,13 @@ public class LotteryServiceImpl implements LotteryService {
 
         log.info("开奖完成: activityId={}, 报名人数={}, 中奖人数={}",
                 activityId, registrations.size(), winners.size());
+
+        eventPublisher.publish(DomainEvent.create(DomainEventTypes.LOTTERY_DRAWN, "lottery",
+                activityId, Map.of(
+                        "activityId", activityId,
+                        "merchantId", merchantId,
+                        "registrationCount", registrations.size(),
+                        "winnerCount", winners.size())));
 
         return winners;
     }

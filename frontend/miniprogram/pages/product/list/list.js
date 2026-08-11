@@ -27,6 +27,12 @@ Page({
     sort: ''
   },
 
+  goPointsMall() {
+    const app = getApp();
+    if (!app.checkLogin()) return;
+    wx.navigateTo({ url: '/pages/exchange/list/list' });
+  },
+
   onLoad(options) {
     if (options.keyword) {
       this.setData({ keyword: options.keyword });

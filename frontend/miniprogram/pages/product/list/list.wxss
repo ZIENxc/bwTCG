@@ -3,11 +3,36 @@
   padding: 0 24rpx 24rpx;
 }
 
+.mall-tabs {
+  display: flex;
+  height: 76rpx;
+  margin-top: 20rpx;
+  padding: 6rpx;
+  border: 1rpx solid var(--border-color);
+  border-radius: 22rpx;
+  background: var(--bg-card);
+}
+
+.mall-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  font-size: 27rpx;
+  border-radius: 17rpx;
+}
+
+.mall-tab.active {
+  color: #2b2317;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-light), var(--accent));
+}
+
 /* 搜索栏 */
 .search-bar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
+  position: relative;
+  z-index: 2;
   background-color: rgba(13, 14, 18, 0.96);
   padding: 18rpx 0 12rpx;
 }

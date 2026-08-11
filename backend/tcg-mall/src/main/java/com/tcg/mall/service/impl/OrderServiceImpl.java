@@ -12,6 +12,9 @@ import com.tcg.common.entity.User;
 import com.tcg.common.entity.UserAddress;
 import com.tcg.common.enums.OrderStatus;
 import com.tcg.common.exception.BusinessException;
+import com.tcg.common.messaging.DomainEvent;
+import com.tcg.common.messaging.DomainEventPublisher;
+import com.tcg.common.messaging.DomainEventTypes;
 import com.tcg.common.result.ResultCode;
 import com.tcg.mall.dto.OrderCreateDTO;
 import com.tcg.mall.mapper.CartItemMapper;
@@ -50,6 +53,7 @@ public class OrderServiceImpl implements OrderService {
     private final CartItemMapper cartItemMapper;
     private final MallUserAddressMapper addressMapper;
     private final MallUserMapper userMapper;
+    private final DomainEventPublisher eventPublisher;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -103,6 +107,13 @@ public class OrderServiceImpl implements OrderService {
             orderItemMapper.insert(item);
             removeCartItem(userId, request.getItems().get(index).getCartId());
         }
+        eventPublisher.publish(DomainEvent.create(DomainEventTypes.ORDER_CREATED, "order",
+                order.getId(), Map.of(
+                        "orderId", order.getId(),
+                        "orderNo", order.getOrderNo(),
+                        "userId", userId,
+                        "merchantId", merchantId,
+                        "totalAmount", order.getTotalAmount())));
         return order.getId();
     }
 
@@ -151,6 +162,8 @@ public class OrderServiceImpl implements OrderService {
                 productSpecMapper.incrementStock(item.getSpecId(), item.getQuantity());
             }
         }
+        eventPublisher.publish(DomainEvent.create(DomainEventTypes.ORDER_CANCELED, "order",
+                orderId, Map.of("orderId", orderId, "userId", userId)));
     }
 
     private IPage<OrderVO> pageOrders(LambdaQueryWrapper<Order> wrapper, int page, int size) {
