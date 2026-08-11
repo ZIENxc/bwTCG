@@ -34,6 +34,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -177,25 +178,31 @@ public class LotteryServiceImpl implements LotteryService {
             throw new BusinessException(ResultCode.NO_PRIZES);
         }
 
-        // 5. 执行开奖逻辑
+        // 5. 使用安全随机源无放回抽取中奖用户
         List<WinnerVO> winners = new ArrayList<>();
-        Random random = new Random();
+        Random random = new SecureRandom();
 
-        // 打乱报名用户顺序
         List<LotteryRecord> shuffledRegistrations = new ArrayList<>(registrations);
         Collections.shuffle(shuffledRegistrations, random);
+        long totalStock = prizes.stream()
+                .map(LotteryPrize::getStock)
+                .filter(Objects::nonNull)
+                .filter(stock -> stock > 0)
+                .mapToLong(Integer::longValue)
+                .sum();
+        int winnerCount = (int) Math.min(registrations.size(), totalStock);
 
-        // 按奖品等级从高到低计算累计中奖概率
-        List<LotteryPrize> sortedPrizes = prizes.stream()
-                .sorted(Comparator.comparing(LotteryPrize::getLevel))
-                .collect(Collectors.toList());
-
-        for (LotteryRecord registration : shuffledRegistrations) {
-            LotteryPrize wonPrize = selectPrize(sortedPrizes, random);
-            if (wonPrize == null) {
+        for (int index = 0; index < shuffledRegistrations.size(); index++) {
+            LotteryRecord registration = shuffledRegistrations.get(index);
+            if (index >= winnerCount) {
                 registration.setStatus(LotteryRecordStatus.NOT_WON.getCode());
                 recordMapper.updateById(registration);
                 continue;
+            }
+
+            LotteryPrize wonPrize = selectPrize(prizes, random);
+            if (wonPrize == null) {
+                throw new BusinessException(ResultCode.NO_PRIZES, "奖品库存已发生变化，请重试");
             }
 
             // 更新原报名记录为中奖状态，并保存奖品快照
@@ -608,16 +615,30 @@ public class LotteryServiceImpl implements LotteryService {
     }
 
     /**
-     * 按配置概率为单个参与者抽取一个仍有库存的奖品。
-     * 概率总和小于1时，剩余区间表示未中奖。
+     * 在仍有库存的奖品中按配置概率权重进行分配。
+     * 概率会按当前可用奖品重新归一化；未配置正权重时按剩余库存权重随机分配。
      */
     LotteryPrize selectPrize(List<LotteryPrize> prizes, Random random) {
-        BigDecimal ticket = BigDecimal.valueOf(random.nextDouble());
+        List<LotteryPrize> availablePrizes = prizes.stream()
+                .filter(prize -> prize.getStock() != null && prize.getStock() > 0)
+                .collect(Collectors.toList());
+        if (availablePrizes.isEmpty()) {
+            return null;
+        }
+
+        BigDecimal totalRate = availablePrizes.stream()
+                .map(prize -> prize.getWinRate() == null ? BigDecimal.ZERO : prize.getWinRate())
+                .filter(rate -> rate.compareTo(BigDecimal.ZERO) > 0)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (totalRate.compareTo(BigDecimal.ZERO) <= 0) {
+            return selectPrizeByStock(availablePrizes, random);
+        }
+
+        BigDecimal ticket = BigDecimal.valueOf(random.nextDouble()).multiply(totalRate);
         BigDecimal cumulativeRate = BigDecimal.ZERO;
 
-        for (LotteryPrize prize : prizes) {
-            if (prize.getStock() == null || prize.getStock() <= 0
-                    || prize.getWinRate() == null || prize.getWinRate().compareTo(BigDecimal.ZERO) <= 0) {
+        for (LotteryPrize prize : availablePrizes) {
+            if (prize.getWinRate() == null || prize.getWinRate().compareTo(BigDecimal.ZERO) <= 0) {
                 continue;
             }
             cumulativeRate = cumulativeRate.add(prize.getWinRate());
@@ -625,7 +646,19 @@ public class LotteryServiceImpl implements LotteryService {
                 return prize;
             }
         }
-        return null;
+        return availablePrizes.get(availablePrizes.size() - 1);
+    }
+
+    private LotteryPrize selectPrizeByStock(List<LotteryPrize> prizes, Random random) {
+        long totalStock = prizes.stream().mapToLong(LotteryPrize::getStock).sum();
+        long ticket = random.nextLong(totalStock);
+        for (LotteryPrize prize : prizes) {
+            if (ticket < prize.getStock()) {
+                return prize;
+            }
+            ticket -= prize.getStock();
+        }
+        return prizes.get(prizes.size() - 1);
     }
 
     /**

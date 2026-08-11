@@ -140,7 +140,7 @@
       :close-on-click-modal="false"
     >
       <el-alert
-        title="每位参与者按中奖概率依次抽取一个奖品；全部奖品的概率总和不能超过 100%。"
+        title="中奖名额取报名人数和奖品总库存的较小值；奖品概率用于中奖者之间的奖品分配。"
         type="info"
         :closable="false"
         show-icon
