@@ -1,21 +1,24 @@
 <!-- index.wxml 首页 -->
 <view class="page">
-  <!-- 顶部 Banner -->
-  <view class="banner">
-    <view class="banner-glow"></view>
-    <view class="banner-content">
-      <view class="banner-eyebrow">BLACKWOOD CARD CLUB</view>
-      <view class="banner-title">发现你的下一张王牌</view>
-      <view class="banner-sub">集换 · 竞技 · 收藏</view>
-      <view class="banner-tags">
-        <text>本周赛事</text>
-        <text>正版卡牌</text>
-      </view>
+  <!-- 门店图片轮播 -->
+  <view class="banner-wrap">
+    <swiper class="store-swiper" circular="true" autoplay="true" interval="4500" duration="500" bindchange="onBannerChange">
+      <swiper-item wx:for="{{bannerList}}" wx:key="image">
+        <view class="banner-slide" data-image="{{item.image}}" bindtap="previewBanner">
+          <image class="banner-image" src="{{item.image}}" mode="aspectFill" />
+          <view class="banner-mask"></view>
+          <view class="banner-copy">
+            <text class="banner-kicker">BLACKWOOD CARD CLUB</text>
+            <text class="banner-title">{{item.title}}</text>
+            <text class="banner-desc">{{item.desc}}</text>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+    <view class="banner-indicators">
+      <view class="indicator {{currentBanner === index ? 'active' : ''}}" wx:for="{{bannerList}}" wx:key="image"></view>
     </view>
-    <view class="card-deck" aria-hidden="true">
-      <view class="deck-card deck-back"></view>
-      <view class="deck-card deck-front"><text>TCG</text></view>
-    </view>
+    <view class="banner-counter">{{currentBanner + 1}} / {{bannerList.length}}</view>
   </view>
 
   <!-- 快速入口 -->

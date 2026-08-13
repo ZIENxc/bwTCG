@@ -11,6 +11,12 @@ const PRODUCT_PAGE_SIZE = 10;
 
 Page({
   data: {
+    bannerList: [
+      { image: '/images/banners/storefront.jpg', title: '欢迎来到 BLACKWOOD', desc: '专业 TCG 门店 · 正版卡牌与周边' },
+      { image: '/images/banners/showroom.jpg', title: '精选卡牌陈列', desc: '到店选购 · 发现更多收藏好物' },
+      { image: '/images/banners/play-area.jpg', title: '沉浸式对战空间', desc: '赛事活动 · 牌友交流 · 日常练习' }
+    ],
+    currentBanner: 0,
     // 推荐活动列表
     activityList: [],
     // 热门商品列表
@@ -49,6 +55,18 @@ Page({
     if (tabBar) {
       tabBar.setData({ selected: 0, switching: false });
     }
+  },
+
+  onBannerChange(e) {
+    this.setData({ currentBanner: e.detail.current });
+  },
+
+  previewBanner(e) {
+    const current = e.currentTarget.dataset.image;
+    wx.previewImage({
+      current,
+      urls: this.data.bannerList.map((item) => item.image)
+    });
   },
 
   /**
