@@ -114,16 +114,22 @@ public interface LotteryRecordMapper extends BaseMapper<LotteryRecord> {
      * @param page       分页参数
      * @param userId     用户ID
      * @param activityId 活动ID(可为空)
+     * @param type       记录类型(可为空)
+     * @param status     记录状态(可为空)
      * @return 抽奖记录分页
      */
     @Select("<script>"
             + "SELECT * FROM lottery_record WHERE user_id = #{userId} AND deleted = 0"
             + "<if test='activityId != null'> AND activity_id = #{activityId}</if>"
+            + "<if test='type != null'> AND type = #{type}</if>"
+            + "<if test='status != null'> AND status = #{status}</if>"
             + " ORDER BY type DESC, enroll_time DESC"
             + "</script>")
     IPage<LotteryRecord> selectPageByUser(@Param("page") IPage<LotteryRecord> page,
                                            @Param("userId") Long userId,
-                                           @Param("activityId") Long activityId);
+                                           @Param("activityId") Long activityId,
+                                           @Param("type") Integer type,
+                                           @Param("status") Integer status);
 
     /**
      * 查询商家抽奖记录分页(商家端)

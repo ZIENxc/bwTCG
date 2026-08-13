@@ -57,11 +57,14 @@ public interface LotteryService {
      *
      * @param userId     用户ID
      * @param activityId 活动ID(可为空)
+     * @param type       记录类型(可为空)
+     * @param status     记录状态(可为空)
      * @param page       页码
      * @param size       每页数量
      * @return 抽奖记录分页
      */
-    IPage<LotteryRecordVO> getUserRecords(Long userId, Long activityId, int page, int size);
+    IPage<LotteryRecordVO> getUserRecords(Long userId, Long activityId, Integer type,
+                                          Integer status, int page, int size);
 
     /**
      * 查询奖品列表(商家管理)

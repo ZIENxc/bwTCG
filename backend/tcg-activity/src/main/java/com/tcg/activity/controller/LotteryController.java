@@ -98,6 +98,8 @@ public class LotteryController {
      * 查询我的抽奖记录
      *
      * @param activityId 活动ID(可选)
+     * @param type       记录类型(可选，1-参与记录，2-中奖记录)
+     * @param status     记录状态(可选)
      * @param page       页码
      * @param size       每页数量
      * @return 抽奖记录分页
@@ -107,12 +109,16 @@ public class LotteryController {
     public R<IPage<LotteryRecordVO>> getMyRecords(
             @Parameter(description = "活动ID(可选)")
             @RequestParam(required = false) Long activityId,
+            @Parameter(description = "记录类型(可选)：1-参与记录，2-中奖记录")
+            @RequestParam(required = false) Integer type,
+            @Parameter(description = "记录状态(可选)：0-待开奖，1-待领取，2-已领取，3-未中奖")
+            @RequestParam(required = false) Integer status,
             @Parameter(description = "页码")
             @RequestParam(defaultValue = "1") int page,
             @Parameter(description = "每页数量")
             @RequestParam(defaultValue = "10") int size) {
         Long userId = UserContext.getUserId();
-        return R.ok(lotteryService.getUserRecords(userId, activityId, page, size));
+        return R.ok(lotteryService.getUserRecords(userId, activityId, type, status, page, size));
     }
 
     /**

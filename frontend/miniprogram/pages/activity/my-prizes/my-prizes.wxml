@@ -1,106 +1,82 @@
 <!-- 我的奖品页面 -->
-<view class="container">
+<view class="prizes-page">
+  <view class="prize-hero">
+    <view class="hero-glow"></view>
+    <image class="hero-icon" src="/images/icons/feature-points.png" mode="aspectFit" />
+    <view class="hero-content">
+      <text class="hero-eyebrow">BLACKWOOD REWARDS</text>
+      <text class="hero-title">我的奖品</text>
+      <text class="hero-desc">收藏每一次参与，查看中奖与领取进度</text>
+    </view>
+  </view>
+
   <!-- 筛选标签 -->
-  <view class="tabs">
-    <view 
-      class="tab {{currentTab === 0 ? 'active' : ''}}" 
-      bindtap="switchTab"
-      data-tab="0"
-    >
-      <text>全部</text>
-    </view>
-    <view 
-      class="tab {{currentTab === 1 ? 'active' : ''}}" 
-      bindtap="switchTab"
-      data-tab="1"
-    >
-      <text>待领取</text>
-    </view>
-    <view 
-      class="tab {{currentTab === 2 ? 'active' : ''}}" 
-      bindtap="switchTab"
-      data-tab="2"
-    >
-      <text>已领取</text>
-    </view>
-    <view 
-      class="tab {{currentTab === 3 ? 'active' : ''}}" 
-      bindtap="switchTab"
-      data-tab="3"
-    >
-      <text>未中奖</text>
+  <view class="tabs-wrap">
+    <view class="tabs">
+      <view class="tab {{currentTab === 0 ? 'active' : ''}}" bindtap="switchTab" data-tab="0">全部</view>
+      <view class="tab {{currentTab === 1 ? 'active' : ''}}" bindtap="switchTab" data-tab="1">已中奖</view>
+      <view class="tab {{currentTab === 2 ? 'active' : ''}}" bindtap="switchTab" data-tab="2">未中奖</view>
     </view>
   </view>
 
   <!-- 奖品列表 -->
-  <view class="prize-list" wx:if="{{records.length > 0}}">
+  <view class="records-wrap {{refreshing ? 'refreshing' : ''}}" wx:if="{{records.length > 0}}">
+  <view class="prize-list">
     <view class="prize-card {{item.isWin ? 'win' : 'lose'}}" wx:for="{{records}}" wx:key="id">
-      <view class="prize-header">
-        <image class="prize-img" src="{{item.prizeImage || '/images/prize-default.png'}}" mode="aspectFill" />
+      <view class="card-shine" wx:if="{{item.isWin}}"></view>
+      <view class="prize-main">
+        <view class="image-frame">
+          <image class="prize-img" src="{{item.prizeImage || '/images/placeholder.png'}}" mode="aspectFill" />
+          <view class="foil-corner"></view>
+        </view>
         <view class="prize-info">
-          <text class="prize-name">{{item.prizeName || '谢谢参与'}}</text>
-          <text class="activity-title">{{item.activityTitle}}</text>
-          <view class="prize-meta">
-            <text class="time-label" wx:if="{{item.enrollTime}}">报名: {{item.enrollTime}}</text>
-            <text class="time-label" wx:if="{{item.winTime}}">开奖: {{item.winTime}}</text>
+          <view class="result-badge {{item.isWin ? 'win' : 'lose'}}">
+            <text class="result-dot"></text>
+            <text>{{item.isWin ? '中奖' : (item.status === 0 ? '等待开奖' : '未中奖')}}</text>
           </view>
-        </view>
-        <!-- 中奖/未中奖标识 -->
-        <view class="result-badge {{item.isWin ? 'win' : 'lose'}}">
-          <text wx:if="{{item.isWin}}">🎉 中奖</text>
-          <text wx:else>😢 未中奖</text>
+          <text class="prize-name ellipsis-2">{{item.prizeName || (item.status === 0 ? '奖品待揭晓' : '谢谢参与')}}</text>
+          <text class="activity-title ellipsis">{{item.activityTitle || '抽选活动'}}</text>
         </view>
       </view>
 
-      <!-- 状态区域 -->
+      <view class="time-panel" wx:if="{{item.enrollTime || item.winTime}}">
+        <view class="time-row" wx:if="{{item.enrollTime}}"><text class="time-mark"></text><text>参与时间</text><text class="time-value">{{item.enrollTime}}</text></view>
+        <view class="time-row" wx:if="{{item.winTime}}"><text class="time-mark gold"></text><text>开奖时间</text><text class="time-value">{{item.winTime}}</text></view>
+      </view>
+
+      <!-- 中奖状态与操作 -->
       <view class="status-section" wx:if="{{item.type === 2}}">
-        <view class="status-badge status-{{item.status}}">
-          {{item.statusDesc}}
-        </view>
-        
-        <view class="action-area" wx:if="{{item.status === 1}}">
-          <button class="claim-btn" bindtap="claimPrize" data-id="{{item.id}}">到店核销</button>
-        </view>
-        <view class="action-area" wx:elif="{{item.status === 2}}">
-          <text class="claimed-text">✓ 已领取</text>
-        </view>
+        <view class="status-badge status-{{item.status}}">{{item.statusDesc || (item.status === 1 ? '待领取' : (item.status === 2 ? '已领取' : '已结束'))}}</view>
+        <button class="claim-btn" wx:if="{{item.status === 1}}" bindtap="claimPrize" data-id="{{item.id}}">到店核销</button>
+        <view class="claimed-text" wx:elif="{{item.status === 2}}"><text class="check-mark">✓</text> 已领取</view>
       </view>
 
-      <!-- 未开奖状态 -->
+      <!-- 等待开奖状态 -->
       <view class="pending-section" wx:if="{{item.type === 1 && item.status === 0}}">
-        <text class="pending-text">⏳ 等待开奖中...</text>
-      </view>
-
-      <!-- 已使用/已失效标记 -->
-      <view class="expired-tag" wx:if="{{item.status === 0 && item.type === 2}}">
-        <text>已失效</text>
-      </view>
-      <view class="used-tag" wx:if="{{item.status === 3}}">
-        <text>已使用</text>
+        <view class="pending-pulse"></view>
+        <text>候选名单已确认，等待开奖</text>
       </view>
     </view>
 
-    <!-- 加载更多 -->
-    <view class="load-more" wx:if="{{hasMore}}">
-      <text>上拉加载更多</text>
-    </view>
-
-    <!-- 没有更多数据 -->
-    <view class="no-more" wx:if="{{!hasMore && records.length > 0}}">
-      <text>— 没有更多了 —</text>
-    </view>
+    <view class="list-tip" wx:if="{{hasMore}}">继续上滑加载更多</view>
+    <view class="list-tip" wx:else>已展示全部奖品记录</view>
+  </view>
+  <view class="switch-loading" wx:if="{{refreshing}}"><view class="spinner"></view><text>切换奖品卡册...</text></view>
   </view>
 
   <!-- 空状态 -->
-  <view class="empty" wx:if="{{records.length === 0 && !loading}}">
-    <image class="empty-icon" src="/images/empty-prize.png" mode="aspectFit" />
-    <text class="empty-text">还没有抽奖记录</text>
-    <text class="empty-tip">完成比赛达标后即可报名抽奖</text>
-    <button class="go-draw-btn" bindtap="goBack">去报名</button>
+  <view class="empty-state" wx:if="{{records.length === 0 && !loading && !refreshing}}">
+    <view class="empty-art"><image src="/images/icons/feature-points.png" mode="aspectFit" /></view>
+    <text class="empty-title">{{currentTab === 1 ? '暂无中奖记录' : (currentTab === 2 ? '暂无未中奖记录' : '奖品卡册还是空的')}}</text>
+    <text class="empty-tip">{{currentTab === 0 ? '参与抽选活动后，结果和领奖进度会收藏在这里' : '可以切换到“全部”查看其他抽选记录'}}</text>
+    <button class="go-draw-btn" bindtap="goBack">去看看活动</button>
   </view>
 
   <!-- 加载中 -->
-  <view class="loading" wx:if="{{loading}}">
-    <text>加载中...</text>
+  <view class="loading" wx:if="{{loading && records.length === 0}}">
+    <view class="loading-card"><view class="loading-cover"></view><view class="loading-lines"><view></view><view></view><view></view></view></view>
+    <text>正在整理奖品卡册...</text>
   </view>
+
+  <view class="bottom-space"></view>
 </view>

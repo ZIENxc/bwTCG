@@ -3,21 +3,18 @@ const { request } = require('../../../utils/request.js');
 
 Page({
   data: {
-    currentTab: 0, // 0-全部, 1-待领取, 2-已领取, 3-未中奖
+    currentTab: 0, // 0-全部, 1-已中奖, 2-未中奖
     records: [],
     page: 1,
     size: 10,
     hasMore: true,
-    loading: false
+    loading: false,
+    refreshing: false
   },
 
   onLoad() {
-    this.loadRecords();
-  },
-
-  onShow() {
-    this.setData({ page: 1, records: [], hasMore: true });
-    this.loadRecords();
+    this.requestSerial = 0;
+    this.loadRecords(true);
   },
 
   /**
@@ -25,41 +22,43 @@ Page({
    */
   switchTab(e) {
     const tab = Number(e.currentTarget.dataset.tab);
+    if (tab === this.data.currentTab) {
+      return;
+    }
     this.setData({
       currentTab: tab,
       page: 1,
-      records: [],
-      hasMore: true
+      hasMore: true,
+      refreshing: true
     });
-    this.loadRecords();
+    this.loadRecords(true);
   },
 
   /**
    * 加载抽奖记录
    */
-  async loadRecords() {
-    if (this.data.loading || !this.data.hasMore) {
+  async loadRecords(reset = false) {
+    if (!reset && (this.data.loading || !this.data.hasMore)) {
       return;
     }
 
-    this.setData({ loading: true });
+    const requestId = ++this.requestSerial;
+    const currentTab = this.data.currentTab;
+    const page = reset ? 1 : this.data.page;
+    this.setData({ loading: true, refreshing: reset });
 
     try {
       const params = {
-        page: this.data.page,
+        page,
         size: this.data.size
       };
 
       // 根据标签筛选
-      if (this.data.currentTab === 1) {
-        params.status = 1; // 中奖待领取
+      if (currentTab === 1) {
+        // 已中奖包含待领取和已领取记录。
         params.type = 2;
-      } else if (this.data.currentTab === 2) {
-        params.status = 2; // 已领取
-        params.type = 2;
-      } else if (this.data.currentTab === 3) {
+      } else if (currentTab === 2) {
         params.status = 3; // 未中奖
-        params.type = 2;
       }
 
       const res = await request({
@@ -68,29 +67,49 @@ Page({
       });
 
       if (res.code === 200) {
+        if (requestId !== this.requestSerial) {
+          return;
+        }
         const newRecords = res.data.records || [];
         const total = res.data.total || 0;
         
         // 格式化时间显示
-        const formattedRecords = newRecords.map(record => ({
+        const filteredRecords = newRecords.filter((record) => {
+          const recordType = Number(record.type);
+          const recordStatus = Number(record.status);
+          if (currentTab === 1) {
+            return recordStatus !== 3 && (record.isWin === true || recordType === 2);
+          }
+          if (currentTab === 2) {
+            return recordStatus === 3;
+          }
+          return true;
+        });
+        const formattedRecords = filteredRecords.map(record => ({
           ...record,
           enrollTime: this.formatTime(record.enrollTime),
           winTime: this.formatTime(record.winTime),
           claimTime: this.formatTime(record.claimTime),
-          isWin: record.type === 2
+          isWin: Number(record.status) !== 3
+            && (record.isWin === true || Number(record.type) === 2)
         }));
 
-        const allRecords = [...this.data.records, ...formattedRecords];
+        const allRecords = reset ? formattedRecords : [...this.data.records, ...formattedRecords];
 
         this.setData({
           records: allRecords,
-          hasMore: allRecords.length < total,
-          loading: false
+          page,
+          hasMore: page * this.data.size < total,
+          loading: false,
+          refreshing: false
         });
       }
     } catch (error) {
+      if (requestId !== this.requestSerial) {
+        return;
+      }
       console.error('加载奖品记录失败:', error);
-      this.setData({ loading: false });
+      this.setData({ loading: false, refreshing: false });
       wx.showToast({
         title: '加载失败',
         icon: 'none'
@@ -115,8 +134,12 @@ Page({
   loadMore() {
     if (this.data.hasMore && !this.data.loading) {
       this.setData({ page: this.data.page + 1 });
-      this.loadRecords();
+      this.loadRecords(false);
     }
+  },
+
+  onReachBottom() {
+    this.loadMore();
   },
 
   /**

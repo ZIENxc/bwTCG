@@ -316,9 +316,11 @@ public class LotteryServiceImpl implements LotteryService {
     }
 
     @Override
-    public IPage<LotteryRecordVO> getUserRecords(Long userId, Long activityId, int page, int size) {
+    public IPage<LotteryRecordVO> getUserRecords(Long userId, Long activityId, Integer type,
+                                                 Integer status, int page, int size) {
         Page<LotteryRecord> pageParam = new Page<>(page, size);
-        IPage<LotteryRecord> records = recordMapper.selectPageByUser(pageParam, userId, activityId);
+        IPage<LotteryRecord> records = recordMapper.selectPageByUser(
+                pageParam, userId, activityId, type, status);
 
         Page<LotteryRecordVO> result = new Page<>(records.getCurrent(), records.getSize(), records.getTotal());
         List<LotteryRecordVO> voList = records.getRecords().stream()
@@ -697,10 +699,12 @@ public class LotteryServiceImpl implements LotteryService {
         vo.setId(record.getId());
         vo.setUserId(record.getUserId());
         vo.setActivityId(record.getActivityId());
+        vo.setType(record.getType());
         vo.setPrizeId(record.getPrizeId());
         vo.setPrizeName(record.getPrizeName());
         vo.setPrizeImage(record.getPrizeImage());
-        vo.setIsWin(record.getType() != null && record.getType() == 2);
+        vo.setIsWin(record.getStatus() != null && record.getStatus() != LotteryRecordStatus.NOT_WON.getCode()
+                && record.getType() != null && record.getType() == 2);
         vo.setStatus(record.getStatus());
         vo.setStatusDesc(LotteryRecordStatus.getByCode(record.getStatus()) != null
                 ? LotteryRecordStatus.getByCode(record.getStatus()).getDescription() : "");
