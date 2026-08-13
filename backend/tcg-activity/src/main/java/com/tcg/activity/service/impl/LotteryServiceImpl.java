@@ -19,6 +19,7 @@ import com.tcg.activity.vo.PrizeVO;
 import com.tcg.activity.vo.WinnerVO;
 import com.tcg.common.entity.Activity;
 import com.tcg.common.entity.Enrollment;
+import com.tcg.common.enums.ActivityStatus;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.messaging.DomainEvent;
 import com.tcg.common.messaging.DomainEventPublisher;
@@ -225,6 +226,7 @@ public class LotteryServiceImpl implements LotteryService {
 
         // 6. 同步内存状态；数据库状态已由开奖占位原子更新
         activity.setLotteryDrawn(1);
+        activity.setStatus(ActivityStatus.FINISHED.getCode());
         activity.setDrawTime(winTime);
 
         log.info("开奖完成: activityId={}, 报名人数={}, 中奖人数={}",

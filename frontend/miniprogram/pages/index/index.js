@@ -105,7 +105,14 @@ Page({
    */
   formatActivities(data) {
     const list = (data && data.records) || (data && data.list) || [];
-    return list.map((item) => {
+    return list.filter((item) => {
+      const deadline = item.drawTime || item.endTime;
+      const deadlineTime = deadline ? new Date(String(deadline).replace(/-/g, '/')).getTime() : 0;
+      return Number(item.lotteryDrawn || 0) !== 1
+        && Number(item.status) !== 0
+        && Number(item.status) !== 3
+        && (!deadlineTime || deadlineTime > Date.now());
+    }).map((item) => {
       return Object.assign({}, item, {
         coverUrl: item.coverImage,
         location: item.address,
@@ -152,9 +159,11 @@ Page({
   onQuickEntry(e) {
     const path = e.currentTarget.dataset.path;
     // tabBar 页面用 switchTab，其余用 navigateTo
-    const tabPaths = ['/pages/index/index', '/pages/activity/list/list', '/pages/product/list/list', '/pages/profile/profile'];
+    const tabPaths = ['/pages/index/index', '/pages/activity/list/list', '/pages/cart/cart', '/pages/profile/profile'];
     if (tabPaths.indexOf(path) > -1) {
       wx.switchTab({ url: path });
+    } else if (path === '/pages/product/list/list') {
+      wx.navigateTo({ url: path });
     } else {
       // 需要登录的页面先校验
       if (!app.checkLogin()) {
@@ -175,7 +184,7 @@ Page({
    * 查看更多商品
    */
   goProductList() {
-    wx.switchTab({ url: '/pages/product/list/list' });
+    wx.navigateTo({ url: '/pages/product/list/list' });
   },
 
   openProduct(e) {

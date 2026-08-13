@@ -17,7 +17,7 @@ Component({
     tabs: [
       { text: '首页', path: '/pages/index/index' },
       { text: '活动', path: '/pages/activity/list/list' },
-      { text: '商城', path: '/pages/product/list/list' },
+      { text: '购物车', path: '/pages/cart/cart' },
       { text: '我的', path: '/pages/profile/profile' }
     ]
   },

@@ -41,8 +41,10 @@ Page({
         startText: util.formatTime(detail.startTime),
         endText: util.formatTime(detail.endTime),
         feeText: detail.fee ? util.formatPrice(detail.fee) : '0.00',
-        statusText: this.getStatusText(detail.status),
-        canEnroll: detail.status === 1 && (detail.type === 2 || !detail.enrolled)
+        statusText: Number(detail.lotteryDrawn || 0) === 1 ? '已开奖' : this.getStatusText(detail.status),
+        canEnroll: Number(detail.lotteryDrawn || 0) !== 1
+          && detail.status === 1
+          && (detail.type === 2 || !detail.enrolled)
       });
     }).catch(() => {}).finally(() => {
       this.setData({ loading: false });

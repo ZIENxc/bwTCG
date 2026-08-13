@@ -28,7 +28,7 @@ public interface ActivityMapper extends BaseMapper<Activity> {
      *
      * @return 1 表示占用成功，0 表示活动已开奖
      */
-    @Update("UPDATE activity SET lottery_drawn = 1, draw_time = #{drawTime}, update_time = NOW() "
+    @Update("UPDATE activity SET lottery_drawn = 1, status = 3, draw_time = #{drawTime}, update_time = NOW() "
             + "WHERE id = #{activityId} AND merchant_id = #{merchantId} "
             + "AND deleted = 0 AND COALESCE(lottery_drawn, 0) = 0")
     int claimLottery(@Param("merchantId") Long merchantId,
@@ -36,7 +36,7 @@ public interface ActivityMapper extends BaseMapper<Activity> {
                      @Param("drawTime") java.time.LocalDateTime drawTime);
 
     /** 将到期且无人报名的抽奖正常结束，避免定时任务无限重试。 */
-    @Update("UPDATE activity SET lottery_drawn = 1, update_time = NOW() "
+    @Update("UPDATE activity SET lottery_drawn = 1, status = 3, update_time = NOW() "
             + "WHERE id = #{activityId} AND COALESCE(lottery_drawn, 0) = 0")
     int completeEmptyLottery(@Param("activityId") Long activityId);
 

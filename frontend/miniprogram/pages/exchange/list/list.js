@@ -44,10 +44,6 @@ Page({
     }).catch(() => {}).finally(() => this.setData({ loading: false }));
   },
 
-  goCashMall() {
-    wx.switchTab({ url: '/pages/product/list/list' });
-  },
-
   goRecords() {
     wx.navigateTo({ url: '/pages/exchange/records/records' });
   },

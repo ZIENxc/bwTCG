@@ -24,7 +24,6 @@ Page({
       { icon: '报', text: '我的报名', desc: '查看已报名的赛事', path: '/pages/activity/list/list' },
       { icon: '单', text: '我的订单', desc: '管理购买与配送', path: '/pages/order/list/list' },
       { icon: '榜', text: '积分排行', desc: '查看本店玩家排名', path: '/pages/activity/ranking/ranking' },
-      { icon: '车', text: '购物车', desc: '查看待结算商品', path: '/pages/cart/cart' },
       { icon: '兑', text: '兑换记录', desc: '查看积分好礼进度', path: '/pages/exchange/records/records' }
     ]
   },
@@ -116,7 +115,7 @@ Page({
       return;
     }
     const path = e.currentTarget.dataset.path;
-    const tabPaths = ['/pages/index/index', '/pages/activity/list/list', '/pages/product/list/list', '/pages/profile/profile'];
+    const tabPaths = ['/pages/index/index', '/pages/activity/list/list', '/pages/cart/cart', '/pages/profile/profile'];
     if (tabPaths.indexOf(path) > -1) {
       wx.switchTab({ url: path });
     } else {

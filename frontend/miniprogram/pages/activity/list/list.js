@@ -86,9 +86,11 @@ Page({
           coverUrl: item.coverImage,
           location: item.address,
           feeText: item.fee ? util.formatPrice(item.fee) : '0.00',
-          statusText: this.getStatusText(item.status),
-          statusType: this.getStatusType(item.status),
-          formatText: ({ 1: '瑞士制', 2: '淘汰赛', 3: '混合赛制' })[item.format] || '瑞士制',
+          statusText: Number(item.lotteryDrawn || 0) === 1 ? '已开奖' : this.getStatusText(item.status),
+          statusType: Number(item.lotteryDrawn || 0) === 1 ? 'ended' : this.getStatusType(item.status),
+          formatText: Number(item.type) === 2
+            ? '抽选活动'
+            : (({ 1: '瑞士制', 2: '淘汰赛', 3: '混合赛制' })[item.format] || '瑞士制'),
           distanceText: util.formatDistance(item.distance)
         });
       });

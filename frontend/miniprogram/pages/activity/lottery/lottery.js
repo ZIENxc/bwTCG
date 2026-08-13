@@ -104,10 +104,10 @@ Page({
     let statusClass = 'info';
     if (!eligibility.enrolled || !eligibility.eligible) {
       statusClass = 'warning';
-    } else if (eligibility.registered || eligibility.prizeName) {
-      statusClass = 'success';
     } else if (eligibility.lotteryDrawn) {
       statusClass = 'disable';
+    } else if (eligibility.registered || eligibility.prizeName) {
+      statusClass = 'success';
     }
 
     const canRegister = eligibility.enrolled
@@ -119,10 +119,10 @@ Page({
       registerBtnText = '请先报名活动';
     } else if (!eligibility.eligible) {
       registerBtnText = '参与条件未达成';
-    } else if (eligibility.registered) {
-      registerBtnText = '已加入候选名单';
     } else if (eligibility.lotteryDrawn) {
       registerBtnText = '本期抽奖已结束';
+    } else if (eligibility.registered) {
+      registerBtnText = '已加入候选名单';
     }
 
     this.setData({ eligibility, progressPercent, statusClass, canRegister, registerBtnText });

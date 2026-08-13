@@ -22,7 +22,21 @@ Page({
   },
 
   onShow() {
+    this.syncTabBar();
+    if (!app.checkLogin()) {
+      return;
+    }
     this.loadCart();
+  },
+
+  syncTabBar() {
+    if (typeof this.getTabBar !== 'function') {
+      return;
+    }
+    const tabBar = this.getTabBar();
+    if (tabBar) {
+      tabBar.setData({ selected: 2, switching: false });
+    }
   },
 
   /**

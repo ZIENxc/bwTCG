@@ -47,8 +47,8 @@
         "text": "活动"
       },
       {
-        "pagePath": "pages/product/list/list",
-        "text": "商城"
+        "pagePath": "pages/cart/cart",
+        "text": "购物车"
       },
       {
         "pagePath": "pages/profile/profile",
