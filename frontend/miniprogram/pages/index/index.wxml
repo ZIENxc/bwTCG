@@ -28,7 +28,7 @@
       bindtap="onQuickEntry"
       hover-class="quick-item-active"
     >
-      <view class="quick-icon quick-icon-{{item.tone}}"><image src="{{item.icon}}" mode="aspectFit" /></view>
+      <view class="quick-icon quick-icon-{{item.tone}}"><image class="{{item.iconClass || ''}}" src="{{item.icon}}" mode="aspectFit" /></view>
       <view class="quick-text">{{item.text}}</view>
     </view>
   </view>
