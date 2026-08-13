@@ -6,7 +6,7 @@ const { get, post } = require('../utils/request.js');
 
 /**
  * 活动列表
- * @param {Object} [params] - { page, size, status, format, keyword }
+ * @param {Object} [params] - { page, size, status, format, type, activeOnly, keyword }
  * @returns {Promise}
  */
 function getActivityList(params = {}) {

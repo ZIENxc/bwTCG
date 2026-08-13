@@ -39,12 +39,14 @@ public class ActivityServiceImpl implements ActivityService {
      * @param size     每页大小
      * @param status   活动状态
      * @param format   赛制
+     * @param type     活动类型
+     * @param activeOnly 是否仅查询未结束、未开奖的活动
      * @param timeRange 时间范围
      * @return 活动分页数据
      */
     @Override
     public IPage<Activity> pageActivities(Integer current, Integer size, Integer status,
-                                          Integer format, String timeRange) {
+                                          Integer format, Integer type, Boolean activeOnly, String timeRange) {
         // 根据时间范围计算时间
         String startTime = null;
         String endTime = null;
@@ -64,7 +66,7 @@ public class ActivityServiceImpl implements ActivityService {
         }
 
         return activityMapper.selectActivityPage(
-                Page.of(current, size), status, format, startTime, endTime);
+                Page.of(current, size), status, format, type, activeOnly, startTime, endTime);
     }
 
     /**

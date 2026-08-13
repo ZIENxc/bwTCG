@@ -38,6 +38,8 @@ public class ActivityController {
      * @param size      每页大小
      * @param status    活动状态
      * @param format    赛制
+     * @param type      活动类型
+     * @param activeOnly 是否仅查询未结束、未开奖的活动
      * @param timeRange 时间范围
      * @return 活动分页数据
      */
@@ -48,10 +50,14 @@ public class ActivityController {
             @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") Integer size,
             @Parameter(description = "活动状态") @RequestParam(required = false) Integer status,
             @Parameter(description = "赛制") @RequestParam(required = false) Integer format,
+            @Parameter(description = "活动类型：1-赛事活动，2-抽选活动") @RequestParam(required = false) Integer type,
+            @Parameter(description = "是否仅查询未结束、未开奖的活动")
+            @RequestParam(defaultValue = "false") Boolean activeOnly,
             @Parameter(description = "时间范围：week/month/all") @RequestParam(defaultValue = "all") String timeRange) {
-        log.info("查询活动列表: current={}, size={}, status={}, format={}, timeRange={}",
-                current, size, status, format, timeRange);
-        IPage<Activity> page = activityService.pageActivities(current, size, status, format, timeRange);
+        log.info("查询活动列表: current={}, size={}, status={}, format={}, type={}, activeOnly={}, timeRange={}",
+                current, size, status, format, type, activeOnly, timeRange);
+        IPage<Activity> page = activityService.pageActivities(
+                current, size, status, format, type, activeOnly, timeRange);
         return R.ok(page);
     }
 

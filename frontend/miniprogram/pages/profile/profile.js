@@ -101,6 +101,13 @@ Page({
     });
   },
 
+  goPointsMall() {
+    if (!this.checkLogin()) {
+      return;
+    }
+    wx.navigateTo({ url: '/pages/exchange/list/list' });
+  },
+
   /**
    * 点击功能入口
    */

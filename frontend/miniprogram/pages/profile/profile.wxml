@@ -19,6 +19,17 @@
     </view>
   </view>
 
+  <!-- 积分商城入口 -->
+  <view class="points-mall-entry" bindtap="goPointsMall" hover-class="points-mall-entry-active">
+    <view class="mall-icon">兑</view>
+    <view class="mall-content">
+      <text class="mall-title">积分商城</text>
+      <text class="mall-desc">使用积分兑换限定好礼</text>
+    </view>
+    <view class="mall-points" wx:if="{{isLogin}}"><text>{{points}}</text> 积分</view>
+    <text class="mall-arrow">›</text>
+  </view>
+
   <!-- 我的订单 -->
   <view class="card order-section">
     <view class="section-header" bindtap="goAllOrders">

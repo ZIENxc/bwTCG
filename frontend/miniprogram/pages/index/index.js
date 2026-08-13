@@ -7,13 +7,18 @@ const activityApi = require('../../api/activity.js');
 const productApi = require('../../api/product.js');
 const util = require('../../utils/util.js');
 
+const PRODUCT_PAGE_SIZE = 10;
+
 Page({
   data: {
     // 推荐活动列表
     activityList: [],
     // 热门商品列表
     productList: [],
-    skeletonItems: [1, 2],
+    skeletonItems: [1, 2, 3],
+    productPage: 1,
+    productHasMore: true,
+    productLoading: false,
     // 快速入口
     quickEntries: [
       { icon: '赛', tone: 'gold', text: '赛事活动', path: '/pages/activity/list/list' },
@@ -50,20 +55,49 @@ Page({
    * 加载首页数据：活动 + 商品
    */
   loadHomeData() {
-    this.setData({ loading: true });
-    // 并行加载活动与商品
-    Promise.all([
-      activityApi.getActivityList({ page: 1, size: 4 }),
-      productApi.getProductList({ page: 1, size: 6 })
+    this.setData({ loading: true, productLoading: true });
+    return Promise.all([
+      activityApi.getActivityList({ page: 1, size: 10, type: 2, activeOnly: true }),
+      productApi.getProductList({ page: 1, size: PRODUCT_PAGE_SIZE })
     ]).then(([actRes, prodRes]) => {
       const activityList = this.formatActivities(actRes.data);
       const productList = this.formatProducts(prodRes.data);
-      this.setData({ activityList, productList });
+      this.setData({
+        activityList,
+        productList,
+        productPage: 2,
+        productHasMore: this.hasMoreProducts(prodRes.data, productList.length)
+      });
     }).catch(() => {
       // 错误已在 request 层提示
     }).finally(() => {
-      this.setData({ loading: false });
+      this.setData({ loading: false, productLoading: false });
     });
+  },
+
+  loadMoreProducts() {
+    if (this.data.productLoading || !this.data.productHasMore) {
+      return;
+    }
+    const page = this.data.productPage;
+    this.setData({ productLoading: true });
+    productApi.getProductList({ page, size: PRODUCT_PAGE_SIZE }).then((res) => {
+      const products = this.formatProducts(res.data);
+      this.setData({
+        productList: this.data.productList.concat(products),
+        productPage: page + 1,
+        productHasMore: this.hasMoreProducts(res.data, products.length)
+      });
+    }).catch(() => {}).finally(() => {
+      this.setData({ productLoading: false });
+    });
+  },
+
+  hasMoreProducts(data, loadedCount) {
+    if (data && data.pages !== undefined && data.current !== undefined) {
+      return Number(data.current) < Number(data.pages);
+    }
+    return loadedCount >= PRODUCT_PAGE_SIZE;
   },
 
   /**
@@ -73,10 +107,13 @@ Page({
     const list = (data && data.records) || (data && data.list) || [];
     return list.map((item) => {
       return Object.assign({}, item, {
+        coverUrl: item.coverImage,
+        location: item.address,
         feeText: item.fee ? util.formatPrice(item.fee) : '0.00',
         statusText: this.getStatusText(item.status),
         statusType: this.getStatusType(item.status),
-        formatText: item.format || '标准赛'
+        activityTimeText: util.formatTime(item.drawTime || item.endTime, 'MM-DD HH:mm'),
+        formatText: '抽选活动'
       });
     });
   },
@@ -141,11 +178,22 @@ Page({
     wx.switchTab({ url: '/pages/product/list/list' });
   },
 
+  openProduct(e) {
+    wx.navigateTo({ url: '/pages/product/detail/detail?id=' + e.currentTarget.dataset.id });
+  },
+
+  openActivity(e) {
+    wx.navigateTo({ url: '/pages/activity/detail/detail?id=' + e.currentTarget.dataset.id });
+  },
+
+  onReachBottom() {
+    this.loadMoreProducts();
+  },
+
   /**
    * 下拉刷新
    */
   onPullDownRefresh() {
-    this.loadHomeData();
-    wx.stopPullDownRefresh();
+    this.loadHomeData().finally(() => wx.stopPullDownRefresh());
   }
 });

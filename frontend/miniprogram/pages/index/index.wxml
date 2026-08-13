@@ -33,19 +33,29 @@
     </view>
   </view>
 
-  <!-- 推荐活动 -->
-  <view class="section">
-    <view class="section-header">
-      <view class="section-title"><text class="section-mark"></text><text class="title-md">推荐活动</text></view>
-      <text class="more" bindtap="goActivityList">查看全部 <text class="chevron">›</text></text>
+  <!-- 抽选活动 -->
+  <view class="section lottery-section">
+    <view class="section-header lottery-header">
+      <view class="section-title"><text class="section-mark"></text><text class="title-md">抽选活动</text></view>
+      <text class="lottery-badge">LUCKY DRAW</text>
     </view>
-    <view class="skeleton-card" wx:if="{{loading && activityList.length === 0}}">
-      <view class="skeleton skeleton-cover"></view><view class="skeleton-lines"><view class="skeleton line-lg"></view><view class="skeleton line-md"></view><view class="skeleton line-sm"></view></view>
+    <view class="lottery-skeleton" wx:if="{{loading && activityList.length === 0}}">
+      <view class="skeleton lottery-skeleton-cover"></view><view class="lottery-skeleton-lines"><view class="skeleton line-lg"></view><view class="skeleton line-md"></view></view>
     </view>
-    <block wx:elif="{{activityList.length > 0}}">
-      <activity-card wx:for="{{activityList}}" wx:key="id" item="{{item}}"></activity-card>
-    </block>
-    <empty wx:else text="暂无活动"></empty>
+    <scroll-view class="lottery-scroll" wx:elif="{{activityList.length > 0}}" scroll-x="true" enhanced="true" show-scrollbar="false">
+      <view class="lottery-track">
+        <view class="lottery-card" wx:for="{{activityList}}" wx:key="id" data-id="{{item.id}}" bindtap="openActivity" hover-class="lottery-card-active">
+          <image class="lottery-cover" wx:if="{{item.coverImage}}" src="{{item.coverImage}}" mode="aspectFill" />
+          <view class="lottery-cover lottery-cover-placeholder" wx:else>抽</view>
+          <view class="lottery-info">
+            <text class="lottery-title ellipsis">{{item.title}}</text>
+            <text class="lottery-time">截止 {{item.activityTimeText}}</text>
+            <view class="lottery-footer"><text>{{item.statusText}}</text><text>查看详情 ›</text></view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+    <empty wx:else text="暂无抽选活动"></empty>
   </view>
 
   <!-- 热门商品 -->
@@ -54,17 +64,28 @@
       <view class="section-title"><text class="section-mark"></text><text class="title-md">热门商品</text></view>
       <text class="more" bindtap="goProductList">查看全部 <text class="chevron">›</text></text>
     </view>
-    <view class="product-grid" wx:if="{{loading && productList.length === 0}}">
-      <view class="grid-item skeleton-product" wx:for="{{skeletonItems}}" wx:key="*this"><view class="skeleton product-cover"></view><view class="skeleton product-line"></view><view class="skeleton product-price"></view></view>
+    <view class="product-list" wx:if="{{productLoading && productList.length === 0}}">
+      <view class="skeleton-product-row" wx:for="{{skeletonItems}}" wx:key="*this"><view class="skeleton product-cover"></view><view class="skeleton-product-info"><view class="skeleton product-line"></view><view class="skeleton product-sub-line"></view><view class="skeleton product-price"></view></view></view>
     </view>
     <block wx:elif="{{productList.length > 0}}">
-      <view class="product-grid">
-        <view class="grid-item" wx:for="{{productList}}" wx:key="id">
-          <product-card item="{{item}}"></product-card>
+      <view class="product-list">
+        <view class="product-row" wx:for="{{productList}}" wx:key="id" data-id="{{item.id}}" bindtap="openProduct" hover-class="product-row-active">
+          <view class="product-image-wrap">
+            <image class="product-image" wx:if="{{item.coverImage}}" src="{{item.coverImage}}" mode="aspectFill" />
+            <view class="product-placeholder" wx:else>TCG</view>
+            <text class="sold-out" wx:if="{{item.totalStock !== undefined && item.totalStock <= 0}}">已售罄</text>
+          </view>
+          <view class="product-info">
+            <text class="product-name ellipsis-2">{{item.name}}</text>
+            <text class="product-category ellipsis">{{item.categoryName || '精选卡牌商品'}}</text>
+            <view class="product-footer"><view class="product-price"><text>￥</text>{{item.priceText}}</view><text class="product-sales" wx:if="{{item.sales !== undefined}}">已售 {{item.sales}}</text></view>
+          </view>
+          <text class="product-arrow">›</text>
         </view>
       </view>
     </block>
     <empty wx:else text="暂无商品"></empty>
+    <view class="load-tip" wx:if="{{productList.length > 0}}">{{productLoading ? '正在加载更多...' : (productHasMore ? '继续上滑加载更多' : '没有更多商品了')}}</view>
   </view>
   <view class="bottom-space"></view>
 </view>

@@ -22,10 +22,13 @@ public interface ActivityService {
      * @param size     每页大小
      * @param status   活动状态
      * @param format   赛制
+     * @param type     活动类型
+     * @param activeOnly 是否仅查询未结束、未开奖的活动
      * @param timeRange 时间范围（week/month/all）
      * @return 活动分页数据
      */
-    IPage<Activity> pageActivities(Integer current, Integer size, Integer status, Integer format, String timeRange);
+    IPage<Activity> pageActivities(Integer current, Integer size, Integer status, Integer format,
+                                   Integer type, Boolean activeOnly, String timeRange);
 
     /**
      * 获取活动详情

@@ -46,6 +46,8 @@ public interface ActivityMapper extends BaseMapper<Activity> {
      * @param page         分页参数
      * @param status       活动状态
      * @param format       赛制
+     * @param type         活动类型
+     * @param activeOnly   是否仅查询未结束、未开奖的活动
      * @param startTime    开始时间范围起始
      * @param endTime      开始时间范围结束
      * @return 活动分页数据
@@ -55,6 +57,12 @@ public interface ActivityMapper extends BaseMapper<Activity> {
             + "<where>"
             + "  <if test='status != null'> AND status = #{status}</if>"
             + "  <if test='format != null'> AND format = #{format}</if>"
+            + "  <if test='type != null'> AND type = #{type}</if>"
+            + "  <if test='activeOnly != null and activeOnly'>"
+            + "    AND COALESCE(draw_time, end_time) &gt; NOW()"
+            + "    AND COALESCE(lottery_drawn, 0) = 0"
+            + "    AND status IN (1, 2)"
+            + "  </if>"
             + "  <if test='startTime != null'> AND start_time >= #{startTime}</if>"
             + "  <if test='endTime != null'> AND start_time &lt;= #{endTime}</if>"
             + "  AND deleted = 0"
@@ -64,6 +72,8 @@ public interface ActivityMapper extends BaseMapper<Activity> {
     IPage<Activity> selectActivityPage(Page<Activity> page,
                                        @Param("status") Integer status,
                                        @Param("format") Integer format,
+                                       @Param("type") Integer type,
+                                       @Param("activeOnly") Boolean activeOnly,
                                        @Param("startTime") String startTime,
                                        @Param("endTime") String endTime);
 
