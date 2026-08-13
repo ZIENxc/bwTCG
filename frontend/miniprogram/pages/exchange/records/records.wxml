@@ -5,7 +5,7 @@
       <view class="record-header"><text>兑换单号 {{item.exchangeNo}}</text><text class="status status-{{item.status}}">{{item.status === 1 ? '待发货' : item.status === 2 ? '已发货' : item.status === 3 ? '已完成' : '已取消'}}</text></view>
       <view class="goods-row">
         <image class="goods-cover" wx:if="{{item.productImage}}" src="{{item.productImage}}" mode="aspectFill" />
-        <view class="goods-placeholder" wx:else>TCG</view>
+        <image class="goods-cover" wx:else src="/images/placeholder.png" mode="aspectFill" />
         <view class="goods-info"><view class="goods-name ellipsis-2">{{item.productName}}</view><view class="goods-meta"><text>{{item.pointsCost}} 积分</text><text>x{{item.quantity}}</text></view></view>
       </view>
       <view class="record-footer"><text>{{item.createdAt}}</text><button wx:if="{{item.status === 2}}" class="mini-btn" data-id="{{item.id}}" bindtap="confirmReceipt">确认收货</button></view>

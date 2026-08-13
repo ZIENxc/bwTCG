@@ -14,17 +14,17 @@ Page({
     points: 0,
     // 订单快捷入口
     orderEntries: [
-      { status: 0, icon: '付', tone: 'gold', text: '待付款' },
-      { status: 1, icon: '发', tone: 'blue', text: '待发货' },
-      { status: 2, icon: '收', tone: 'purple', text: '待收货' },
-      { status: 3, icon: '成', tone: 'green', text: '已完成' }
+      { status: 0, icon: '/images/icons/order-payment.png', tone: 'gold', text: '待付款' },
+      { status: 1, icon: '/images/icons/order-shipping.png', tone: 'blue', text: '待发货' },
+      { status: 2, icon: '/images/icons/order-receiving.png', tone: 'purple', text: '待收货' },
+      { status: 3, icon: '/images/icons/order-completed.png', tone: 'green', text: '已完成' }
     ],
     // 功能入口
     funcEntries: [
-      { icon: '报', text: '我的报名', desc: '查看已报名的赛事', path: '/pages/activity/list/list' },
-      { icon: '单', text: '我的订单', desc: '管理购买与配送', path: '/pages/order/list/list' },
-      { icon: '榜', text: '积分排行', desc: '查看本店玩家排名', path: '/pages/activity/ranking/ranking' },
-      { icon: '兑', text: '兑换记录', desc: '查看积分好礼进度', path: '/pages/exchange/records/records' }
+      { icon: '/images/icons/feature-event.png', text: '我的报名', desc: '查看已报名的赛事', path: '/pages/activity/list/list' },
+      { icon: '/images/icons/order-receiving.png', text: '我的订单', desc: '管理购买与配送', path: '/pages/order/list/list' },
+      { icon: '/images/icons/feature-ranking.png', text: '积分排行', desc: '查看本店玩家排名', path: '/pages/activity/ranking/ranking' },
+      { icon: '/images/icons/feature-points.png', text: '兑换记录', desc: '查看积分好礼进度', path: '/pages/exchange/records/records' }
     ]
   },
 

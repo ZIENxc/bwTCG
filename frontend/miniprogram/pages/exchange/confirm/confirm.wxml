@@ -13,7 +13,7 @@
 
   <view class="card product-row">
     <image class="product-cover" wx:if="{{product.coverImage}}" src="{{product.coverImage}}" mode="aspectFill" />
-    <view class="product-placeholder" wx:else>TCG</view>
+    <image class="product-cover" wx:else src="/images/placeholder.png" mode="aspectFill" />
     <view class="product-info"><view class="product-name ellipsis-2">{{product.name}}</view><view class="product-bottom"><text>{{product.pointsCost}} 积分</text><text>x{{quantity}}</text></view></view>
   </view>
 

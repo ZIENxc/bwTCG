@@ -10,10 +10,10 @@ Component({
     selected: 0,
     switching: false,
     tabs: [
-      { text: '首页', path: '/pages/index/index' },
-      { text: '活动', path: '/pages/activity/list/list' },
-      { text: '购物车', path: '/pages/cart/cart' },
-      { text: '我的', path: '/pages/profile/profile' }
+      { text: '首页', path: '/pages/index/index', icon: '/images/icons/nav-home.png' },
+      { text: '活动', path: '/pages/activity/list/list', icon: '/images/icons/nav-activity.png' },
+      { text: '购物车', path: '/pages/cart/cart', icon: '/images/icons/nav-cart.png' },
+      { text: '我的', path: '/pages/profile/profile', icon: '/images/icons/nav-profile.png' }
     ]
   },
 

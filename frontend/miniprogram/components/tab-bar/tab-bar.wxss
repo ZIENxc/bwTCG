@@ -16,10 +16,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-direction: column;
 }
 
+.tab-icon { width: 48rpx; height: 48rpx; opacity: 0.72; }
+.tab-item.active .tab-icon { opacity: 1; }
+
 .tab-text {
-  font-size: 24rpx;
+  margin-top: 2rpx;
+  font-size: 20rpx;
   color: var(--text-secondary);
 }
 

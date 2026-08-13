@@ -28,7 +28,7 @@
       bindtap="onQuickEntry"
       hover-class="quick-item-active"
     >
-      <view class="quick-icon quick-icon-{{item.tone}}">{{item.icon}}</view>
+      <view class="quick-icon quick-icon-{{item.tone}}"><image src="{{item.icon}}" mode="aspectFit" /></view>
       <view class="quick-text">{{item.text}}</view>
     </view>
   </view>
@@ -46,7 +46,7 @@
       <view class="lottery-track">
         <view class="lottery-card" wx:for="{{activityList}}" wx:key="id" data-id="{{item.id}}" bindtap="openActivity" hover-class="lottery-card-active">
           <image class="lottery-cover" wx:if="{{item.coverImage}}" src="{{item.coverImage}}" mode="aspectFill" />
-          <view class="lottery-cover lottery-cover-placeholder" wx:else>抽</view>
+          <image class="lottery-cover" wx:else src="/images/placeholder.png" mode="aspectFill" />
           <view class="lottery-info">
             <text class="lottery-title ellipsis">{{item.title}}</text>
             <text class="lottery-time">截止 {{item.activityTimeText}}</text>
@@ -72,7 +72,7 @@
         <view class="product-row" wx:for="{{productList}}" wx:key="id" data-id="{{item.id}}" bindtap="openProduct" hover-class="product-row-active">
           <view class="product-image-wrap">
             <image class="product-image" wx:if="{{item.coverImage}}" src="{{item.coverImage}}" mode="aspectFill" />
-            <view class="product-placeholder" wx:else>TCG</view>
+            <image class="product-image" wx:else src="/images/placeholder.png" mode="aspectFill" />
             <text class="sold-out" wx:if="{{item.totalStock !== undefined && item.totalStock <= 0}}">已售罄</text>
           </view>
           <view class="product-info">

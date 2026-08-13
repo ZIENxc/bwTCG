@@ -21,8 +21,12 @@
   flex: 1;
   align-items: center;
   justify-content: center;
+  flex-direction: column;
   height: 100rpx;
 }
+
+.tab-icon { width: 50rpx; height: 50rpx; opacity: 0.72; transition: opacity 0.15s ease, transform 0.15s ease; }
+.tab-item.active .tab-icon { opacity: 1; transform: translateY(-2rpx) scale(1.06); }
 
 .tab-item-pressed {
   background-color: rgba(255, 255, 255, 0.03);
@@ -40,8 +44,9 @@
 }
 
 .tab-text {
+  margin-top: 2rpx;
   color: #8d8e94;
-  font-size: 24rpx;
+  font-size: 20rpx;
   line-height: 1;
 }
 

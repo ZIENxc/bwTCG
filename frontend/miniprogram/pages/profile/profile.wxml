@@ -5,7 +5,7 @@
     <view class="header-glow"></view>
     <view class="avatar-wrap" bindtap="onLoginTap">
       <image class="avatar" wx:if="{{userInfo && userInfo.avatarUrl}}" src="{{userInfo.avatarUrl}}" mode="aspectFill" />
-      <view class="avatar-placeholder" wx:else>玩</view>
+      <image class="avatar avatar-placeholder-image" wx:else src="/images/icons/nav-profile.png" mode="aspectFill" />
     </view>
     <view class="user-info">
       <view class="nickname" wx:if="{{isLogin}}">{{userInfo.nickname || 'TCG玩家'}}</view>
@@ -21,7 +21,7 @@
 
   <!-- 积分商城入口 -->
   <view class="points-mall-entry" bindtap="goPointsMall" hover-class="points-mall-entry-active">
-    <view class="mall-icon">兑</view>
+    <view class="mall-icon"><image src="/images/icons/feature-points.png" mode="aspectFit" /></view>
     <view class="mall-content">
       <text class="mall-title">积分商城</text>
       <text class="mall-desc">使用积分兑换限定好礼</text>
@@ -45,7 +45,7 @@
         bindtap="onOrderEntry"
         hover-class="entry-active"
       >
-        <view class="order-icon order-icon-{{item.tone}}">{{item.icon}}</view>
+        <view class="order-icon order-icon-{{item.tone}}"><image src="{{item.icon}}" mode="aspectFit" /></view>
         <view class="order-text">{{item.text}}</view>
       </view>
     </view>
@@ -61,7 +61,7 @@
       bindtap="onFuncEntry"
       hover-class="func-item-active"
     >
-      <view class="func-icon">{{item.icon}}</view>
+      <view class="func-icon"><image src="{{item.icon}}" mode="aspectFit" /></view>
       <view class="func-content"><text class="func-text">{{item.text}}</text><text class="func-desc">{{item.desc}}</text></view>
       <text class="func-arrow">›</text>
     </view>

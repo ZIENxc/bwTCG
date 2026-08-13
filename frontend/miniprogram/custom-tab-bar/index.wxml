@@ -10,6 +10,7 @@
     hover-stay-time="60"
   >
     <view class="active-mark"></view>
+    <image class="tab-icon" src="{{item.icon}}" mode="aspectFit" />
     <text class="tab-text">{{item.text}}</text>
   </view>
 </view>

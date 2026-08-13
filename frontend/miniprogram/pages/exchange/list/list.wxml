@@ -9,7 +9,7 @@
     <view class="exchange-card" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="openProduct" hover-class="card-active">
       <view class="cover-wrap">
         <image class="cover" wx:if="{{item.coverImage}}" src="{{item.coverImage}}" mode="aspectFill" />
-        <view class="cover-placeholder" wx:else><view class="mini-card">TCG</view></view>
+        <image class="cover" wx:else src="/images/placeholder.png" mode="aspectFill" />
         <view class="stock-tag" wx:if="{{item.stock <= 0}}">已兑完</view>
       </view>
       <view class="card-info">

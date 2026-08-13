@@ -150,6 +150,8 @@
   border-radius: 24rpx;
 }
 
+.quick-icon image { width: 74rpx; height: 74rpx; }
+
 .quick-icon-blue { color: #9ed0ff; background: rgba(76, 151, 226, 0.12); border-color: rgba(76, 151, 226, 0.22); }
 .quick-icon-purple { color: #cbb3ff; background: rgba(145, 103, 224, 0.12); border-color: rgba(145, 103, 224, 0.22); }
 .quick-icon-green { color: #91e2ba; background: rgba(80, 190, 137, 0.12); border-color: rgba(80, 190, 137, 0.22); }

@@ -8,9 +8,7 @@
 >
   <view class="cover-wrap">
     <image class="cover" wx:if="{{item.coverUrl}}" src="{{item.coverUrl}}" mode="aspectFill" />
-    <view class="cover-placeholder" wx:else>
-      <view class="placeholder-card"><text>TCG</text></view>
-    </view>
+    <image class="cover" wx:else src="/images/placeholder.png" mode="aspectFill" />
     <view class="cover-shade"></view>
     <view class="status-tag status-{{item.statusType}}">{{item.statusText}}</view>
   </view>

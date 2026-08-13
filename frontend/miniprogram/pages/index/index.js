@@ -21,10 +21,10 @@ Page({
     productLoading: false,
     // 快速入口
     quickEntries: [
-      { icon: '赛', tone: 'gold', text: '赛事活动', path: '/pages/activity/list/list' },
-      { icon: '商', tone: 'blue', text: '卡牌商城', path: '/pages/product/list/list' },
-      { icon: '榜', tone: 'purple', text: '积分排行', path: '/pages/activity/ranking/ranking' },
-      { icon: '签', tone: 'green', text: '活动签到', path: '/pages/activity/checkin/checkin' }
+      { icon: '/images/icons/feature-event.png', tone: 'gold', text: '赛事活动', path: '/pages/activity/list/list' },
+      { icon: '/images/icons/feature-shop.png', tone: 'blue', text: '卡牌商城', path: '/pages/product/list/list' },
+      { icon: '/images/icons/feature-ranking.png', tone: 'purple', text: '积分排行', path: '/pages/activity/ranking/ranking' },
+      { icon: '/images/icons/feature-checkin.png', tone: 'green', text: '活动签到', path: '/pages/activity/checkin/checkin' }
     ],
     loading: false
   },
