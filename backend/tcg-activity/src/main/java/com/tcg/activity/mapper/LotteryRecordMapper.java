@@ -58,7 +58,7 @@ public interface LotteryRecordMapper extends BaseMapper<LotteryRecord> {
      */
     @Select("SELECT COUNT(*) FROM ("
             + "SELECT user_id FROM lottery_record "
-            + "WHERE activity_id = #{activityId} AND type = 1 AND deleted = 0 "
+            + "WHERE activity_id = #{activityId} AND deleted = 0 "
             + "UNION "
             + "SELECT e.user_id FROM enrollment e "
             + "INNER JOIN activity a ON a.id = e.activity_id AND a.deleted = 0 "

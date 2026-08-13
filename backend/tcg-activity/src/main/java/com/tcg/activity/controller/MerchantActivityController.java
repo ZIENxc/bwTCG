@@ -3,6 +3,7 @@ package com.tcg.activity.controller;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.tcg.activity.mapper.ActivityMapper;
+import com.tcg.activity.mapper.LotteryRecordMapper;
 import com.tcg.activity.dto.ActivityDTO;
 import com.tcg.activity.vo.ActivityVO;
 import com.tcg.common.context.UserContext;
@@ -36,6 +37,7 @@ import java.time.ZoneId;
 public class MerchantActivityController {
 
     private final ActivityMapper activityMapper;
+    private final LotteryRecordMapper lotteryRecordMapper;
 
     /**
      * 分页查询当前商家活动列表
@@ -66,7 +68,7 @@ public class MerchantActivityController {
                 .orderByDesc(Activity::getStartTime);
         Page<Activity> source = activityMapper.selectPage(pageObj, wrapper);
         Page<ActivityVO> result = new Page<>(source.getCurrent(), source.getSize(), source.getTotal());
-        result.setRecords(source.getRecords().stream().map(ActivityVO::from).toList());
+        result.setRecords(source.getRecords().stream().map(this::toActivityVO).toList());
         return R.ok(result);
     }
 
@@ -84,7 +86,7 @@ public class MerchantActivityController {
         if (activity == null) {
             throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
         }
-        return R.ok(ActivityVO.from(activity));
+        return R.ok(toActivityVO(activity));
     }
 
     /**
@@ -165,6 +167,14 @@ public class MerchantActivityController {
     private LocalDateTime toDateTime(Long timestamp) {
         return timestamp == null ? null
                 : LocalDateTime.ofInstant(Instant.ofEpochMilli(timestamp), ZoneId.systemDefault());
+    }
+
+    private ActivityVO toActivityVO(Activity activity) {
+        ActivityVO vo = ActivityVO.from(activity);
+        if (Integer.valueOf(2).equals(activity.getType())) {
+            vo.setCurrentParticipants(lotteryRecordMapper.countEffectiveRegistrations(activity.getId()));
+        }
+        return vo;
     }
 
     /**

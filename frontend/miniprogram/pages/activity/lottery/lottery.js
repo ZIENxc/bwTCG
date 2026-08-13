@@ -1,10 +1,11 @@
-// 活动抽奖报名页面
 const { request } = require('../../../utils/request.js');
+const util = require('../../../utils/util.js');
 
 Page({
   data: {
     activityId: null,
     activity: null,
+    activityTime: '',
     prizes: [],
     winners: [],
     eligibility: {
@@ -20,34 +21,30 @@ Page({
     progressPercent: 0,
     statusClass: 'info',
     canRegister: false,
-    registerBtnText: '立即报名',
+    registerBtnText: '确认参与抽奖',
     isRegistering: false
   },
 
   onLoad(options) {
     const activityId = options.activityId;
-    if (activityId) {
-      // 后端使用 19 位 Long ID，必须以字符串传递，避免 JavaScript Number 精度丢失。
-      this.setData({ activityId });
-      this.loadActivity();
-      this.loadPrizes();
-      this.loadEligibility();
-    } else {
+    if (!activityId) {
       wx.showToast({ title: '参数错误', icon: 'none' });
       setTimeout(() => wx.navigateBack(), 1500);
+      return;
     }
+
+    // 后端使用 19 位 Long ID，必须以字符串传递，避免 JavaScript Number 精度丢失。
+    this.setData({ activityId });
+    this.loadActivity();
+    this.loadPrizes();
   },
 
   onShow() {
     if (this.data.activityId) {
       this.loadEligibility();
-      if (this.data.eligibility.lotteryDrawn) {
-        this.loadWinners();
-      }
     }
   },
 
-  // 加载活动信息
   async loadActivity() {
     try {
       const res = await request({
@@ -55,14 +52,17 @@ Page({
         method: 'GET'
       });
       if (res.code === 200 && res.data) {
-        this.setData({ activity: res.data });
+        const activity = res.data;
+        this.setData({
+          activity,
+          activityTime: util.formatTime(activity.drawTime || activity.startTime)
+        });
       }
     } catch (error) {
       console.error('加载活动信息失败:', error);
     }
   },
 
-  // 加载奖品列表
   async loadPrizes() {
     try {
       const res = await request({
@@ -77,7 +77,6 @@ Page({
     }
   },
 
-  // 加载达标状态
   async loadEligibility() {
     try {
       const res = await request({
@@ -85,107 +84,80 @@ Page({
         method: 'GET'
       });
       if (res.code === 200 && res.data) {
-        const eligibility = res.data;
-        
-        // 进度百分比
-        const required = eligibility.requiredMatchCount || 0;
-        const current = eligibility.currentMatchCount || 0;
-        let percent = 0;
-        if (required > 0) {
-          percent = Math.min(100, Math.round((current / required) * 100));
-        } else if (eligibility.enrolled) {
-          percent = 100;
-        }
-
-        // 状态样式
-        let statusClass = 'info';
-        if (!eligibility.enrolled) {
-          statusClass = 'warning';
-        } else if (eligibility.registered) {
-          statusClass = 'success';
-        } else if (eligibility.lotteryDrawn) {
-          statusClass = eligibility.prizeName ? 'success' : 'disable';
-        } else if (eligibility.eligible) {
-          statusClass = 'success';
-        } else {
-          statusClass = 'warning';
-        }
-
-        // 是否可报名
-        const canRegister = eligibility.enrolled && eligibility.eligible && !eligibility.registered && !eligibility.lotteryDrawn;
-        let registerBtnText = '立即报名';
-        if (!eligibility.enrolled) {
-          registerBtnText = '请先报名活动';
-        } else if (!eligibility.eligible) {
-          registerBtnText = '场次未达标';
-        } else if (eligibility.registered) {
-          registerBtnText = '已报名';
-        } else if (eligibility.lotteryDrawn) {
-          registerBtnText = '活动已开奖';
-        }
-
-        this.setData({
-          eligibility,
-          progressPercent: percent,
-          statusClass,
-          canRegister,
-          registerBtnText
-        });
-
-        // 如果已开奖，加载中奖名单
-        if (eligibility.lotteryDrawn && this.data.winners.length === 0) {
+        this.applyEligibility(res.data);
+        if (res.data.lotteryDrawn) {
           this.loadWinners();
         }
       }
     } catch (error) {
-      console.error('加载达标状态失败:', error);
+      console.error('加载抽奖资格失败:', error);
     }
   },
 
-  // 用户报名
+  applyEligibility(eligibility) {
+    const required = eligibility.requiredMatchCount || 0;
+    const current = eligibility.currentMatchCount || 0;
+    const progressPercent = required > 0
+      ? Math.min(100, Math.round((current / required) * 100))
+      : (eligibility.enrolled ? 100 : 0);
+
+    let statusClass = 'info';
+    if (!eligibility.enrolled || !eligibility.eligible) {
+      statusClass = 'warning';
+    } else if (eligibility.registered || eligibility.prizeName) {
+      statusClass = 'success';
+    } else if (eligibility.lotteryDrawn) {
+      statusClass = 'disable';
+    }
+
+    const canRegister = eligibility.enrolled
+      && eligibility.eligible
+      && !eligibility.registered
+      && !eligibility.lotteryDrawn;
+    let registerBtnText = '确认参与抽奖';
+    if (!eligibility.enrolled) {
+      registerBtnText = '请先报名活动';
+    } else if (!eligibility.eligible) {
+      registerBtnText = '参与条件未达成';
+    } else if (eligibility.registered) {
+      registerBtnText = '已加入候选名单';
+    } else if (eligibility.lotteryDrawn) {
+      registerBtnText = '本期抽奖已结束';
+    }
+
+    this.setData({ eligibility, progressPercent, statusClass, canRegister, registerBtnText });
+  },
+
   async handleRegister() {
     if (!this.data.canRegister || this.data.isRegistering) {
-      wx.showToast({
-        title: this.data.registerBtnText,
-        icon: 'none'
-      });
+      wx.showToast({ title: this.data.registerBtnText, icon: 'none' });
       return;
     }
 
     this.setData({ isRegistering: true });
-
     try {
       const res = await request({
         url: `/api/lottery/register?activityId=${this.data.activityId}`,
         method: 'POST'
       });
-
       if (res.code === 200) {
-        wx.showToast({
-          title: '报名成功',
-          icon: 'success'
-        });
-        setTimeout(() => {
-          this.loadEligibility();
-        }, 1500);
+        if (res.data) {
+          this.applyEligibility(res.data);
+        } else {
+          await this.loadEligibility();
+        }
+        wx.showToast({ title: '报名成功', icon: 'success' });
       } else {
-        wx.showToast({
-          title: res.message || '报名失败',
-          icon: 'none'
-        });
+        wx.showToast({ title: res.message || '报名失败', icon: 'none' });
       }
     } catch (error) {
       console.error('报名失败:', error);
-      wx.showToast({
-        title: error.message || '网络错误',
-        icon: 'none'
-      });
+      wx.showToast({ title: error.message || '网络错误', icon: 'none' });
     } finally {
       this.setData({ isRegistering: false });
     }
   },
 
-  // 加载中奖名单
   async loadWinners() {
     try {
       const res = await request({
@@ -200,14 +172,10 @@ Page({
     }
   },
 
-  // 去领取奖品
   handleClaim() {
-    wx.navigateTo({
-      url: '/pages/activity/my-prizes/my-prizes'
-    });
+    wx.navigateTo({ url: '/pages/activity/my-prizes/my-prizes' });
   },
 
-  // 查看完整中奖名单
   goWinners() {
     wx.pageScrollTo({ selector: '.winners-section', duration: 300 });
   }
