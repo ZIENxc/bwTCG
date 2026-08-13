@@ -1,0 +1,33 @@
+<view class="edit-page">
+  <view class="form-card">
+    <view class="form-row">
+      <text class="label">收货人</text>
+      <input class="input" maxlength="20" placeholder="请输入姓名" placeholder-class="placeholder" value="{{form.receiverName}}" data-field="receiverName" bindinput="onInput" />
+    </view>
+    <view class="form-row">
+      <text class="label">手机号</text>
+      <input class="input" type="number" maxlength="11" placeholder="请输入手机号" placeholder-class="placeholder" value="{{form.receiverPhone}}" data-field="receiverPhone" bindinput="onInput" />
+    </view>
+    <picker mode="region" value="{{region}}" bindchange="onRegionChange">
+      <view class="form-row">
+        <text class="label">所在地区</text>
+        <text class="region {{region.length ? '' : 'placeholder'}}">{{region.length ? regionText : '请选择省 / 市 / 区'}}</text>
+        <text class="arrow">›</text>
+      </view>
+    </picker>
+    <view class="form-row detail-row">
+      <text class="label">详细地址</text>
+      <textarea class="textarea" maxlength="100" auto-height placeholder="街道、小区、楼栋号等" placeholder-class="placeholder" value="{{form.detailAddress}}" data-field="detailAddress" bindinput="onInput" />
+    </view>
+  </view>
+
+  <view class="default-card">
+    <view>
+      <view class="default-title">设为默认地址</view>
+      <view class="default-desc">下单时优先使用该地址</view>
+    </view>
+    <switch color="#f2bd5b" checked="{{form.isDefault === 1}}" bindchange="onDefaultChange" />
+  </view>
+
+  <button class="save-btn" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">保存地址</button>
+</view>

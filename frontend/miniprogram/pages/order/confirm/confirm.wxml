@@ -6,10 +6,10 @@
       <view class="addr-icon">📍</view>
       <view class="addr-info">
         <view class="addr-user">
-          <text>{{address.receiver}}</text>
-          <text class="addr-phone">{{address.phone}}</text>
+          <text>{{address.receiverName}}</text>
+          <text class="addr-phone">{{address.receiverPhone}}</text>
         </view>
-        <view class="addr-detail">{{address.province}}{{address.city}}{{address.district}} {{address.detail}}</view>
+        <view class="addr-detail">{{address.province}}{{address.city}}{{address.district}} {{address.detailAddress}}</view>
       </view>
     </block>
     <block wx:else>

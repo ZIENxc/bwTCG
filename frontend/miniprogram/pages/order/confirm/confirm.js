@@ -41,6 +41,15 @@ Page({
     this.loadDefaultAddress();
   },
 
+  onShow() {
+    const selectedAddress = wx.getStorageSync('selected_delivery_address');
+    if (selectedAddress) {
+      wx.removeStorageSync('selected_delivery_address');
+      this.setData({ address: selectedAddress });
+      this.recalc();
+    }
+  },
+
   /**
    * 从缓存读取待结算商品
    */
@@ -84,11 +93,8 @@ Page({
     this.recalc();
   },
 
-  /**
-   * 选择地址（默认地址已自动带入，地址管理页待扩展）
-   */
   onChooseAddress() {
-    util.toast('已默认选择收货地址');
+    wx.navigateTo({ url: '/pages/address/list/list?select=1' });
   },
 
   /**

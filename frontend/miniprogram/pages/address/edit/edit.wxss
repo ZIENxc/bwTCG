@@ -1,0 +1,19 @@
+.edit-page { min-height: 100vh; padding: 24rpx; }
+.form-card, .default-card { border: 1rpx solid var(--border-color); border-radius: 24rpx; background: linear-gradient(145deg, #20232c, #171920); box-shadow: var(--shadow-card); }
+.form-card { padding: 0 26rpx; }
+.form-row { display: flex; align-items: center; min-height: 104rpx; border-bottom: 1rpx solid var(--border-color); }
+.form-card > .form-row:last-child { border-bottom: none; }
+picker .form-row { border-bottom: 1rpx solid var(--border-color); }
+.label { flex-shrink: 0; width: 160rpx; color: var(--text-primary); font-size: 26rpx; }
+.input, .region { flex: 1; color: var(--text-primary); font-size: 26rpx; }
+.placeholder { color: var(--text-minor); }
+.arrow { color: var(--accent); font-size: 38rpx; }
+.detail-row { align-items: flex-start; padding: 30rpx 0; }
+.detail-row .label { padding-top: 4rpx; }
+.textarea { flex: 1; min-height: 110rpx; color: var(--text-primary); font-size: 26rpx; line-height: 1.6; }
+.default-card { display: flex; align-items: center; justify-content: space-between; margin-top: 24rpx; padding: 26rpx; }
+.default-title { color: var(--text-primary); font-size: 27rpx; }
+.default-desc { margin-top: 4rpx; color: var(--text-minor); font-size: 21rpx; }
+.save-btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 88rpx; margin-top: 40rpx; padding: 0; color: #292116; font-size: 29rpx; font-weight: 700; line-height: 1; text-align: center; border-radius: 20rpx; background: linear-gradient(135deg, var(--accent-light), var(--accent)); box-shadow: 0 12rpx 28rpx rgba(242, 189, 91, 0.2); }
+.save-btn::after { border: none; }
+.save-btn[disabled] { opacity: 0.65; }

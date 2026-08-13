@@ -19,7 +19,9 @@
     "pages/cart/cart",
     "pages/order/confirm/confirm",
     "pages/order/list/list",
-    "pages/order/detail/detail"
+    "pages/order/detail/detail",
+    "pages/address/list/list",
+    "pages/address/edit/edit"
   ],
   "window": {
     "navigationBarBackgroundColor": "#0d0e12",

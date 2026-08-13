@@ -1,0 +1,42 @@
+<view class="address-page">
+  <view class="page-tip" wx:if="{{selectMode}}">请选择本次订单的配送地址</view>
+
+  <view class="loading" wx:if="{{loading}}">正在加载地址...</view>
+  <view class="empty" wx:elif="{{!addresses.length}}">
+    <view class="empty-mark">◇</view>
+    <view class="empty-title">还没有收货地址</view>
+    <view class="empty-desc">添加后，下单时可快速选择配送信息</view>
+  </view>
+
+  <view
+    class="address-card"
+    wx:for="{{addresses}}"
+    wx:key="id"
+    data-index="{{index}}"
+    bindtap="selectAddress"
+  >
+    <view class="card-head">
+      <view class="receiver">
+        <text class="receiver-name">{{item.receiverName}}</text>
+        <text class="receiver-phone">{{item.receiverPhone}}</text>
+      </view>
+      <text class="default-tag" wx:if="{{item.isDefault === 1}}">默认</text>
+    </view>
+    <view class="address-detail">{{item.province}}{{item.city}}{{item.district}} {{item.detailAddress}}</view>
+    <view class="card-actions">
+      <view class="default-action" wx:if="{{item.isDefault !== 1}}" data-id="{{item.id}}" catchtap="setDefault">
+        <text class="radio"></text>设为默认
+      </view>
+      <view class="default-action selected" wx:else><text class="radio">✓</text>默认地址</view>
+      <view class="action-group">
+        <text data-id="{{item.id}}" catchtap="editAddress">编辑</text>
+        <text class="delete" data-id="{{item.id}}" catchtap="deleteAddress">删除</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-space"></view>
+  <view class="footer safe-bottom">
+    <button class="add-btn" bindtap="addAddress">+  新增收货地址</button>
+  </view>
+</view>

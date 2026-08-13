@@ -1,0 +1,24 @@
+.address-page { min-height: 100vh; padding: 24rpx; }
+.page-tip { margin-bottom: 20rpx; padding: 18rpx 22rpx; color: var(--accent-light); font-size: 23rpx; border: 1rpx solid rgba(242, 189, 91, 0.2); border-radius: 18rpx; background: rgba(242, 189, 91, 0.08); }
+.loading { padding: 100rpx 0; color: var(--text-secondary); text-align: center; }
+.empty { padding: 150rpx 40rpx 80rpx; text-align: center; }
+.empty-mark { width: 92rpx; height: 92rpx; margin: 0 auto 24rpx; color: var(--accent); font-size: 58rpx; line-height: 86rpx; border: 1rpx solid rgba(242, 189, 91, 0.28); border-radius: 28rpx; background: rgba(242, 189, 91, 0.08); }
+.empty-title { color: var(--text-primary); font-size: 29rpx; font-weight: 600; }
+.empty-desc { margin-top: 10rpx; color: var(--text-minor); font-size: 22rpx; }
+.address-card { margin-bottom: 22rpx; padding: 28rpx; border: 1rpx solid var(--border-color); border-radius: 24rpx; background: linear-gradient(145deg, #20232c, #171920); box-shadow: var(--shadow-card); }
+.card-head, .card-actions, .receiver, .action-group, .default-action { display: flex; align-items: center; }
+.card-head, .card-actions { justify-content: space-between; }
+.receiver-name { color: var(--text-primary); font-size: 29rpx; font-weight: 600; }
+.receiver-phone { margin-left: 22rpx; color: var(--text-secondary); font-size: 25rpx; }
+.default-tag { padding: 2rpx 13rpx; color: #292116; font-size: 20rpx; border-radius: 999rpx; background: var(--accent); }
+.address-detail { margin-top: 16rpx; color: var(--text-secondary); font-size: 25rpx; line-height: 1.65; }
+.card-actions { margin-top: 24rpx; padding-top: 22rpx; color: var(--text-minor); font-size: 23rpx; border-top: 1rpx solid var(--border-color); }
+.radio { display: inline-flex; align-items: center; justify-content: center; width: 28rpx; height: 28rpx; margin-right: 10rpx; color: #282117; font-size: 19rpx; border: 1rpx solid var(--text-minor); border-radius: 50%; }
+.default-action.selected { color: var(--accent); }
+.default-action.selected .radio { border-color: var(--accent); background: var(--accent); }
+.action-group text { margin-left: 32rpx; color: var(--text-secondary); }
+.action-group .delete { color: var(--danger); }
+.bottom-space { height: 150rpx; }
+.footer { position: fixed; right: 0; bottom: 0; left: 0; padding: 18rpx 24rpx; background: rgba(13, 14, 18, 0.96); border-top: 1rpx solid var(--border-color); }
+.add-btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 84rpx; padding: 0; color: #292116; font-size: 28rpx; font-weight: 700; line-height: 1; text-align: center; border-radius: 20rpx; background: linear-gradient(135deg, var(--accent-light), var(--accent)); }
+.add-btn::after { border: none; }
