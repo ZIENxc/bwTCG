@@ -9,8 +9,10 @@ import com.tcg.common.result.ResultCode;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
@@ -31,6 +33,22 @@ public class EnrollmentController {
         Enrollment enrollment = enrollmentService.createEnrollment(
                 request.getActivityId(), UserContext.getUserId());
         return R.ok(Map.of("enrollmentId", enrollment.getId()));
+    }
+
+    @GetMapping("/status")
+    public R<Map<String, Boolean>> status(@RequestParam Long activityId) {
+        Enrollment enrollment = enrollmentService.getByUserAndActivity(
+                UserContext.getUserId(), activityId);
+        return R.ok(Map.of("enrolled", enrollment != null));
+    }
+
+    @PostMapping("/cancel")
+    public R<Void> cancel(@RequestBody EnrollmentRequest request) {
+        if (request.getActivityId() == null) {
+            throw new BusinessException(ResultCode.PARAM_ERROR);
+        }
+        enrollmentService.cancelEnrollment(request.getActivityId(), UserContext.getUserId());
+        return R.ok();
     }
 
     @Data

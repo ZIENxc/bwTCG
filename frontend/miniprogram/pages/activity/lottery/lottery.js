@@ -22,7 +22,8 @@ Page({
     statusClass: 'info',
     canRegister: false,
     registerBtnText: '确认参与抽奖',
-    isRegistering: false
+    isRegistering: false,
+    isCanceling: false
   },
 
   onLoad(options) {
@@ -156,6 +157,31 @@ Page({
     } finally {
       this.setData({ isRegistering: false });
     }
+  },
+
+  handleCancel() {
+    if (this.data.isCanceling) return;
+    wx.showModal({
+      title: '取消报名',
+      content: '确认退出本次抽选吗？',
+      confirmText: '确认取消',
+      success: async (modal) => {
+        if (!modal.confirm) return;
+        this.setData({ isCanceling: true });
+        try {
+          const res = await request({
+            url: `/api/lottery/cancel?activityId=${this.data.activityId}`,
+            method: 'POST'
+          });
+          if (res.data) this.applyEligibility(res.data);
+          wx.showToast({ title: '已取消报名', icon: 'success' });
+        } catch (error) {
+          console.error('取消报名失败:', error);
+        } finally {
+          this.setData({ isCanceling: false });
+        }
+      }
+    });
   },
 
   async loadWinners() {

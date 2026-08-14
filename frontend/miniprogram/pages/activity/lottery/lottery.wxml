@@ -44,6 +44,13 @@
         disabled="{{!canRegister || isRegistering}}"
         loading="{{isRegistering}}"
       >{{isRegistering ? '正在提交' : registerBtnText}}</button>
+      <button
+        class="cancel-register-button"
+        bindtap="handleCancel"
+        loading="{{isCanceling}}"
+        disabled="{{isCanceling}}"
+        wx:if="{{eligibility.registered}}"
+      >取消报名</button>
 
       <view class="registered-note" wx:if="{{eligibility.registered}}">
         <view class="note-check">✓</view>

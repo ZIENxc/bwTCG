@@ -124,16 +124,34 @@ public class LotteryServiceImpl implements LotteryService {
         }
 
         // 7. 保存报名记录
-        LotteryRecord record = new LotteryRecord();
-        record.setActivityId(activityId);
-        record.setUserId(userId);
-        record.setType(1); // 报名记录
-        record.setStatus(0); // 待开奖
-        record.setEnrollTime(LocalDateTime.now());
-        recordMapper.insert(record);
+        if (recordMapper.restoreCanceledRegistration(userId, activityId) == 0) {
+            LotteryRecord record = new LotteryRecord();
+            record.setActivityId(activityId);
+            record.setUserId(userId);
+            record.setType(1); // 报名记录
+            record.setStatus(0); // 待开奖
+            record.setEnrollTime(LocalDateTime.now());
+            recordMapper.insert(record);
+        }
 
         log.info("报名成功: userId={}, activityId={}", userId, activityId);
 
+        return getEligibility(userId, activityId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public LotteryEligibilityVO cancelRegistration(Long userId, Long activityId) {
+        Activity activity = activityService.getActivityDetail(activityId);
+        if (activity.getLotteryDrawn() != null && activity.getLotteryDrawn() == 1) {
+            throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN);
+        }
+        if (activity.getDrawTime() != null && !LocalDateTime.now().isBefore(activity.getDrawTime())) {
+            throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN, "抽选报名已截止");
+        }
+        if (recordMapper.cancelPendingRegistration(userId, activityId) != 1) {
+            throw new BusinessException(ResultCode.NOT_ENROLLED, "您尚未报名本次抽选");
+        }
         return getEligibility(userId, activityId);
     }
 
@@ -490,8 +508,8 @@ public class LotteryServiceImpl implements LotteryService {
         vo.setEnrolled(enrolled);
 
         // 2. 校验场次达标
-        Integer requiredMatchCount = activity != null ? activity.getRequiredMatchCount() : 0;
-        if (requiredMatchCount == null) requiredMatchCount = 0;
+        Integer requiredMatchCount = activity == null || activity.getRequiredMatchCount() == null
+                ? 0 : activity.getRequiredMatchCount();
         vo.setRequiredMatchCount(requiredMatchCount);
 
         int currentMatchCount = 0;

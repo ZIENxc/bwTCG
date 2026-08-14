@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -30,6 +31,25 @@ class LotteryServiceImplTest {
 
     private final LotteryServiceImpl lotteryService = new LotteryServiceImpl(
             null, null, null, null, null, null, null, null, null);
+
+    @Test
+    void cancelRegistrationRemovesPendingEntryBeforeDraw() {
+        LotteryRecordMapper recordMapper = mock(LotteryRecordMapper.class);
+        ActivityService activityService = mock(ActivityService.class);
+        LotteryServiceImpl service = new LotteryServiceImpl(
+                null, recordMapper, null, null, activityService, null, null, null, null);
+        Activity activity = new Activity();
+        activity.setId(11L);
+        activity.setType(2);
+        activity.setLotteryDrawn(0);
+        when(activityService.getActivityDetail(11L)).thenReturn(activity);
+        when(recordMapper.cancelPendingRegistration(31L, 11L)).thenReturn(1);
+
+        LotteryEligibilityVO result = service.cancelRegistration(31L, 11L);
+
+        verify(recordMapper).cancelPendingRegistration(31L, 11L);
+        assertFalse(result.getRegistered());
+    }
 
     @Test
     void selectPrizeNormalizesConfiguredRates() {

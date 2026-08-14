@@ -49,6 +49,13 @@
     <button class="btn btn-ghost action-btn" bindtap="onRanking">排行榜</button>
     <button class="btn btn-ghost action-btn" bindtap="onCheckin" wx:if="{{detail.status === 2}}">签到</button>
     <button
+      class="btn btn-ghost action-btn cancel-btn"
+      bindtap="onCancelEnrollment"
+      loading="{{canceling}}"
+      disabled="{{canceling}}"
+      wx:if="{{detail.type === 1 && detail.enrolled && detail.status === 1}}"
+    >取消报名</button>
+    <button
       class="btn btn-primary action-btn flex-1"
       bindtap="onEnroll"
       disabled="{{detail.type === 2 ? (detail.lotteryDrawn !== 1 && !canEnroll) : !canEnroll}}"

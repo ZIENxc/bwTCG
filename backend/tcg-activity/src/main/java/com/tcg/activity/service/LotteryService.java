@@ -35,6 +35,9 @@ public interface LotteryService {
      */
     LotteryEligibilityVO register(Long userId, Long activityId);
 
+    /** 取消尚未开奖的抽选报名。 */
+    LotteryEligibilityVO cancelRegistration(Long userId, Long activityId);
+
     /**
      * 商家统一开奖（从所有报名用户中抽取中奖者）
      *

@@ -33,6 +33,14 @@ function createEnrollment(data) {
   return post('/api/enrollment/create', data);
 }
 
+function getEnrollmentStatus(activityId) {
+  return get('/api/enrollment/status', { activityId });
+}
+
+function cancelEnrollment(activityId) {
+  return post('/api/enrollment/cancel', { activityId });
+}
+
 /**
  * 签到
  * @param {Object} data - { activityId, longitude, latitude }
@@ -55,6 +63,8 @@ module.exports = {
   getActivityList,
   getActivityDetail,
   createEnrollment,
+  getEnrollmentStatus,
+  cancelEnrollment,
   checkin,
   getRanking
 };

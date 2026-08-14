@@ -80,6 +80,14 @@ public class LotteryController {
         return R.ok(lotteryService.register(userId, activityId));
     }
 
+    @PostMapping("/cancel")
+    @Operation(summary = "用户取消抽选报名", description = "开奖前取消当前用户的抽选报名")
+    public R<LotteryEligibilityVO> cancelRegistration(
+            @Parameter(description = "活动ID") @RequestParam Long activityId) {
+        Long userId = UserContext.getUserId();
+        return R.ok(lotteryService.cancelRegistration(userId, activityId));
+    }
+
     /**
      * 查询中奖名单
      *

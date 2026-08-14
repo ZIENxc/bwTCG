@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -34,6 +35,18 @@ public interface LotteryRecordMapper extends BaseMapper<LotteryRecord> {
     int countByUserAndActivityAndType(@Param("userId") Long userId,
                                        @Param("activityId") Long activityId,
                                        @Param("type") Integer type);
+
+    @Update("UPDATE lottery_record SET deleted = 0, enroll_time = NOW(), update_time = NOW() "
+            + "WHERE user_id = #{userId} AND activity_id = #{activityId} "
+            + "AND type = 1 AND status = 0 AND deleted = 1")
+    int restoreCanceledRegistration(@Param("userId") Long userId,
+                                     @Param("activityId") Long activityId);
+
+    @Update("UPDATE lottery_record SET deleted = 1, update_time = NOW() "
+            + "WHERE user_id = #{userId} AND activity_id = #{activityId} "
+            + "AND type = 1 AND status = 0 AND deleted = 0")
+    int cancelPendingRegistration(@Param("userId") Long userId,
+                                   @Param("activityId") Long activityId);
 
     /**
      * 统计活动中指定类型的记录数

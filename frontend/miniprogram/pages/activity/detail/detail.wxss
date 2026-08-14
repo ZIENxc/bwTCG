@@ -97,6 +97,10 @@
   line-height: 80rpx;
 }
 
+.cancel-btn {
+  color: var(--danger, #e36a6a);
+}
+
 .loading-tip {
   min-height: 100vh;
   text-align: center;

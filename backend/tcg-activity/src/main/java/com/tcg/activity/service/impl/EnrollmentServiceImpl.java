@@ -75,13 +75,12 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         }
 
         // 2. 检查是否重复报名
-        Long count = enrollmentMapper.selectCount(
+        Enrollment existing = enrollmentMapper.selectOne(
                 new LambdaQueryWrapper<Enrollment>()
                         .eq(Enrollment::getActivityId, activityId)
                         .eq(Enrollment::getUserId, userId)
-                        .ne(Enrollment::getEnrollmentStatus, 0)
         );
-        if (count > 0) {
+        if (existing != null && !Integer.valueOf(0).equals(existing.getEnrollmentStatus())) {
             throw new BusinessException(ResultCode.ENROLLMENT_ALREADY_EXIST);
         }
 
@@ -114,7 +113,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             }
 
             // 5. 创建报名记录
-            Enrollment enrollment = new Enrollment();
+            Enrollment enrollment = existing == null ? new Enrollment() : existing;
             enrollment.setActivityId(activityId);
             enrollment.setUserId(userId);
             enrollment.setPaymentAmount(activity.getFee());
@@ -133,7 +132,11 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 // 实际实现中需要调用微信支付API
             }
 
-            enrollmentMapper.insert(enrollment);
+            if (existing == null) {
+                enrollmentMapper.insert(enrollment);
+            } else {
+                enrollmentMapper.updateById(enrollment);
+            }
             eventPublisher.publish(DomainEvent.create(DomainEventTypes.ACTIVITY_ENROLLED,
                     "enrollment", enrollment.getId(), Map.of(
                             "enrollmentId", enrollment.getId(),
@@ -162,12 +165,20 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     public void cancelEnrollment(Long activityId, Long userId) {
         log.info("取消报名: activityId={}, userId={}", activityId, userId);
 
+        Activity activity = activityMapper.selectById(activityId);
+        if (activity == null) {
+            throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
+        }
+        if (activity.getStartTime() != null && !LocalDateTime.now().isBefore(activity.getStartTime())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "活动开始后不能取消报名");
+        }
+
         // 查找报名记录
         Enrollment enrollment = enrollmentMapper.selectOne(
                 new LambdaQueryWrapper<Enrollment>()
                         .eq(Enrollment::getActivityId, activityId)
                         .eq(Enrollment::getUserId, userId)
-                        .ne(Enrollment::getEnrollmentStatus, 0)
+                        .eq(Enrollment::getEnrollmentStatus, 1)
         );
 
         if (enrollment == null) {

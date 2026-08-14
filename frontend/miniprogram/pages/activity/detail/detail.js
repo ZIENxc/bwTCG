@@ -16,11 +16,15 @@ Page({
     endText: '',
     feeText: '',
     statusText: '',
-    canEnroll: false
+    canEnroll: false,
+    canceling: false
   },
 
   onLoad(options) {
     this.setData({ id: options.id || '' });
+  },
+
+  onShow() {
     this.loadDetail();
   },
 
@@ -32,8 +36,12 @@ Page({
       return;
     }
     this.setData({ loading: true });
-    activityApi.getActivityDetail(this.data.id).then((res) => {
+    activityApi.getActivityDetail(this.data.id).then(async (res) => {
       const detail = res.data || {};
+      if (detail.type === 1 && app.globalData.userInfo) {
+        const statusRes = await activityApi.getEnrollmentStatus(this.data.id);
+        detail.enrolled = !!(statusRes.data && statusRes.data.enrolled);
+      }
       detail.coverUrl = detail.coverImage;
       detail.location = detail.address;
       this.setData({
@@ -78,6 +86,23 @@ Page({
     }
     wx.navigateTo({
       url: '/pages/activity/enrollment/enrollment?id=' + this.data.id
+    });
+  },
+
+  onCancelEnrollment() {
+    if (this.data.canceling) return;
+    wx.showModal({
+      title: '取消报名',
+      content: '确认取消本次赛事报名吗？',
+      confirmText: '确认取消',
+      success: (modal) => {
+        if (!modal.confirm) return;
+        this.setData({ canceling: true });
+        activityApi.cancelEnrollment(this.data.id).then(() => {
+          util.toast('已取消报名', 'success');
+          this.loadDetail();
+        }).catch(() => {}).finally(() => this.setData({ canceling: false }));
+      }
     });
   },
 
