@@ -1,8 +1,8 @@
 {
   "navigationBarTitleText": "活动详情",
   "enablePullDownRefresh": true,
-  "backgroundColor": "#0d0e12",
-  "backgroundColorTop": "#0d0e12",
-  "backgroundColorBottom": "#0d0e12",
+  "backgroundColor": "#0c0e12",
+  "backgroundColorTop": "#0c0e12",
+  "backgroundColorBottom": "#0c0e12",
   "usingComponents": {}
 }

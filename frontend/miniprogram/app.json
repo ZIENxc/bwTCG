@@ -24,19 +24,19 @@
     "pages/address/edit/edit"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#0d0e12",
+    "navigationBarBackgroundColor": "#0c0e12",
     "navigationBarTextStyle": "white",
     "navigationBarTitleText": "TCG卡牌店",
-    "backgroundColor": "#0d0e12",
-    "backgroundColorTop": "#0d0e12",
-    "backgroundColorBottom": "#0d0e12",
+    "backgroundColor": "#0c0e12",
+    "backgroundColorTop": "#0c0e12",
+    "backgroundColorBottom": "#0c0e12",
     "backgroundTextStyle": "light",
     "enablePullDownRefresh": false
   },
   "tabBar": {
     "custom": true,
     "color": "#8d8e94",
-    "selectedColor": "#f2bd5b",
+    "selectedColor": "#d8ab59",
     "backgroundColor": "#121319",
     "borderStyle": "black",
     "list": [

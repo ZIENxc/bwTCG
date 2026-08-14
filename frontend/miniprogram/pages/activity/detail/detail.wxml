@@ -1,83 +1,100 @@
 <!-- detail.wxml 活动详情 -->
 <view class="page" wx:if="{{detail}}">
-  <!-- 封面 -->
-  <view class="cover-wrap">
-    <image class="cover" src="{{detail.coverUrl || '/images/placeholder.png'}}" mode="aspectFill" />
-    <view class="status-badge">{{statusText}}</view>
-  </view>
-
-  <!-- 基本信息 -->
-  <view class="card">
-    <view class="title">{{detail.title}}</view>
-    <view class="info-row">
-      <text class="label">赛制</text>
-      <text class="value">{{detail.format || '标准赛'}}</text>
-    </view>
-    <view class="info-row">
-      <text class="label">时间</text>
-      <text class="value">{{startText}} ~ {{endText}}</text>
-    </view>
-    <view class="info-row">
-      <text class="label">地点</text>
-      <text class="value">{{detail.location}}</text>
-    </view>
-    <view class="info-row">
-      <text class="label">人数</text>
-      <text class="value">{{detail.enrolledCount || 0}} / {{detail.maxCount || '-'}}</text>
-    </view>
-    <view class="info-row">
-      <text class="label">报名费</text>
-      <text class="value price" wx:if="{{detail.feeCents > 0}}">￥{{feeText}}</text>
-      <text class="value price" wx:else>免费</text>
+  <view class="hero">
+    <image class="cover" src="{{detail.coverUrl || '/images/placeholder.png'}}" mode="aspectFill" bindtap="onPreviewImage" data-url="{{detail.coverUrl}}" />
+    <view class="hero-mask"></view>
+    <view class="hero-topline"></view>
+    <view class="status-badge status-{{statusType}}">{{statusText}}</view>
+    <view class="hero-copy">
+      <text class="hero-kicker">{{detail.type === 2 ? 'LUCKY DRAW' : 'TOURNAMENT'}}</text>
+      <text class="hero-title">{{detail.title}}</text>
     </view>
   </view>
 
-  <!-- 活动介绍 -->
-  <view class="card">
-    <view class="block-title">活动介绍</view>
-    <view class="content">{{detail.description || '暂无介绍'}}</view>
+  <view class="content-wrap">
+    <view class="card overview-card">
+      <view class="fact-grid">
+        <view class="fact-item">
+          <text class="fact-label">类型</text>
+          <text class="fact-value">{{formatText}}</text>
+        </view>
+        <view class="fact-item fact-center">
+          <text class="fact-label">名额</text>
+          <text class="fact-value">{{capacityText}}</text>
+        </view>
+        <view class="fact-item fact-right">
+          <text class="fact-label">报名费</text>
+          <text class="fact-value fact-accent">{{detail.feeCents > 0 ? '￥' + feeText : '免费'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card schedule-card">
+      <view class="section-heading"><text class="heading-mark"></text><text>活动日程</text></view>
+      <view class="schedule-row">
+        <view class="schedule-node node-enroll"></view>
+        <text class="schedule-label">报名开始</text>
+        <text class="schedule-value">{{enrollStartText || '--'}}</text>
+      </view>
+      <view class="schedule-row">
+        <view class="schedule-node"></view>
+        <text class="schedule-label">报名截止</text>
+        <text class="schedule-value">{{enrollEndText || '--'}}</text>
+      </view>
+      <view class="schedule-row schedule-last">
+        <view class="schedule-node node-main"></view>
+        <text class="schedule-label">{{detail.type === 2 ? '开奖时间' : '活动时间'}}</text>
+        <view class="schedule-value schedule-range">
+          <text>{{startText || '--'}}</text>
+          <text wx:if="{{detail.type !== 2}}">{{endText || '--'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card location-card" wx:if="{{detail.type !== 2}}">
+      <view class="location-icon">⌖</view>
+      <view class="location-copy">
+        <text class="location-label">活动地点</text>
+        <text class="location-value">{{detail.location || '地点待公布'}}</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-heading"><text class="heading-mark"></text><text>活动介绍</text></view>
+      <view class="description">{{detail.description || '暂无活动介绍，具体安排请以现场通知为准。'}}</view>
+    </view>
+
+    <view class="card" wx:if="{{detail.rules}}">
+      <view class="section-heading"><text class="heading-mark"></text><text>活动规则</text></view>
+      <view class="description">{{detail.rules}}</view>
+    </view>
   </view>
 
-  <!-- 活动规则 -->
-  <view class="card" wx:if="{{detail.rules}}">
-    <view class="block-title">活动规则</view>
-    <view class="content">{{detail.rules}}</view>
-  </view>
-
-  <!-- 操作区 -->
   <view class="actions safe-bottom">
-    <button class="btn btn-ghost action-btn" bindtap="onRanking">排行榜</button>
-    <button class="btn btn-ghost action-btn" bindtap="onCheckin" wx:if="{{detail.status === 2}}">签到</button>
+    <button class="utility-btn" bindtap="onRanking"><text class="utility-icon">榜</text><text>排行</text></button>
+    <button class="utility-btn" bindtap="onCheckin" wx:if="{{detail.status === 2}}"><text class="utility-icon">签</text><text>签到</text></button>
     <button
-      class="btn btn-ghost action-btn cancel-btn"
+      class="btn btn-ghost cancel-btn"
       bindtap="onCancelEnrollment"
       loading="{{canceling}}"
       disabled="{{canceling}}"
       wx:if="{{detail.type === 1 && detail.enrolled && detail.status === 1}}"
-    >取消报名</button>
-    <button
-      class="btn btn-primary action-btn flex-1"
-      bindtap="onEnroll"
-      disabled="{{detail.type === 2 ? (detail.lotteryDrawn !== 1 && !canEnroll) : !canEnroll}}"
-    >
-      {{detail.type === 2
-        ? (detail.lotteryDrawn === 1 ? '查看开奖结果' : (canEnroll ? '参与抽奖' : '暂不可参与'))
-        : (detail.enrolled ? '已报名' : (canEnroll ? '立即报名' : '不可报名'))}}
+    >{{canceling ? '取消中' : '取消报名'}}</button>
+    <button class="btn btn-primary primary-action" bindtap="onEnroll" disabled="{{primaryDisabled}}">
+      {{primaryActionText}}
     </button>
   </view>
 </view>
 
 <view class="detail-skeleton" wx:elif="{{loading}}">
-  <view class="skeleton-cover skeleton-block"></view>
-  <view class="skeleton-card">
-    <view class="skeleton-line skeleton-title skeleton-block"></view>
-    <view class="skeleton-line skeleton-block"></view>
-    <view class="skeleton-line skeleton-short skeleton-block"></view>
-    <view class="skeleton-line skeleton-block"></view>
-  </view>
-  <view class="skeleton-card skeleton-small-card">
-    <view class="skeleton-line skeleton-short skeleton-block"></view>
-    <view class="skeleton-line skeleton-block"></view>
-  </view>
+  <view class="skeleton skeleton-hero"></view>
+  <view class="skeleton-panel"><view class="skeleton skeleton-title"></view><view class="skeleton skeleton-line"></view><view class="skeleton skeleton-line short"></view></view>
+  <view class="skeleton-panel"><view class="skeleton skeleton-line"></view><view class="skeleton skeleton-line"></view><view class="skeleton skeleton-line short"></view></view>
 </view>
-<view class="loading-tip" wx:else>活动不存在</view>
+
+<view class="error-state" wx:else>
+  <view class="error-card">!</view>
+  <view class="error-title">{{loadError ? '活动加载失败' : '活动不存在'}}</view>
+  <view class="error-desc">{{loadError ? '请检查网络后重新加载' : '该活动可能已被删除或下架'}}</view>
+  <button class="btn btn-ghost retry-btn" bindtap="onRetry" wx:if="{{loadError}}">重新加载</button>
+</view>

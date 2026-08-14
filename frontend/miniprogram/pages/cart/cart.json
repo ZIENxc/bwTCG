@@ -1,6 +1,6 @@
 {
   "navigationBarTitleText": "购物车",
-  "backgroundColor": "#1a1a1a",
+  "backgroundColor": "#0c0e12",
   "usingComponents": {
     "empty": "/components/empty/empty"
   }

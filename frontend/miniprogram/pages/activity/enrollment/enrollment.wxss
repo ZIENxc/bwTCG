@@ -1,11 +1,12 @@
 /* enrollment.wxss 报名确认样式 */
-.page {
-  padding: 20rpx 20rpx 140rpx;
-}
+.page { padding: 26rpx 20rpx 150rpx; }
+.flow-head { display: flex; flex-direction: column; margin: 4rpx 4rpx 28rpx; }
+.flow-kicker { color: var(--accent); font-size: 18rpx; font-weight: 600; letter-spacing: 3rpx; }.flow-title { margin-top: 6rpx; color: var(--text-primary); font-size: 36rpx; font-weight: 700; }.flow-desc { margin-top: 7rpx; color: var(--text-minor); font-size: 23rpx; }
 
 .card {
   background-color: var(--bg-card);
-  border-radius: 16rpx;
+  border: 1rpx solid var(--border-color);
+  border-radius: var(--radius-lg);
   padding: 24rpx;
   margin-bottom: 20rpx;
 }
@@ -19,7 +20,7 @@
 .cover {
   width: 140rpx;
   height: 100rpx;
-  border-radius: 8rpx;
+  border-radius: var(--radius-md);
   background-color: #3a3a3a;
   flex-shrink: 0;
 }
@@ -41,6 +42,7 @@
   font-size: 24rpx;
   color: var(--text-secondary);
 }
+.summary-tag { display: inline-flex; align-self: flex-start; margin-top: 10rpx; padding: 2rpx 10rpx; color: var(--accent); font-size: 19rpx; border: 1rpx solid rgba(216,171,89,.18); border-radius: 999rpx; background: rgba(216,171,89,.07); }
 
 /* 表单 */
 .block-title {
@@ -72,6 +74,7 @@
   font-size: 28rpx;
   color: var(--text-primary);
 }
+.form-input:focus { color: var(--text-primary); }
 
 /* 费用 */
 .fee-row {
@@ -83,7 +86,7 @@
 }
 
 .price {
-  color: var(--accent);
+  color: var(--accent-light);
   font-weight: 600;
 }
 
@@ -97,7 +100,10 @@
   align-items: center;
   justify-content: space-between;
   padding: 16rpx 20rpx;
-  background-color: var(--bg-card);
+  gap: 16rpx;
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+  background: rgba(20,23,29,.96);
+  backdrop-filter: blur(18rpx);
   border-top: 1rpx solid var(--border-color);
 }
 
@@ -114,12 +120,8 @@
 .submit-btn {
   width: 280rpx;
   height: 80rpx;
-  line-height: 80rpx;
 }
-
-.loading-tip {
-  text-align: center;
-  font-size: 26rpx;
-  color: var(--text-minor);
-  padding: 120rpx 0;
-}
+.submit-note { padding: 0 8rpx; color: var(--text-minor); font-size: 21rpx; line-height: 1.55; }
+.loading-view { padding: 30rpx 20rpx; }.loading-card { height: 180rpx; border-radius: var(--radius-lg); }.loading-line { width: 100%; height: 30rpx; margin-top: 26rpx; border-radius: 8rpx; }.loading-line.short { width: 58%; }
+.skeleton { background: linear-gradient(90deg,#1d2128 25%,#282d36 50%,#1d2128 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.load-error { display: flex; min-height: 70vh; align-items: center; justify-content: center; flex-direction: column; }.error-title { color: var(--text-secondary); font-size: 27rpx; }.retry-btn { min-width: 220rpx; height: 72rpx; margin-top: 24rpx; font-size: 25rpx; }

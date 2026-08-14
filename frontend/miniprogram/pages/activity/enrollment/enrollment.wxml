@@ -1,11 +1,17 @@
 <!-- enrollment.wxml 报名确认 -->
 <view class="page" wx:if="{{detail}}">
+  <view class="flow-head">
+    <text class="flow-kicker">REGISTRATION</text>
+    <text class="flow-title">确认报名信息</text>
+    <text class="flow-desc">请核对活动并填写真实联系方式</text>
+  </view>
   <!-- 活动摘要 -->
   <view class="card activity-summary">
     <image class="cover" src="{{detail.coverUrl || '/images/placeholder.png'}}" mode="aspectFill" />
     <view class="summary-info">
       <view class="summary-title ellipsis">{{detail.title}}</view>
       <view class="summary-meta">{{detail.location}}</view>
+      <view class="summary-tag">赛事报名</view>
     </view>
   </view>
 
@@ -43,6 +49,8 @@
     </view>
   </view>
 
+  <view class="submit-note">提交即表示你确认以上报名信息，取消规则以活动说明为准。</view>
+
   <!-- 提交 -->
   <view class="footer safe-bottom">
     <view class="footer-amount">
@@ -51,9 +59,13 @@
       <text class="price" wx:else>免费</text>
     </view>
     <button class="btn btn-primary submit-btn" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
-      确认报名
+      {{submitting ? '提交中' : '确认报名'}}
     </button>
   </view>
 </view>
 
-<view class="loading-tip" wx:else>加载中...</view>
+<view class="loading-view" wx:elif="{{loading}}"><view class="loading-card skeleton"></view><view class="loading-line skeleton"></view><view class="loading-line short skeleton"></view></view>
+<view class="load-error" wx:else>
+  <view class="error-title">{{loadError ? '报名信息加载失败' : '活动不存在'}}</view>
+  <button class="btn btn-ghost retry-btn" bindtap="onRetry" wx:if="{{loadError}}">重新加载</button>
+</view>

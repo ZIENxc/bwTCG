@@ -7,7 +7,7 @@
       data-type="status"
       bindtap="toggleFilter"
     >
-      <text>时间</text>
+      <text>{{filterLabels.status}}</text>
       <text class="arrow">⌄</text>
     </view>
     <view
@@ -15,7 +15,7 @@
       data-type="format"
       bindtap="toggleFilter"
     >
-      <text>赛制</text>
+      <text>{{filterLabels.format}}</text>
       <text class="arrow">⌄</text>
     </view>
     <view
@@ -23,7 +23,7 @@
       data-type="distance"
       bindtap="toggleFilter"
     >
-      <text>距离</text>
+      <text>{{filterLabels.distance}}</text>
       <text class="arrow">⌄</text>
     </view>
   </view>
@@ -38,7 +38,7 @@
         data-type="status"
         data-value="{{item.value}}"
         bindtap="onFilterSelect"
-      >{{item.label}}</view>
+      ><text>{{item.label}}</text><text class="panel-check" wx:if="{{filters.status === item.value}}">✓</text></view>
     </block>
     <block wx:if="{{activeFilter === 'format'}}">
       <view
@@ -48,7 +48,7 @@
         data-type="format"
         data-value="{{item.value}}"
         bindtap="onFilterSelect"
-      >{{item.label}}</view>
+      ><text>{{item.label}}</text><text class="panel-check" wx:if="{{filters.format === item.value}}">✓</text></view>
     </block>
     <block wx:if="{{activeFilter === 'distance'}}">
       <view
@@ -58,7 +58,7 @@
         data-type="distance"
         data-value="{{item.value}}"
         bindtap="onFilterSelect"
-      >{{item.label}}</view>
+      ><text>{{item.label}}</text><text class="panel-check" wx:if="{{filters.distance === item.value}}">✓</text></view>
     </block>
   </view>
 
@@ -67,13 +67,29 @@
 
   <!-- 列表 -->
   <view class="list">
+    <view class="list-heading" wx:if="{{list.length > 0}}">
+      <text class="list-title">活动日程</text>
+      <text class="list-count">已加载 {{list.length}} 场</text>
+    </view>
     <block wx:if="{{list.length > 0}}">
       <activity-card wx:for="{{list}}" wx:key="id" item="{{item}}"></activity-card>
     </block>
-    <empty wx:elif="{{!loading}}" text="暂无活动"></empty>
+    <view class="error-state" wx:elif="{{loadError && !loading}}">
+      <view class="error-card-mark">!</view>
+      <view class="error-title">活动加载失败</view>
+      <view class="error-desc">请检查网络后重新加载</view>
+      <button class="btn btn-ghost retry-btn" bindtap="onRetry">重新加载</button>
+    </view>
+    <empty wx:elif="{{!loading}}" text="暂无符合条件的活动"></empty>
   </view>
 
   <!-- 加载状态 -->
-  <view class="loading-tip" wx:if="{{loading}}">加载中...</view>
+  <view class="list-skeleton" wx:if="{{loading && list.length === 0}}">
+    <view class="skeleton-card" wx:for="{{skeletonItems}}" wx:key="*this">
+      <view class="skeleton skeleton-cover"></view>
+      <view class="skeleton-copy"><view class="skeleton line-long"></view><view class="skeleton line-mid"></view><view class="skeleton line-short"></view></view>
+    </view>
+  </view>
+  <view class="loading-tip" wx:elif="{{loading}}"><text class="loading-dot"></text> 正在加载更多</view>
   <view class="loading-tip" wx:elif="{{list.length > 0 && !hasMore}}">没有更多了</view>
 </view>

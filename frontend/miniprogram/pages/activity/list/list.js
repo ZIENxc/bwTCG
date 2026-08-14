@@ -15,6 +15,7 @@ Page({
     page: 1,
     hasMore: true,
     loading: false,
+    loadError: false,
     // 筛选项
     filters: {
       status: '',     // 时间/状态筛选
@@ -41,7 +42,13 @@ Page({
       { value: '100', label: '100km内' }
     ],
     // 当前展开的筛选类型
-    activeFilter: ''
+    activeFilter: '',
+    skeletonItems: [1, 2, 3],
+    filterLabels: {
+      status: '状态',
+      format: '赛制',
+      distance: '距离'
+    }
   },
 
   onLoad() {
@@ -71,14 +78,14 @@ Page({
       return;
     }
     const page = reset ? 1 : this.data.page;
-    this.setData({ loading: true });
+    this.setData({ loading: true, loadError: false });
 
     const params = Object.assign({
       page: page,
       size: PAGE_SIZE
     }, this.data.filters);
 
-    activityApi.getActivityList(params).then((res) => {
+    return activityApi.getActivityList(params).then((res) => {
       const data = res.data || {};
       const records = data.records || data.list || [];
       const newList = records.map((item) => {
@@ -99,7 +106,9 @@ Page({
         page: page + 1,
         hasMore: newList.length >= PAGE_SIZE
       });
-    }).catch(() => {}).finally(() => {
+    }).catch(() => {
+      this.setData({ loadError: true });
+    }).finally(() => {
       this.setData({ loading: false });
     });
   },
@@ -120,9 +129,15 @@ Page({
   onFilterSelect(e) {
     const { type, value } = e.currentTarget.dataset;
     const filters = Object.assign({}, this.data.filters);
+    const filterLabels = Object.assign({}, this.data.filterLabels);
     filters[type] = value;
+    const options = this.data[type + 'Options'] || [];
+    const selected = options.find((item) => String(item.value) === String(value));
+    const defaults = { status: '状态', format: '赛制', distance: '距离' };
+    filterLabels[type] = value && selected ? selected.label : defaults[type];
     this.setData({
       filters: filters,
+      filterLabels: filterLabels,
       activeFilter: ''
     });
     this.loadList(true);
@@ -140,8 +155,8 @@ Page({
    * 状态类型
    */
   getStatusType(status) {
-    const map = { 0: 'default', 1: 'default', 2: 'default', 3: 'ended' };
-    return map[status] || 'default';
+    const map = { 0: 'canceled', 1: 'enrolling', 2: 'ongoing', 3: 'ended' };
+    return map[status] || 'enrolling';
   },
 
   /**
@@ -157,7 +172,15 @@ Page({
    * 下拉刷新
    */
   onPullDownRefresh() {
+    const request = this.loadList(true);
+    if (request && typeof request.finally === 'function') {
+      request.finally(() => wx.stopPullDownRefresh());
+    } else {
+      wx.stopPullDownRefresh();
+    }
+  },
+
+  onRetry() {
     this.loadList(true);
-    wx.stopPullDownRefresh();
   }
 });

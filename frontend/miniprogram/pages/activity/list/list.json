@@ -1,7 +1,7 @@
 {
   "navigationBarTitleText": "活动列表",
   "enablePullDownRefresh": true,
-  "backgroundColor": "#1a1a1a",
+  "backgroundColor": "#0c0e12",
   "usingComponents": {
     "activity-card": "/components/activity-card/activity-card",
     "empty": "/components/empty/empty"

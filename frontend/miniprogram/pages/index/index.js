@@ -25,6 +25,7 @@ Page({
     productPage: 1,
     productHasMore: true,
     productLoading: false,
+    homeError: false,
     // 快速入口
     quickEntries: [
       { icon: '/images/icons/feature-event.png', tone: 'gold', text: '赛事活动', path: '/pages/activity/list/list' },
@@ -73,7 +74,7 @@ Page({
    * 加载首页数据：活动 + 商品
    */
   loadHomeData() {
-    this.setData({ loading: true, productLoading: true });
+    this.setData({ loading: true, productLoading: true, homeError: false });
     return Promise.all([
       activityApi.getActivityList({ page: 1, size: 10, type: 2, activeOnly: true }),
       productApi.getProductList({ page: 1, size: PRODUCT_PAGE_SIZE })
@@ -87,7 +88,7 @@ Page({
         productHasMore: this.hasMoreProducts(prodRes.data, productList.length)
       });
     }).catch(() => {
-      // 错误已在 request 层提示
+      this.setData({ homeError: true });
     }).finally(() => {
       this.setData({ loading: false, productLoading: false });
     });
@@ -139,11 +140,11 @@ Page({
         statusType: this.getStatusType(item.status),
         activityStartTimeText: util.formatTime(
           item.enrollStartTime || item.startTime,
-          'YYYY-MM-DD HH:mm'
+          'MM-DD HH:mm'
         ),
         activityEndTimeText: util.formatTime(
           item.enrollEndTime || item.drawTime || item.endTime,
-          'YYYY-MM-DD HH:mm'
+          'MM-DD HH:mm'
         ),
         formatText: '抽选活动'
       });
@@ -174,8 +175,8 @@ Page({
    * 活动状态类型（用于样式）
    */
   getStatusType(status) {
-    const map = { 0: 'default', 1: 'default', 2: 'default', 3: 'ended' };
-    return map[status] || 'default';
+    const map = { 0: 'canceled', 1: 'enrolling', 2: 'ongoing', 3: 'ended' };
+    return map[status] || 'enrolling';
   },
 
   /**
@@ -218,6 +219,10 @@ Page({
 
   openActivity(e) {
     wx.navigateTo({ url: '/pages/activity/detail/detail?id=' + e.currentTarget.dataset.id });
+  },
+
+  onRetryHome() {
+    this.loadHomeData();
   },
 
   onReachBottom() {

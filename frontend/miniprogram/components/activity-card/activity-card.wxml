@@ -14,24 +14,24 @@
   </view>
   <view class="info">
     <view class="title-row">
-      <view class="title ellipsis">{{item.title}}</view>
+      <view class="title ellipsis-2">{{item.title}}</view>
       <text class="format-tag">{{item.formatText}}</text>
     </view>
     <view class="meta meta-time">
-      <text class="meta-icon">时</text>
+      <text class="meta-label">时间</text>
       <view class="time-range">
         <view class="time-row">
-          <view class="time-label"><text>开始</text></view>
+          <text class="time-label">开始</text>
           <text class="time-value">{{startTimeText || '--'}}</text>
         </view>
         <view class="time-row">
-          <view class="time-label"><text>截</text><text class="deadline-glyph-adjust">止</text></view>
+          <text class="time-label">截止</text>
           <text class="time-value">{{endTimeText || '--'}}</text>
         </view>
       </view>
     </view>
     <view class="meta">
-      <text class="meta-icon">地</text><text class="meta-item ellipsis">{{item.location || '地点待公布'}}</text>
+      <text class="meta-label">地点</text><text class="meta-item ellipsis">{{item.location || '地点待公布'}}</text>
     </view>
     <view class="footer">
       <view class="price" wx:if="{{item.feeCents > 0}}">
@@ -39,8 +39,8 @@
         <text class="price-value">{{item.feeText}}</text>
       </view>
       <view class="price free" wx:else>免费</view>
-      <view class="distance" wx:if="{{item.distance !== null && item.distance !== undefined}}">距你 {{distanceText}} <text class="card-arrow">›</text></view>
-      <view class="distance" wx:else>查看详情 <text class="card-arrow">›</text></view>
+      <view class="card-cta" wx:if="{{item.distance !== null && item.distance !== undefined}}">距你 {{distanceText}} <text class="card-arrow">›</text></view>
+      <view class="card-cta" wx:else>查看详情 <text class="card-arrow">›</text></view>
     </view>
   </view>
 </view>

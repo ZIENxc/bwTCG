@@ -1,9 +1,10 @@
 /* activity-card.wxss 活动卡片样式 */
 .activity-card {
   display: flex;
-  background: linear-gradient(145deg, var(--bg-card), var(--bg-elevated));
+  position: relative;
+  background: var(--bg-card);
   border: 1rpx solid var(--border-color);
-  border-radius: 24rpx;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   margin-bottom: 24rpx;
   box-shadow: var(--shadow-card);
@@ -20,10 +21,22 @@
   opacity: 0.9;
 }
 
+.activity-card::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: 20rpx;
+  bottom: 20rpx;
+  left: 0;
+  width: 3rpx;
+  border-radius: 0 4rpx 4rpx 0;
+  background: rgba(216, 171, 89, 0.58);
+}
+
 .cover-wrap {
   position: relative;
-  width: 230rpx;
-  height: 260rpx;
+  width: 214rpx;
+  height: 276rpx;
   flex-shrink: 0;
 }
 
@@ -48,7 +61,7 @@
   justify-content: center;
   width: 82rpx;
   height: 116rpx;
-  border: 2rpx solid rgba(242, 189, 91, 0.5);
+  border: 2rpx solid rgba(216, 171, 89, 0.4);
   border-radius: 10rpx;
   transform: rotate(-8deg);
   color: var(--accent);
@@ -62,8 +75,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 70rpx;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.36));
+  height: 100%;
+  background: linear-gradient(90deg, transparent 62%, rgba(12, 14, 18, 0.25));
 }
 
 .status-tag {
@@ -75,24 +88,24 @@
   font-size: 22rpx;
   font-weight: 600;
   letter-spacing: 0.3rpx;
-  color: #1a1a1a;
-  background: linear-gradient(135deg, var(--accent-light), var(--accent));
-  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.2);
+  color: var(--success);
+  background: rgba(14, 18, 20, 0.88);
+  border: 1rpx solid rgba(99, 198, 149, 0.3);
+  backdrop-filter: blur(8rpx);
 }
 
 .status-tag.status-ended {
-  background-color: var(--text-minor);
+  background: rgba(18, 20, 24, 0.88);
   color: var(--text-secondary);
+  border-color: rgba(181, 180, 176, 0.25);
 }
 
-.status-tag.status-full {
-  background-color: var(--danger);
-  color: #fff;
-}
+.status-tag.status-ongoing { color: var(--info); border-color: rgba(120, 174, 232, 0.3); }
+.status-tag.status-canceled, .status-tag.status-full { color: var(--danger); border-color: rgba(238, 116, 116, 0.3); }
 
 .info {
   flex: 1;
-  padding: 22rpx 22rpx 20rpx;
+  padding: 20rpx 20rpx 18rpx;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -102,28 +115,30 @@
 .title {
   flex: 1;
   min-width: 0;
-  font-size: 30rpx;
+  font-size: 29rpx;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .title-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10rpx;
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
-  font-size: 24rpx;
+  align-items: flex-start;
+  font-size: 22rpx;
   color: var(--text-secondary);
   margin-top: 10rpx;
   min-width: 0;
 }
 
 .meta-item {
-  margin-right: 12rpx;
+  flex: 1;
+  margin-right: 8rpx;
   min-width: 0;
 }
 
@@ -139,7 +154,7 @@
   gap: 4rpx;
   min-width: 0;
   color: #d5d7de;
-  font-size: 22rpx;
+  font-size: 21rpx;
   font-weight: 500;
   line-height: 1.45;
 }
@@ -152,15 +167,14 @@
 }
 
 .time-label {
-  display: flex;
+  display: block;
   flex-shrink: 0;
   align-items: center;
-  width: 58rpx;
-  height: 32rpx;
-  margin-right: 6rpx;
-  color: var(--accent);
-  font-size: 22rpx;
-  font-weight: 600;
+  width: 52rpx;
+  margin-right: 8rpx;
+  color: var(--text-minor);
+  font-size: 20rpx;
+  font-weight: 400;
   line-height: 32rpx;
 }
 
@@ -168,33 +182,26 @@
   display: block;
   min-width: 0;
   color: #d5d7de;
-  font-size: 22rpx;
+  font-size: 21rpx;
   font-weight: 500;
   line-height: 32rpx;
 }
 
-.deadline-glyph-adjust {
-  display: inline-block;
-  transform: translateY(2rpx);
-}
-
-.meta-icon {
-  width: 30rpx;
-  height: 30rpx;
-  margin-right: 8rpx;
-  border-radius: 8rpx;
-  text-align: center;
-  line-height: 30rpx;
-  font-size: 18rpx;
-  color: var(--accent);
-  background: rgba(242, 189, 91, 0.1);
+.meta-label {
+  flex-shrink: 0;
+  width: 50rpx;
+  margin-right: 10rpx;
+  color: var(--text-minor);
+  font-size: 20rpx;
+  line-height: 32rpx;
 }
 
 .format-tag {
   flex-shrink: 0;
   padding: 1rpx 10rpx;
-  color: var(--text-secondary);
-  background: var(--bg-soft);
+  color: var(--accent-light);
+  background: rgba(216, 171, 89, 0.08);
+  border: 1rpx solid rgba(216, 171, 89, 0.15);
   border-radius: 999rpx;
   font-size: 20rpx;
 }
@@ -223,9 +230,9 @@
   font-size: 32rpx;
 }
 
-.distance {
+.card-cta {
   font-size: 22rpx;
-  color: var(--text-minor);
+  color: var(--text-secondary);
 }
 
 .card-arrow { color: var(--accent); font-size: 30rpx; vertical-align: -2rpx; }

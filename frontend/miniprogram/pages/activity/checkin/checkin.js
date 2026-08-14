@@ -16,7 +16,10 @@ Page({
     // 签到状态：0未签到 1已签到
     checkinStatus: 0,
     submitting: false,
-    locationText: ''
+    locationText: '',
+    checkInPoints: 0,
+    loading: true,
+    loadError: false
   },
 
   onLoad(options) {
@@ -34,15 +37,22 @@ Page({
    */
   loadCheckinInfo() {
     if (!this.data.activityId) {
+      this.setData({ loading: false, loadError: true });
       return;
     }
-    activityApi.getActivityDetail(this.data.activityId).then((res) => {
+    this.setData({ loading: true, loadError: false });
+    return activityApi.getActivityDetail(this.data.activityId).then((res) => {
       const data = res.data || {};
       this.setData({
         qrCodeUrl: data.qrCodeUrl || '',
-        checkinStatus: data.checkinStatus || 0
+        checkinStatus: data.checkinStatus || 0,
+        checkInPoints: Number(data.checkInPoints || 0)
       });
-    }).catch(() => {});
+    }).catch(() => {
+      this.setData({ loadError: true });
+    }).finally(() => {
+      this.setData({ loading: false });
+    });
   },
 
   /**
@@ -77,8 +87,19 @@ Page({
           this.setData({ submitting: false });
         });
       },
-      fail: () => {
-        util.toast('请授权位置信息以完成签到');
+      fail: (error) => {
+        if (error && String(error.errMsg).indexOf('auth deny') > -1) {
+          wx.showModal({
+            title: '需要位置权限',
+            content: '现场签到需要获取当前位置，请在设置中允许使用位置信息。',
+            confirmText: '去设置',
+            success: (result) => {
+              if (result.confirm) wx.openSetting();
+            }
+          });
+        } else {
+          util.toast('定位失败，请到开阔处重试');
+        }
         this.setData({ submitting: false });
       }
     });
@@ -96,5 +117,9 @@ Page({
       success: () => util.toast('已保存', 'success'),
       fail: () => util.toast('保存失败')
     });
+  },
+
+  onRetry() {
+    this.loadCheckinInfo();
   }
 });

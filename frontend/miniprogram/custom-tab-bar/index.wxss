@@ -51,10 +51,10 @@
 }
 
 .tab-item.active .active-mark {
-  background-color: #f2bd5b;
+  background-color: #d8ab59;
 }
 
 .tab-item.active .tab-text {
-  color: #f2bd5b;
+  color: #d8ab59;
   font-weight: 600;
 }

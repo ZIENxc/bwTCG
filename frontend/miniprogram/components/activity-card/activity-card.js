@@ -29,11 +29,11 @@ Component({
       this.setData({
         startTimeText: util.formatTime(
           item.enrollStartTime || item.startTime,
-          'YYYY-MM-DD HH:mm'
+          'MM-DD HH:mm'
         ),
         endTimeText: util.formatTime(
           item.enrollEndTime || item.drawTime || item.endTime,
-          'YYYY-MM-DD HH:mm'
+          'MM-DD HH:mm'
         ),
         distanceText: util.formatDistance(item.distance)
       });

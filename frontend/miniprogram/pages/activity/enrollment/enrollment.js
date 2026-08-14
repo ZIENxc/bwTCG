@@ -16,7 +16,9 @@ Page({
       phone: ''
     },
     feeText: '0.00',
-    submitting: false
+    submitting: false,
+    loading: true,
+    loadError: false
   },
 
   onLoad(options) {
@@ -29,9 +31,11 @@ Page({
    */
   loadDetail() {
     if (!this.data.activityId) {
+      this.setData({ loading: false, loadError: true });
       return;
     }
-    activityApi.getActivityDetail(this.data.activityId).then((res) => {
+    this.setData({ loading: true, loadError: false });
+    return activityApi.getActivityDetail(this.data.activityId).then((res) => {
       const detail = res.data || {};
       detail.coverUrl = detail.coverImage;
       detail.location = detail.address;
@@ -40,7 +44,11 @@ Page({
         feeText: detail.feeCents ? util.formatPrice(detail.feeCents) : '0.00',
         'form.realName': (app.globalData.userInfo && app.globalData.userInfo.nickname) || ''
       });
-    }).catch(() => {});
+    }).catch(() => {
+      this.setData({ loadError: true });
+    }).finally(() => {
+      this.setData({ loading: false });
+    });
   },
 
   /**
@@ -62,7 +70,7 @@ Page({
    */
   onSubmit() {
     const { realName, phone } = this.data.form;
-    if (!realName) {
+    if (!realName || !realName.trim()) {
       util.toast('请输入姓名');
       return;
     }
@@ -77,7 +85,7 @@ Page({
 
     const payload = {
       activityId: this.data.activityId,
-      realName: realName,
+      realName: realName.trim(),
       phone: phone
     };
 
@@ -113,5 +121,9 @@ Page({
         util.toast('支付已取消');
       }
     });
+  },
+
+  onRetry() {
+    this.loadDetail();
   }
 });

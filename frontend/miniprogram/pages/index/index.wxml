@@ -21,6 +21,11 @@
     <view class="banner-counter">{{currentBanner + 1}} / {{bannerList.length}}</view>
   </view>
 
+  <view class="home-error" wx:if="{{homeError}}">
+    <view><text class="home-error-title">内容加载失败</text><text class="home-error-desc">网络恢复后可重新获取首页内容</text></view>
+    <button class="home-retry" bindtap="onRetryHome">重试</button>
+  </view>
+
   <!-- 快速入口 -->
   <view class="quick-grid">
     <view
@@ -54,15 +59,15 @@
             <text class="lottery-title ellipsis">{{item.title}}</text>
             <view class="lottery-time">
               <view class="lottery-time-row">
-                <view class="lottery-time-label"><text>开始</text></view>
+                <text class="lottery-time-label">开始</text>
                 <text class="lottery-time-value">{{item.activityStartTimeText || '--'}}</text>
               </view>
               <view class="lottery-time-row">
-                <view class="lottery-time-label"><text>截</text><text class="deadline-glyph-adjust">止</text></view>
+                <text class="lottery-time-label">截止</text>
                 <text class="lottery-time-value">{{item.activityEndTimeText || '--'}}</text>
               </view>
             </view>
-            <view class="lottery-footer"><text class="lottery-status">{{item.statusText}}</text><text>查看详情 ›</text></view>
+            <view class="lottery-footer"><text class="lottery-status status-{{item.statusType}}">{{item.statusText}}</text><text class="lottery-link">查看详情 ›</text></view>
           </view>
         </view>
       </view>

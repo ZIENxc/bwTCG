@@ -1,6 +1,6 @@
 {
   "navigationBarTitleText": "订单详情",
   "enablePullDownRefresh": true,
-  "backgroundColor": "#1a1a1a",
+  "backgroundColor": "#0c0e12",
   "usingComponents": {}
 }
