@@ -4,17 +4,22 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.tcg.activity.mapper.ActivityMapper;
 import com.tcg.activity.mapper.CheckInMapper;
 import com.tcg.activity.mapper.EnrollmentMapper;
+import com.tcg.activity.mapper.PointsRecordMapper;
 import com.tcg.activity.service.CheckInService;
 import com.tcg.common.constant.CommonConstants;
 import com.tcg.common.entity.Activity;
 import com.tcg.common.entity.CheckIn;
 import com.tcg.common.entity.Enrollment;
+import com.tcg.common.entity.PointsRecord;
+import com.tcg.common.entity.User;
+import com.tcg.common.enums.PointsSourceType;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.messaging.DomainEvent;
 import com.tcg.common.messaging.DomainEventPublisher;
 import com.tcg.common.messaging.DomainEventTypes;
 import com.tcg.common.result.ResultCode;
 import com.tcg.common.util.LocationUtil;
+import com.tcg.user.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -38,6 +43,8 @@ public class CheckInServiceImpl implements CheckInService {
     private final CheckInMapper checkInMapper;
     private final EnrollmentMapper enrollmentMapper;
     private final ActivityMapper activityMapper;
+    private final PointsRecordMapper pointsRecordMapper;
+    private final UserMapper userMapper;
     private final DomainEventPublisher eventPublisher;
 
     /**
@@ -112,6 +119,8 @@ public class CheckInServiceImpl implements CheckInService {
         enrollment.setEnrollmentStatus(2);
         enrollmentMapper.updateById(enrollment);
 
+        grantCheckInPoints(activity, checkIn);
+
         publishCheckInEvent(checkIn);
 
         log.info("扫码签到成功: checkInId={}, distance={}米", checkIn.getId(), distance);
@@ -176,6 +185,8 @@ public class CheckInServiceImpl implements CheckInService {
         enrollment.setEnrollmentStatus(2);
         enrollmentMapper.updateById(enrollment);
 
+        grantCheckInPoints(activity, checkIn);
+
         publishCheckInEvent(checkIn);
 
         log.info("手动签到成功: checkInId={}, distance={}米", checkIn.getId(), distance);
@@ -203,5 +214,26 @@ public class CheckInServiceImpl implements CheckInService {
                         "activityId", checkIn.getActivityId(),
                         "userId", checkIn.getUserId(),
                         "checkInType", checkIn.getCheckinType())));
+    }
+
+    private void grantCheckInPoints(Activity activity, CheckIn checkIn) {
+        Integer points = activity.getCheckInPoints();
+        if (points == null || points <= 0) {
+            return;
+        }
+
+        if (userMapper.incrementPoints(checkIn.getUserId(), points) != 1) {
+            throw new BusinessException(ResultCode.USER_NOT_EXIST);
+        }
+        User user = userMapper.selectById(checkIn.getUserId());
+
+        PointsRecord record = new PointsRecord();
+        record.setUserId(checkIn.getUserId());
+        record.setPoints(points);
+        record.setSourceType(PointsSourceType.CHECK_IN.getCode());
+        record.setSourceId(checkIn.getId());
+        record.setDescription("签到成功:" + activity.getTitle());
+        record.setBalanceAfter(user.getAvailablePoints());
+        pointsRecordMapper.insert(record);
     }
 }

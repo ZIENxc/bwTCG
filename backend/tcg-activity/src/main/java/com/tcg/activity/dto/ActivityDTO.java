@@ -19,5 +19,6 @@ public class ActivityDTO {
     private Long drawTime;
     private Integer maxParticipants;
     private BigDecimal fee;
+    private Integer checkInPoints;
     private Integer requiredMatchCount;
 }

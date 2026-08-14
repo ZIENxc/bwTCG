@@ -84,6 +84,11 @@
           <span class="form-tip">0 表示免费</span>
         </el-form-item>
 
+        <el-form-item v-if="form.type === 1" label="签到积分" prop="checkInPoints">
+          <el-input-number v-model="form.checkInPoints" :min="0" :max="100000" :precision="0" />
+          <span class="form-tip">报名用户线下签到成功后获得，0 表示不奖励积分</span>
+        </el-form-item>
+
         <el-form-item label="活动描述">
           <el-input v-model="form.description" type="textarea" :rows="5" placeholder="活动详情说明" />
         </el-form-item>
@@ -150,6 +155,7 @@ const form = reactive<{
   drawTime: Date | null
   maxParticipants: number
   feeYuan: number
+  checkInPoints: number
   description: string
   requiredMatchCount: number
 }>({
@@ -162,6 +168,7 @@ const form = reactive<{
   drawTime: defaultSchedule.drawTime,
   maxParticipants: 0,
   feeYuan: 0,
+  checkInPoints: 0,
   description: '',
   requiredMatchCount: 0
 })
@@ -171,7 +178,8 @@ const baseRules: FormRules = {
   type: [{ required: true, message: '请选择活动类型', trigger: 'change' }],
   title: [{ required: true, message: '请输入活动名称', trigger: 'blur' }],
   enrollRange: [{ required: true, message: '请选择报名时间', trigger: 'change' }],
-  feeYuan: [{ required: true, message: '请输入报名费用', trigger: 'blur' }]
+  feeYuan: [{ required: true, message: '请输入报名费用', trigger: 'blur' }],
+  checkInPoints: [{ required: true, message: '请输入签到积分', trigger: 'blur' }]
 }
 
 // 赛事活动规则 + 地点 + 活动时间
@@ -243,6 +251,7 @@ async function loadDetail(): Promise<void> {
   }
   form.maxParticipants = data.maxParticipants || 0
   form.feeYuan = data.fee / 100
+  form.checkInPoints = data.checkInPoints || 0
   form.description = data.description || ''
   form.requiredMatchCount = data.requiredMatchCount || 0
 }
@@ -263,6 +272,7 @@ async function handleSubmit(): Promise<void> {
         enrollEndTime: form.enrollRange![1].getTime(),
         maxParticipants: form.maxParticipants,
         fee: yuanToFen(form.feeYuan),
+        checkInPoints: isLottery.value ? 0 : form.checkInPoints,
         description: form.description,
         requiredMatchCount: form.requiredMatchCount
       }

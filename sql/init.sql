@@ -94,6 +94,7 @@ CREATE TABLE `activity` (
     `max_participants` INT          NOT NULL DEFAULT 0       COMMENT '最大参与人数(0-不限)',
     `current_participants` INT      NOT NULL DEFAULT 0       COMMENT '当前报名人数',
     `fee`           DECIMAL(10, 2)  NOT NULL DEFAULT 0.00    COMMENT '报名费(0表示免费活动)',
+    `check_in_points` INT           NOT NULL DEFAULT 0       COMMENT '用户签到成功后获得的积分',
     `prize_info`    TEXT            DEFAULT NULL             COMMENT '奖品信息',
     `required_match_count` INT      NOT NULL DEFAULT 0       COMMENT '抽奖所需最低比赛场次(0表示不限制)',
     `lottery_drawn`        TINYINT  NOT NULL DEFAULT 0       COMMENT '是否已开奖(0-未开奖,1-已开奖)',

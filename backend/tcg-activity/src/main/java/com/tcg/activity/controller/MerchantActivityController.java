@@ -100,6 +100,7 @@ public class MerchantActivityController {
     @Operation(summary = "创建活动", description = "商家创建新活动")
     public R<ActivityVO> createActivity(@RequestBody ActivityDTO request) {
         Long merchantId = UserContext.getUserId();
+        validateCheckInPoints(request);
         Activity activity = toActivity(request);
         activity.setMerchantId(merchantId);
         activity.setCurrentParticipants(0);
@@ -140,6 +141,7 @@ public class MerchantActivityController {
             @Parameter(description = "活动ID") @PathVariable Long id,
             @RequestBody ActivityDTO request) {
         log.info("更新活动: id={}", id);
+        validateCheckInPoints(request);
         Activity activity = toActivity(request);
         activity.setId(id);
         activityMapper.updateById(activity);
@@ -160,8 +162,22 @@ public class MerchantActivityController {
         activity.setDrawTime(toDateTime(request.getDrawTime()));
         activity.setMaxParticipants(request.getMaxParticipants());
         activity.setFee(request.getFee());
+        activity.setCheckInPoints(Integer.valueOf(1).equals(request.getType())
+                ? defaultZero(request.getCheckInPoints()) : 0);
         activity.setRequiredMatchCount(request.getRequiredMatchCount());
         return activity;
+    }
+
+    private void validateCheckInPoints(ActivityDTO request) {
+        Integer points = request.getCheckInPoints();
+        if (Integer.valueOf(1).equals(request.getType())
+                && points != null && (points < 0 || points > 100000)) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "签到积分必须在0到100000之间");
+        }
+    }
+
+    private int defaultZero(Integer value) {
+        return value == null ? 0 : value;
     }
 
     private LocalDateTime toDateTime(Long timestamp) {

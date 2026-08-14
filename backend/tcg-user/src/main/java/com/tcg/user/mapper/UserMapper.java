@@ -3,6 +3,8 @@ package com.tcg.user.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.tcg.common.entity.User;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Update;
 
 /**
  * 用户数据访问接口
@@ -14,4 +16,9 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface UserMapper extends BaseMapper<User> {
 
+    /** 原子增加用户的累计积分和可用积分。 */
+    @Update("UPDATE user SET total_points = total_points + #{points}, "
+            + "available_points = available_points + #{points} "
+            + "WHERE id = #{userId} AND deleted = 0")
+    int incrementPoints(@Param("userId") Long userId, @Param("points") Integer points);
 }

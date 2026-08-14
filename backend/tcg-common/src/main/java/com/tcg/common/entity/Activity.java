@@ -107,6 +107,10 @@ public class Activity extends BaseEntity {
     @TableField("fee")
     private BigDecimal fee;
 
+    /** 用户成功签到后获得的积分。 */
+    @TableField("check_in_points")
+    private Integer checkInPoints;
+
     /**
      * 奖品信息
      */

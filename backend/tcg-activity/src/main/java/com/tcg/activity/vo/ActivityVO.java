@@ -26,6 +26,7 @@ public class ActivityVO {
     private Integer maxParticipants;
     private Integer currentParticipants;
     private BigDecimal fee;
+    private Integer checkInPoints;
     private Integer requiredMatchCount;
     private Integer lotteryDrawn;
     private Long drawTime;
@@ -47,6 +48,7 @@ public class ActivityVO {
         vo.setMaxParticipants(activity.getMaxParticipants());
         vo.setCurrentParticipants(activity.getCurrentParticipants());
         vo.setFee(activity.getFee());
+        vo.setCheckInPoints(activity.getCheckInPoints());
         vo.setRequiredMatchCount(activity.getRequiredMatchCount());
         vo.setLotteryDrawn(activity.getLotteryDrawn());
         vo.setDrawTime(toMillis(activity.getDrawTime()));
