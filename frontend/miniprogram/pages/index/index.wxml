@@ -52,8 +52,17 @@
           <image class="lottery-cover" wx:else src="/images/placeholder.png" mode="aspectFill" />
           <view class="lottery-info">
             <text class="lottery-title ellipsis">{{item.title}}</text>
-            <text class="lottery-time">截止 {{item.activityTimeText}}</text>
-            <view class="lottery-footer"><text>{{item.statusText}}</text><text>查看详情 ›</text></view>
+            <view class="lottery-time">
+              <view class="lottery-time-row">
+                <view class="lottery-time-label"><text>开始</text></view>
+                <text class="lottery-time-value">{{item.activityStartTimeText || '--'}}</text>
+              </view>
+              <view class="lottery-time-row">
+                <view class="lottery-time-label"><text>截</text><text class="deadline-glyph-adjust">止</text></view>
+                <text class="lottery-time-value">{{item.activityEndTimeText || '--'}}</text>
+              </view>
+            </view>
+            <view class="lottery-footer"><text class="lottery-status">{{item.statusText}}</text><text>查看详情 ›</text></view>
           </view>
         </view>
       </view>

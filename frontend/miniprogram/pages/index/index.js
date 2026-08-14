@@ -137,7 +137,14 @@ Page({
         feeText: item.fee ? util.formatPrice(item.fee) : '0.00',
         statusText: this.getStatusText(item.status),
         statusType: this.getStatusType(item.status),
-        activityTimeText: util.formatTime(item.drawTime || item.endTime, 'MM-DD HH:mm'),
+        activityStartTimeText: util.formatTime(
+          item.enrollStartTime || item.startTime,
+          'YYYY-MM-DD HH:mm'
+        ),
+        activityEndTimeText: util.formatTime(
+          item.enrollEndTime || item.drawTime || item.endTime,
+          'YYYY-MM-DD HH:mm'
+        ),
         formatText: '抽选活动'
       });
     });

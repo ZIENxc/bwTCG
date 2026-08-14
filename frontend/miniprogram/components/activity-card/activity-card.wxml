@@ -13,10 +13,22 @@
     <view class="status-tag status-{{item.statusType}}">{{item.statusText}}</view>
   </view>
   <view class="info">
-    <view class="title ellipsis">{{item.title}}</view>
-    <view class="meta">
-      <text class="meta-icon">时</text><text class="meta-item">{{startTimeText}}</text>
+    <view class="title-row">
+      <view class="title ellipsis">{{item.title}}</view>
       <text class="format-tag">{{item.formatText}}</text>
+    </view>
+    <view class="meta meta-time">
+      <text class="meta-icon">时</text>
+      <view class="time-range">
+        <view class="time-row">
+          <view class="time-label"><text>开始</text></view>
+          <text class="time-value">{{startTimeText || '--'}}</text>
+        </view>
+        <view class="time-row">
+          <view class="time-label"><text>截</text><text class="deadline-glyph-adjust">止</text></view>
+          <text class="time-value">{{endTimeText || '--'}}</text>
+        </view>
+      </view>
     </view>
     <view class="meta">
       <text class="meta-icon">地</text><text class="meta-item ellipsis">{{item.location || '地点待公布'}}</text>

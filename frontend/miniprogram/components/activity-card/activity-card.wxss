@@ -23,7 +23,7 @@
 .cover-wrap {
   position: relative;
   width: 230rpx;
-  height: 214rpx;
+  height: 260rpx;
   flex-shrink: 0;
 }
 
@@ -73,6 +73,8 @@
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
   font-size: 22rpx;
+  font-weight: 600;
+  letter-spacing: 0.3rpx;
   color: #1a1a1a;
   background: linear-gradient(135deg, var(--accent-light), var(--accent));
   box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.2);
@@ -98,9 +100,17 @@
 }
 
 .title {
+  flex: 1;
+  min-width: 0;
   font-size: 30rpx;
   font-weight: 600;
   color: var(--text-primary);
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
 }
 
 .meta {
@@ -117,6 +127,57 @@
   min-width: 0;
 }
 
+.meta-time {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+}
+
+.time-range {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4rpx;
+  min-width: 0;
+  color: #d5d7de;
+  font-size: 22rpx;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.time-row {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  line-height: 32rpx;
+}
+
+.time-label {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: 58rpx;
+  height: 32rpx;
+  margin-right: 6rpx;
+  color: var(--accent);
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 32rpx;
+}
+
+.time-value {
+  display: block;
+  min-width: 0;
+  color: #d5d7de;
+  font-size: 22rpx;
+  font-weight: 500;
+  line-height: 32rpx;
+}
+
+.deadline-glyph-adjust {
+  display: inline-block;
+  transform: translateY(2rpx);
+}
+
 .meta-icon {
   width: 30rpx;
   height: 30rpx;
@@ -130,6 +191,7 @@
 }
 
 .format-tag {
+  flex-shrink: 0;
   padding: 1rpx 10rpx;
   color: var(--text-secondary);
   background: var(--bg-soft);

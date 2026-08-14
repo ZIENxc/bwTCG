@@ -16,6 +16,7 @@ Component({
   data: {
     // 格式化后的展示字段
     startTimeText: '',
+    endTimeText: '',
     distanceText: '',
     navigating: false
   },
@@ -26,7 +27,14 @@ Component({
         return;
       }
       this.setData({
-        startTimeText: util.formatTime(item.startTime, 'MM-DD HH:mm'),
+        startTimeText: util.formatTime(
+          item.enrollStartTime || item.startTime,
+          'YYYY-MM-DD HH:mm'
+        ),
+        endTimeText: util.formatTime(
+          item.enrollEndTime || item.drawTime || item.endTime,
+          'YYYY-MM-DD HH:mm'
+        ),
         distanceText: util.formatDistance(item.distance)
       });
     }

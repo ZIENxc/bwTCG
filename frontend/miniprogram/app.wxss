@@ -30,8 +30,9 @@ page {
   box-sizing: border-box;
 }
 
-view, text, image, scroll-view, swiper, swiper-item {
+view, text, image, scroll-view, swiper, swiper-item, button, input, textarea, picker {
   box-sizing: border-box;
+  font-family: inherit;
 }
 
 /* 通用容器 */
