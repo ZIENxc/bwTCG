@@ -93,7 +93,7 @@ CREATE TABLE `activity` (
     `longitude`     DECIMAL(10, 7)  NOT NULL                 COMMENT '经度(用于签到校验)',
     `max_participants` INT          NOT NULL DEFAULT 0       COMMENT '最大参与人数(0-不限)',
     `current_participants` INT      NOT NULL DEFAULT 0       COMMENT '当前报名人数',
-    `fee`           DECIMAL(10, 2)  NOT NULL DEFAULT 0.00    COMMENT '报名费(0表示免费活动)',
+    `fee_cents`     BIGINT          NOT NULL DEFAULT 0       COMMENT '报名费，单位：分(0表示免费活动)',
     `check_in_points` INT           NOT NULL DEFAULT 0       COMMENT '用户签到成功后获得的积分',
     `prize_info`    TEXT            DEFAULT NULL             COMMENT '奖品信息',
     `required_match_count` INT      NOT NULL DEFAULT 0       COMMENT '抽奖所需最低比赛场次(0表示不限制)',
@@ -119,7 +119,7 @@ CREATE TABLE `enrollment` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT '主键ID',
     `activity_id`   BIGINT          NOT NULL                 COMMENT '活动ID',
     `user_id`       BIGINT          NOT NULL                 COMMENT '用户ID',
-    `payment_amount` DECIMAL(10, 2)  NOT NULL DEFAULT 0.00    COMMENT '支付金额',
+    `payment_amount_cents` BIGINT    NOT NULL DEFAULT 0       COMMENT '支付金额，单位：分',
     `payment_status` TINYINT         NOT NULL DEFAULT 0       COMMENT '支付状态(0-未支付,1-已支付)',
     `enrollment_status` TINYINT      NOT NULL DEFAULT 1       COMMENT '报名状态(0-已取消,1-已报名,2-已签到)',
     `order_no`      VARCHAR(50)     DEFAULT NULL             COMMENT '微信支付订单号',
@@ -145,16 +145,19 @@ CREATE TABLE `check_in` (
     `user_id`       BIGINT          NOT NULL                 COMMENT '用户ID',
     `activity_id`   BIGINT          NOT NULL                 COMMENT '活动ID',
     `checkin_type`  TINYINT         NOT NULL DEFAULT 1       COMMENT '签到方式(1-扫码,2-手动)',
-    `latitude`      DECIMAL(10, 7)  NOT NULL                 COMMENT '签到时用户纬度',
-    `longitude`     DECIMAL(10, 7)  NOT NULL                 COMMENT '签到时用户经度',
-    `distance`      DECIMAL(10, 2)  NOT NULL                 COMMENT '距店铺距离(米)',
+    `latitude`      DECIMAL(10, 7)  DEFAULT NULL             COMMENT '签到时用户纬度',
+    `longitude`     DECIMAL(10, 7)  DEFAULT NULL             COMMENT '签到时用户经度',
+    `distance`      DECIMAL(10, 2)  DEFAULT NULL             COMMENT '距店铺距离(米)',
     `status`        TINYINT         NOT NULL DEFAULT 1       COMMENT '状态(0-签到失败,1-签到成功)',
     `remark`        VARCHAR(500)    DEFAULT NULL             COMMENT '备注',
     `create_time`   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_time`   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     `deleted`       TINYINT         NOT NULL DEFAULT 0       COMMENT '逻辑删除(0-未删除,1-已删除)',
     PRIMARY KEY (`id`),
-    UNIQUE KEY `uk_enrollment` (`enrollment_id`),
+    `active_enrollment_id` BIGINT GENERATED ALWAYS AS
+        (CASE WHEN `deleted` = 0 AND `status` = 1 THEN `enrollment_id` ELSE NULL END) STORED,
+    UNIQUE KEY `uk_active_enrollment` (`active_enrollment_id`),
+    KEY `idx_checkin_enrollment` (`enrollment_id`),
     KEY `idx_user_id` (`user_id`),
     KEY `idx_activity_id` (`activity_id`),
     CONSTRAINT `fk_checkin_enrollment` FOREIGN KEY (`enrollment_id`) REFERENCES `enrollment` (`id`),
@@ -193,7 +196,7 @@ CREATE TABLE `points_record` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT '主键ID',
     `user_id`       BIGINT          NOT NULL                 COMMENT '用户ID',
     `points`        INT             NOT NULL                 COMMENT '积分变动值(正为获取,负为消耗)',
-    `source_type`   TINYINT         NOT NULL                 COMMENT '来源类型(1-报名,2-签到,3-参赛,4-获胜,5-兑换,6-管理员调整)',
+    `source_type`   TINYINT         NOT NULL                 COMMENT '来源类型(1-报名,2-签到,3-参赛,4-获胜,5-兑换,6-管理员调整,7-签到撤销)',
     `source_id`     BIGINT          DEFAULT NULL             COMMENT '来源关联ID',
     `description`   VARCHAR(200)    DEFAULT NULL             COMMENT '描述',
     `balance_after` INT             NOT NULL                 COMMENT '变动后余额',
@@ -201,6 +204,7 @@ CREATE TABLE `points_record` (
     `update_time`   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     `deleted`       TINYINT         NOT NULL DEFAULT 0       COMMENT '逻辑删除(0-未删除,1-已删除)',
     PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_points_source` (`user_id`, `source_type`, `source_id`),
     KEY `idx_user_id` (`user_id`),
     KEY `idx_create_time` (`create_time`),
     CONSTRAINT `fk_points_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`)
@@ -448,16 +452,16 @@ INSERT INTO `user_address` (`user_id`, `receiver_name`, `receiver_phone`, `provi
 (2, '小红', '13800138002', '上海市', '上海市', '徐汇区', '漕宝路120弄6号', 1);
 
 -- 活动初始数据 (包含1个免费活动)
-INSERT INTO `activity` (`id`, `merchant_id`, `title`, `description`, `format`, `start_time`, `end_time`, `address`, `latitude`, `longitude`, `max_participants`, `current_participants`, `fee`, `prize_info`, `status`, `cover_image`) VALUES
-(1, 1, '周末TCG卡牌公开赛', '面向所有卡牌爱好者的公开赛事，采用瑞士制赛制', 1, DATE_ADD(NOW(), INTERVAL 7 DAY), DATE_ADD(NOW(), INTERVAL 7 DAY, INTERVAL 5 HOUR), '上海市浦东新区张江高科技园区博云路2号', 31.2047370, 121.5897740, 64, 25, 50.00, '冠军:卡牌套装×1 + 积分200\n亚军:卡包×3 + 积分100\n季军:卡包×1 + 积分50', 1, 'https://example.com/activity1.jpg'),
-(2, 1, 'TCG新手友谊赛', '免费参加的新手友好赛事，适合初学者', 1, DATE_ADD(NOW(), INTERVAL 14 DAY), DATE_ADD(NOW(), INTERVAL 14 DAY, INTERVAL 4 HOUR), '上海市浦东新区张江高科技园区博云路2号', 31.2047370, 121.5897740, 32, 12, 0.00, '参与奖:积分20', 1, 'https://example.com/activity2.jpg'),
-(3, 1, 'TCG精英淘汰赛', '高水平淘汰赛，仅限资深玩家参加', 2, DATE_ADD(NOW(), INTERVAL 21 DAY), DATE_ADD(NOW(), INTERVAL 21 DAY, INTERVAL 6 HOUR), '上海市浦东新区张江高科技园区博云路2号', 31.2047370, 121.5897740, 16, 8, 100.00, '冠军:限定卡牌×1 + 积分500\n亚军:卡盒×1 + 积分300', 1, 'https://example.com/activity3.jpg');
+INSERT INTO `activity` (`id`, `merchant_id`, `title`, `description`, `format`, `start_time`, `end_time`, `address`, `latitude`, `longitude`, `max_participants`, `current_participants`, `fee_cents`, `prize_info`, `status`, `cover_image`) VALUES
+(1, 1, '周末TCG卡牌公开赛', '面向所有卡牌爱好者的公开赛事，采用瑞士制赛制', 1, DATE_ADD(NOW(), INTERVAL 7 DAY), DATE_ADD(NOW(), INTERVAL 7 DAY, INTERVAL 5 HOUR), '上海市浦东新区张江高科技园区博云路2号', 31.2047370, 121.5897740, 64, 25, 5000, '冠军:卡牌套装×1 + 积分200\n亚军:卡包×3 + 积分100\n季军:卡包×1 + 积分50', 1, 'https://example.com/activity1.jpg'),
+(2, 1, 'TCG新手友谊赛', '免费参加的新手友好赛事，适合初学者', 1, DATE_ADD(NOW(), INTERVAL 14 DAY), DATE_ADD(NOW(), INTERVAL 14 DAY, INTERVAL 4 HOUR), '上海市浦东新区张江高科技园区博云路2号', 31.2047370, 121.5897740, 32, 12, 0, '参与奖:积分20', 1, 'https://example.com/activity2.jpg'),
+(3, 1, 'TCG精英淘汰赛', '高水平淘汰赛，仅限资深玩家参加', 2, DATE_ADD(NOW(), INTERVAL 21 DAY), DATE_ADD(NOW(), INTERVAL 21 DAY, INTERVAL 6 HOUR), '上海市浦东新区张江高科技园区博云路2号', 31.2047370, 121.5897740, 16, 8, 10000, '冠军:限定卡牌×1 + 积分500\n亚军:卡盒×1 + 积分300', 1, 'https://example.com/activity3.jpg');
 
 -- 报名初始数据
-INSERT INTO `enrollment` (`activity_id`, `user_id`, `payment_amount`, `payment_status`, `enrollment_status`, `order_no`, `transaction_id`) VALUES
-(1, 1, 50.00, 1, 1, 'ENR20240101001', '420000000020240101001'),
-(1, 2, 50.00, 1, 1, 'ENR20240101002', '420000000020240101002'),
-(2, 1, 0.00, 1, 1, 'ENR20240101003', NULL);
+INSERT INTO `enrollment` (`activity_id`, `user_id`, `payment_amount_cents`, `payment_status`, `enrollment_status`, `order_no`, `transaction_id`) VALUES
+(1, 1, 5000, 1, 1, 'ENR20240101001', '420000000020240101001'),
+(1, 2, 5000, 1, 1, 'ENR20240101002', '420000000020240101002'),
+(2, 1, 0, 1, 1, 'ENR20240101003', NULL);
 
 -- 签到初始数据
 INSERT INTO `check_in` (`enrollment_id`, `user_id`, `activity_id`, `checkin_type`, `latitude`, `longitude`, `distance`, `status`) VALUES

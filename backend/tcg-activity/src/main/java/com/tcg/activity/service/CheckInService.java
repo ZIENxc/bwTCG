@@ -32,6 +32,20 @@ public interface CheckInService {
     void manualCheckIn(Long activityId, Long userId, Double latitude, Double longitude);
 
     /**
+     * 商家根据报名记录手动核销。
+     *
+     * @param enrollmentId 报名ID
+     */
+    void merchantCheckIn(Long enrollmentId);
+
+    /**
+     * 撤销商家核销，同时冲正本次签到发放的积分。
+     *
+     * @param enrollmentId 报名ID
+     */
+    void revokeCheckIn(Long enrollmentId);
+
+    /**
      * 根据报名ID查询签到记录
      *
      * @param enrollmentId 报名ID

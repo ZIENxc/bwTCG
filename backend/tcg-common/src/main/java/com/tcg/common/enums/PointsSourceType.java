@@ -40,7 +40,12 @@ public enum PointsSourceType {
     /**
      * 管理员调整
      */
-    ADMIN_ADJUST(6, "管理员调整");
+    ADMIN_ADJUST(6, "管理员调整"),
+
+    /**
+     * 签到撤销冲正
+     */
+    CHECK_IN_REVERSAL(7, "签到撤销冲正");
 
     /**
      * 类型码

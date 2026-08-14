@@ -83,13 +83,20 @@ function request(options) {
         // HTTP 状态码处理
         if (res.statusCode === UNAUTHORIZED_CODE) {
           redirectToLogin();
-          reject({ code: UNAUTHORIZED_CODE, message: '登录已过期，请重新登录' });
+          const message = getResponseMessage(res) || '登录已过期，请重新登录';
+          showError(message);
+          reject({ code: UNAUTHORIZED_CODE, type: 'auth', message: message });
           return;
         }
         if (res.statusCode < 200 || res.statusCode >= 300) {
-          const msg = '网络请求失败(' + res.statusCode + ')';
+          const msg = getResponseMessage(res) || getHttpErrorMessage(res.statusCode);
           showError(msg);
-          reject({ code: res.statusCode, message: msg });
+          reject({
+            code: res.statusCode,
+            type: getHttpErrorType(res.statusCode),
+            message: msg,
+            data: res.data
+          });
           return;
         }
         // 业务响应处理
@@ -100,17 +107,44 @@ function request(options) {
           redirectToLogin();
           reject(body);
         } else {
-          showError(body.message || '操作失败');
-          reject(body);
+          const message = body.message || '操作失败';
+          showError(message);
+          reject(Object.assign({
+            type: getHttpErrorType(Number(body.code)),
+            message: message
+          }, body));
         }
       },
       fail(err) {
         const msg = '网络异常，请检查网络连接';
         showError(msg);
-        reject({ code: -1, message: msg, error: err });
+        reject({ code: -1, type: 'network', message: msg, error: err });
       }
     });
   });
+}
+
+function getResponseMessage(res) {
+  const data = res && res.data;
+  return data && typeof data === 'object' && typeof data.message === 'string'
+    ? data.message
+    : '';
+}
+
+function getHttpErrorType(statusCode) {
+  if (statusCode === 400 || statusCode === 422) return 'parameter';
+  if (statusCode === 401) return 'auth';
+  if (statusCode === 403) return 'permission';
+  if (statusCode >= 500) return 'server';
+  return 'http';
+}
+
+function getHttpErrorMessage(statusCode) {
+  if (statusCode === 400 || statusCode === 422) return '请求参数有误';
+  if (statusCode === 403) return '没有权限执行此操作';
+  if (statusCode === 404) return '请求的服务不存在';
+  if (statusCode >= 500) return '服务器异常，请稍后重试';
+  return '请求失败(' + statusCode + ')';
 }
 
 /**

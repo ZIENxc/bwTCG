@@ -42,7 +42,8 @@ export interface Activity {
   activityEndTime: number
   maxParticipants?: number
   currentParticipants: number
-  fee: number
+  /** 报名费用，单位：分 */
+  feeCents: number
   checkInPoints: number
   requiredMatchCount: number
   lotteryDrawn?: number
@@ -66,7 +67,8 @@ export interface ActivityForm {
   /** 活动结束时间（赛事活动必填，抽奖活动可不填） */
   activityEndTime?: number
   maxParticipants?: number
-  fee: number
+  /** 报名费用，单位：分 */
+  feeCents: number
   /** 用户线下签到成功后获得的积分 */
   checkInPoints?: number
   requiredMatchCount?: number

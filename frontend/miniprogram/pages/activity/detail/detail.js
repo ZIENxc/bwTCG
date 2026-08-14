@@ -48,7 +48,7 @@ Page({
         detail: detail,
         startText: util.formatTime(detail.startTime),
         endText: util.formatTime(detail.endTime),
-        feeText: detail.fee ? util.formatPrice(detail.fee) : '0.00',
+        feeText: detail.feeCents ? util.formatPrice(detail.feeCents) : '0.00',
         statusText: Number(detail.lotteryDrawn || 0) === 1 ? '已开奖' : this.getStatusText(detail.status),
         canEnroll: Number(detail.lotteryDrawn || 0) !== 1
           && detail.status === 1

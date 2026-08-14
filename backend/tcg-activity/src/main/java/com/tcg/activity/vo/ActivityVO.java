@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import com.tcg.common.entity.Activity;
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
@@ -25,7 +24,7 @@ public class ActivityVO {
     private Long activityEndTime;
     private Integer maxParticipants;
     private Integer currentParticipants;
-    private BigDecimal fee;
+    private Long feeCents;
     private Integer checkInPoints;
     private Integer requiredMatchCount;
     private Integer lotteryDrawn;
@@ -47,7 +46,7 @@ public class ActivityVO {
         vo.setActivityEndTime(toMillis(activity.getEndTime()));
         vo.setMaxParticipants(activity.getMaxParticipants());
         vo.setCurrentParticipants(activity.getCurrentParticipants());
-        vo.setFee(activity.getFee());
+        vo.setFeeCents(activity.getFeeCents());
         vo.setCheckInPoints(activity.getCheckInPoints());
         vo.setRequiredMatchCount(activity.getRequiredMatchCount());
         vo.setLotteryDrawn(activity.getLotteryDrawn());

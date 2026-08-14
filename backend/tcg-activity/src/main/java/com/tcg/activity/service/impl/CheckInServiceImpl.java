@@ -77,6 +77,7 @@ public class CheckInServiceImpl implements CheckInService {
         CheckIn existing = checkInMapper.selectOne(
                 new LambdaQueryWrapper<CheckIn>()
                         .eq(CheckIn::getEnrollmentId, enrollmentId)
+                        .eq(CheckIn::getStatus, 1)
         );
         if (existing != null) {
             throw new BusinessException(ResultCode.CHECKIN_ALREADY_DONE);
@@ -155,6 +156,7 @@ public class CheckInServiceImpl implements CheckInService {
         CheckIn existing = checkInMapper.selectOne(
                 new LambdaQueryWrapper<CheckIn>()
                         .eq(CheckIn::getEnrollmentId, enrollment.getId())
+                        .eq(CheckIn::getStatus, 1)
         );
         if (existing != null) {
             throw new BusinessException(ResultCode.CHECKIN_ALREADY_DONE);
@@ -192,6 +194,38 @@ public class CheckInServiceImpl implements CheckInService {
         log.info("手动签到成功: checkInId={}, distance={}米", checkIn.getId(), distance);
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void merchantCheckIn(Long enrollmentId) {
+        Enrollment enrollment = requireEnrollment(enrollmentId);
+        ensureNotCheckedIn(enrollmentId);
+        Activity activity = requireActivity(enrollment.getActivityId());
+
+        CheckIn checkIn = createCheckIn(enrollment, activity, 2, null, null, null);
+        grantCheckInPoints(activity, checkIn);
+        publishCheckInEvent(checkIn);
+        log.info("商家核销成功: enrollmentId={}, checkInId={}", enrollmentId, checkIn.getId());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void revokeCheckIn(Long enrollmentId) {
+        Enrollment enrollment = requireEnrollment(enrollmentId);
+        CheckIn checkIn = checkInMapper.selectOne(new LambdaQueryWrapper<CheckIn>()
+                .eq(CheckIn::getEnrollmentId, enrollmentId)
+                .eq(CheckIn::getStatus, 1));
+        if (checkIn == null) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "签到记录不存在或已撤销");
+        }
+
+        reverseCheckInPoints(checkIn);
+        checkIn.setStatus(0);
+        checkInMapper.updateById(checkIn);
+        enrollment.setEnrollmentStatus(1);
+        enrollmentMapper.updateById(enrollment);
+        log.info("撤销签到成功: enrollmentId={}, checkInId={}", enrollmentId, checkIn.getId());
+    }
+
     /**
      * 根据报名ID查询签到记录
      *
@@ -203,7 +237,51 @@ public class CheckInServiceImpl implements CheckInService {
         return checkInMapper.selectOne(
                 new LambdaQueryWrapper<CheckIn>()
                         .eq(CheckIn::getEnrollmentId, enrollmentId)
+                        .eq(CheckIn::getStatus, 1)
         );
+    }
+
+    private Enrollment requireEnrollment(Long enrollmentId) {
+        Enrollment enrollment = enrollmentMapper.selectById(enrollmentId);
+        if (enrollment == null || Integer.valueOf(0).equals(enrollment.getEnrollmentStatus())) {
+            throw new BusinessException(ResultCode.ENROLLMENT_NOT_EXIST);
+        }
+        return enrollment;
+    }
+
+    private Activity requireActivity(Long activityId) {
+        Activity activity = activityMapper.selectById(activityId);
+        if (activity == null) {
+            throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
+        }
+        return activity;
+    }
+
+    private void ensureNotCheckedIn(Long enrollmentId) {
+        CheckIn existing = checkInMapper.selectOne(new LambdaQueryWrapper<CheckIn>()
+                .eq(CheckIn::getEnrollmentId, enrollmentId)
+                .eq(CheckIn::getStatus, 1));
+        if (existing != null) {
+            throw new BusinessException(ResultCode.CHECKIN_ALREADY_DONE);
+        }
+    }
+
+    private CheckIn createCheckIn(Enrollment enrollment, Activity activity, Integer type,
+                                  Double latitude, Double longitude, Double distance) {
+        CheckIn checkIn = new CheckIn();
+        checkIn.setEnrollmentId(enrollment.getId());
+        checkIn.setUserId(enrollment.getUserId());
+        checkIn.setActivityId(activity.getId());
+        checkIn.setCheckinType(type);
+        checkIn.setLatitude(latitude);
+        checkIn.setLongitude(longitude);
+        checkIn.setDistance(distance);
+        checkIn.setStatus(1);
+        checkInMapper.insert(checkIn);
+
+        enrollment.setEnrollmentStatus(2);
+        enrollmentMapper.updateById(enrollment);
+        return checkIn;
     }
 
     private void publishCheckInEvent(CheckIn checkIn) {
@@ -233,6 +311,39 @@ public class CheckInServiceImpl implements CheckInService {
         record.setSourceType(PointsSourceType.CHECK_IN.getCode());
         record.setSourceId(checkIn.getId());
         record.setDescription("签到成功:" + activity.getTitle());
+        record.setBalanceAfter(user.getAvailablePoints());
+        pointsRecordMapper.insert(record);
+    }
+
+    private void reverseCheckInPoints(CheckIn checkIn) {
+        PointsRecord granted = pointsRecordMapper.selectOne(new LambdaQueryWrapper<PointsRecord>()
+                .eq(PointsRecord::getUserId, checkIn.getUserId())
+                .eq(PointsRecord::getSourceType, PointsSourceType.CHECK_IN.getCode())
+                .eq(PointsRecord::getSourceId, checkIn.getId()));
+        if (granted == null || granted.getPoints() == null || granted.getPoints() <= 0) {
+            return;
+        }
+
+        PointsRecord reversed = pointsRecordMapper.selectOne(new LambdaQueryWrapper<PointsRecord>()
+                .eq(PointsRecord::getUserId, checkIn.getUserId())
+                .eq(PointsRecord::getSourceType, PointsSourceType.CHECK_IN_REVERSAL.getCode())
+                .eq(PointsRecord::getSourceId, checkIn.getId()));
+        if (reversed != null) {
+            return;
+        }
+
+        int adjustment = -granted.getPoints();
+        if (userMapper.adjustPoints(checkIn.getUserId(), adjustment) != 1) {
+            throw new BusinessException(ResultCode.USER_NOT_EXIST);
+        }
+        User user = userMapper.selectById(checkIn.getUserId());
+
+        PointsRecord record = new PointsRecord();
+        record.setUserId(checkIn.getUserId());
+        record.setPoints(adjustment);
+        record.setSourceType(PointsSourceType.CHECK_IN_REVERSAL.getCode());
+        record.setSourceId(checkIn.getId());
+        record.setDescription("撤销签到积分冲正");
         record.setBalanceAfter(user.getAvailablePoints());
         pointsRecordMapper.insert(record);
     }

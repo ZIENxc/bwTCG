@@ -9,20 +9,20 @@ import com.tcg.common.entity.Activity;
 import com.tcg.common.entity.Enrollment;
 import com.tcg.common.enums.ActivityStatus;
 import com.tcg.common.enums.PayStatus;
-import com.tcg.common.enums.PointsSourceType;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.messaging.DomainEvent;
 import com.tcg.common.messaging.DomainEventPublisher;
 import com.tcg.common.messaging.DomainEventTypes;
 import com.tcg.common.result.ResultCode;
-import com.tcg.common.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -38,6 +38,10 @@ import java.util.concurrent.TimeUnit;
 @Service
 @RequiredArgsConstructor
 public class EnrollmentServiceImpl implements EnrollmentService {
+
+    private static final DefaultRedisScript<Long> RELEASE_LOCK_SCRIPT = new DefaultRedisScript<>(
+            "if redis.call('get', KEYS[1]) == ARGV[1] then "
+                    + "return redis.call('del', KEYS[1]) else return 0 end", Long.class);
 
     private final ActivityMapper activityMapper;
     private final EnrollmentMapper enrollmentMapper;
@@ -59,68 +63,56 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Transactional(rollbackFor = Exception.class)
     public Enrollment createEnrollment(Long activityId, Long userId) {
         log.info("创建报名: activityId={}, userId={}", activityId, userId);
-
-        // 1. 检查活动是否存在
-        Activity activity = activityMapper.selectById(activityId);
-        if (activity == null) {
-            throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
-        }
-
-        // 检查活动状态
-        if (activity.getStatus().equals(ActivityStatus.CANCELED.getCode())) {
-            throw new BusinessException(ResultCode.ACTIVITY_CANCELED);
-        }
-        if (activity.getStatus().equals(ActivityStatus.FINISHED.getCode())) {
-            throw new BusinessException(ResultCode.ACTIVITY_ENDED);
-        }
-
-        // 2. 检查是否重复报名
-        Enrollment existing = enrollmentMapper.selectOne(
-                new LambdaQueryWrapper<Enrollment>()
-                        .eq(Enrollment::getActivityId, activityId)
-                        .eq(Enrollment::getUserId, userId)
-        );
-        if (existing != null && !Integer.valueOf(0).equals(existing.getEnrollmentStatus())) {
-            throw new BusinessException(ResultCode.ENROLLMENT_ALREADY_EXIST);
-        }
-
-        // 3. 检查名额
-        if (activity.getMaxParticipants() > 0
-                && activity.getCurrentParticipants() >= activity.getMaxParticipants()) {
-            throw new BusinessException(ResultCode.ACTIVITY_FULL);
-        }
-
-        // 4. 使用Redis分布式锁扣减名额
         String lockKey = CommonConstants.REDIS_KEY_ENROLLMENT_LOCK + activityId;
-        Boolean locked = redisTemplate.opsForValue().setIfAbsent(lockKey, "locked",
+        String lockToken = UUID.randomUUID().toString();
+        Boolean locked = redisTemplate.opsForValue().setIfAbsent(lockKey, lockToken,
                 10, TimeUnit.SECONDS);
         if (locked == null || !locked) {
             throw new BusinessException("系统繁忙，请稍后重试");
         }
 
         try {
-            // 乐观锁扣减名额
+            Activity activity = activityMapper.selectById(activityId);
+            if (activity == null) {
+                throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
+            }
+            if (ActivityStatus.CANCELED.getCode().equals(activity.getStatus())) {
+                throw new BusinessException(ResultCode.ACTIVITY_CANCELED);
+            }
+            if (ActivityStatus.FINISHED.getCode().equals(activity.getStatus())) {
+                throw new BusinessException(ResultCode.ACTIVITY_ENDED);
+            }
+
+            Enrollment existing = enrollmentMapper.selectOne(
+                    new LambdaQueryWrapper<Enrollment>()
+                            .eq(Enrollment::getActivityId, activityId)
+                            .eq(Enrollment::getUserId, userId));
+            if (existing != null && !Integer.valueOf(0).equals(existing.getEnrollmentStatus())) {
+                throw new BusinessException(ResultCode.ENROLLMENT_ALREADY_EXIST);
+            }
+
             int updated = activityMapper.update(null,
                     new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<Activity>()
                             .eq(Activity::getId, activityId)
-                            .gt(Activity::getMaxParticipants, 0)
-                            .lt(Activity::getCurrentParticipants, activity.getMaxParticipants())
+                            .and(wrapper -> wrapper.eq(Activity::getMaxParticipants, 0)
+                                    .or(nested -> nested.gt(Activity::getMaxParticipants, 0)
+                                            .apply("current_participants < max_participants")))
                             .setSql("current_participants = current_participants + 1")
             );
 
-            if (activity.getMaxParticipants() > 0 && updated == 0) {
+            if (updated == 0) {
                 throw new BusinessException(ResultCode.ACTIVITY_FULL);
             }
 
-            // 5. 创建报名记录
             Enrollment enrollment = existing == null ? new Enrollment() : existing;
             enrollment.setActivityId(activityId);
             enrollment.setUserId(userId);
-            enrollment.setPaymentAmount(activity.getFee());
+            enrollment.setPaymentAmountCents(activity.getFeeCents());
             enrollment.setOrderNo(generateOrderNo());
+            enrollment.setTransactionId(null);
 
             // 免费活动直接报名成功
-            if (activity.getFee() == null || activity.getFee().compareTo(java.math.BigDecimal.ZERO) == 0) {
+            if (activity.getFeeCents() == null || activity.getFeeCents() == 0L) {
                 enrollment.setPaymentStatus(PayStatus.PAID.getCode());
                 enrollment.setEnrollmentStatus(1); // 已报名
                 log.info("免费活动直接报名成功: enrollmentId={}", enrollment.getId());
@@ -135,7 +127,14 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             if (existing == null) {
                 enrollmentMapper.insert(enrollment);
             } else {
-                enrollmentMapper.updateById(enrollment);
+                enrollmentMapper.update(null,
+                        new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<Enrollment>()
+                                .eq(Enrollment::getId, enrollment.getId())
+                                .set(Enrollment::getPaymentAmountCents, enrollment.getPaymentAmountCents())
+                                .set(Enrollment::getPaymentStatus, enrollment.getPaymentStatus())
+                                .set(Enrollment::getEnrollmentStatus, enrollment.getEnrollmentStatus())
+                                .set(Enrollment::getOrderNo, enrollment.getOrderNo())
+                                .set(Enrollment::getTransactionId, null));
             }
             eventPublisher.publish(DomainEvent.create(DomainEventTypes.ACTIVITY_ENROLLED,
                     "enrollment", enrollment.getId(), Map.of(
@@ -149,8 +148,8 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             return enrollment;
 
         } finally {
-            // 释放Redis锁
-            redisTemplate.delete(lockKey);
+            redisTemplate.execute(RELEASE_LOCK_SCRIPT,
+                    Collections.singletonList(lockKey), lockToken);
         }
     }
 

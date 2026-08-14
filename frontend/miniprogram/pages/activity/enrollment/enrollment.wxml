@@ -38,7 +38,7 @@
   <view class="card fee-card">
     <view class="fee-row">
       <text>报名费</text>
-      <text class="price" wx:if="{{detail.fee > 0}}">￥{{feeText}}</text>
+      <text class="price" wx:if="{{detail.feeCents > 0}}">￥{{feeText}}</text>
       <text class="price" wx:else>免费</text>
     </view>
   </view>
@@ -47,7 +47,7 @@
   <view class="footer safe-bottom">
     <view class="footer-amount">
       <text class="footer-label">应付：</text>
-      <text class="price" wx:if="{{detail.fee > 0}}">￥{{feeText}}</text>
+      <text class="price" wx:if="{{detail.feeCents > 0}}">￥{{feeText}}</text>
       <text class="price" wx:else>免费</text>
     </view>
     <button class="btn btn-primary submit-btn" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">

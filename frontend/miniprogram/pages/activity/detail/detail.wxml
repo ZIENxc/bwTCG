@@ -27,7 +27,7 @@
     </view>
     <view class="info-row">
       <text class="label">报名费</text>
-      <text class="value price" wx:if="{{detail.fee > 0}}">￥{{feeText}}</text>
+      <text class="value price" wx:if="{{detail.feeCents > 0}}">￥{{feeText}}</text>
       <text class="value price" wx:else>免费</text>
     </view>
   </view>

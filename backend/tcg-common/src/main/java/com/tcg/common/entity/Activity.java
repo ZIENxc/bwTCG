@@ -5,7 +5,6 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -104,8 +103,8 @@ public class Activity extends BaseEntity {
     /**
      * 报名费（0表示免费活动）
      */
-    @TableField("fee")
-    private BigDecimal fee;
+    @TableField("fee_cents")
+    private Long feeCents;
 
     /** 用户成功签到后获得的积分。 */
     @TableField("check_in_points")

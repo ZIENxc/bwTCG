@@ -134,7 +134,7 @@ Page({
       return Object.assign({}, item, {
         coverUrl: item.coverImage,
         location: item.address,
-        feeText: item.fee ? util.formatPrice(item.fee) : '0.00',
+        feeText: item.feeCents ? util.formatPrice(item.feeCents) : '0.00',
         statusText: this.getStatusText(item.status),
         statusType: this.getStatusType(item.status),
         activityStartTimeText: util.formatTime(

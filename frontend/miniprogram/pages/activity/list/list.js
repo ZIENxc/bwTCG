@@ -85,7 +85,7 @@ Page({
         return Object.assign({}, item, {
           coverUrl: item.coverImage,
           location: item.address,
-          feeText: item.fee ? util.formatPrice(item.fee) : '0.00',
+          feeText: item.feeCents ? util.formatPrice(item.feeCents) : '0.00',
           statusText: Number(item.lotteryDrawn || 0) === 1 ? '已开奖' : this.getStatusText(item.status),
           statusType: Number(item.lotteryDrawn || 0) === 1 ? 'ended' : this.getStatusType(item.status),
           formatText: Number(item.type) === 2

@@ -31,7 +31,7 @@ public class PointsRecord extends BaseEntity {
     private Integer points;
 
     /**
-     * 来源类型（1-报名，2-签到，3-参赛，4-获胜，5-兑换，6-管理员调整）
+     * 来源类型（1-报名，2-签到，3-参赛，4-获胜，5-兑换，6-管理员调整，7-签到撤销）
      */
     @TableField("source_type")
     private Integer sourceType;

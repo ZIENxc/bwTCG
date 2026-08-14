@@ -250,7 +250,7 @@ async function loadDetail(): Promise<void> {
     form.drawTime = toDate(data.drawTime)
   }
   form.maxParticipants = data.maxParticipants || 0
-  form.feeYuan = data.fee / 100
+  form.feeYuan = data.feeCents / 100
   form.checkInPoints = data.checkInPoints || 0
   form.description = data.description || ''
   form.requiredMatchCount = data.requiredMatchCount || 0
@@ -271,7 +271,7 @@ async function handleSubmit(): Promise<void> {
         enrollStartTime: form.enrollRange![0].getTime(),
         enrollEndTime: form.enrollRange![1].getTime(),
         maxParticipants: form.maxParticipants,
-        fee: yuanToFen(form.feeYuan),
+        feeCents: yuanToFen(form.feeYuan),
         checkInPoints: isLottery.value ? 0 : form.checkInPoints,
         description: form.description,
         requiredMatchCount: form.requiredMatchCount

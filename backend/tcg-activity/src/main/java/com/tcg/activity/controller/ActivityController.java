@@ -2,7 +2,6 @@ package com.tcg.activity.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tcg.activity.service.ActivityService;
-import com.tcg.common.context.UserContext;
 import com.tcg.common.entity.Activity;
 import com.tcg.common.result.R;
 import io.swagger.v3.oas.annotations.Operation;
@@ -10,7 +9,11 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.Map;
@@ -74,54 +77,6 @@ public class ActivityController {
         log.info("获取活动详情: activityId={}", activityId);
         Activity activity = activityService.getActivityDetail(activityId);
         return R.ok(activity);
-    }
-
-    /**
-     * 创建活动（商家）
-     *
-     * @param activity 活动信息
-     * @return 创建的活动
-     */
-    @PostMapping("/create")
-    @Operation(summary = "创建活动", description = "商家创建新活动")
-    public R<Activity> createActivity(@RequestBody Activity activity) {
-        Long merchantId = UserContext.getUserId();
-        activity.setMerchantId(merchantId);
-        log.info("创建活动: merchantId={}", merchantId);
-        Activity created = activityService.createActivity(activity);
-        return R.ok(created);
-    }
-
-    /**
-     * 更新活动（商家）
-     *
-     * @param activityId 活动ID
-     * @param activity   活动信息
-     * @return 操作结果
-     */
-    @PutMapping("/update/{activityId}")
-    @Operation(summary = "更新活动", description = "商家更新活动信息")
-    public R<Void> updateActivity(
-            @Parameter(description = "活动ID") @PathVariable Long activityId,
-            @RequestBody Activity activity) {
-        log.info("更新活动: activityId={}", activityId);
-        activityService.updateActivity(activityId, activity);
-        return R.ok();
-    }
-
-    /**
-     * 取消活动（商家）
-     *
-     * @param activityId 活动ID
-     * @return 操作结果
-     */
-    @DeleteMapping("/cancel/{activityId}")
-    @Operation(summary = "取消活动", description = "商家取消活动，系统自动处理退款")
-    public R<Void> cancelActivity(
-            @Parameter(description = "活动ID") @PathVariable Long activityId) {
-        log.info("取消活动: activityId={}", activityId);
-        activityService.cancelActivity(activityId);
-        return R.ok();
     }
 
     /**

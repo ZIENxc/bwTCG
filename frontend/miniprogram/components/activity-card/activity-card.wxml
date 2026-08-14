@@ -34,7 +34,7 @@
       <text class="meta-icon">地</text><text class="meta-item ellipsis">{{item.location || '地点待公布'}}</text>
     </view>
     <view class="footer">
-      <view class="price" wx:if="{{item.fee > 0}}">
+      <view class="price" wx:if="{{item.feeCents > 0}}">
         <text class="price-symbol">￥</text>
         <text class="price-value">{{item.feeText}}</text>
       </view>

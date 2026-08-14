@@ -1,9 +1,8 @@
 package com.tcg.activity.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.tcg.activity.mapper.CheckInMapper;
 import com.tcg.activity.mapper.EnrollmentMapper;
-import com.tcg.common.entity.CheckIn;
+import com.tcg.activity.service.CheckInService;
 import com.tcg.common.entity.Enrollment;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.result.R;
@@ -13,7 +12,6 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -41,7 +39,7 @@ import java.util.Map;
 public class MerchantCheckinController {
 
     private final EnrollmentMapper enrollmentMapper;
-    private final CheckInMapper checkInMapper;
+    private final CheckInService checkInService;
 
     /**
      * 查询活动的报名列表用于签到核销
@@ -74,32 +72,10 @@ public class MerchantCheckinController {
      */
     @PostMapping("/verify")
     @Operation(summary = "手动核销签到", description = "商家根据报名ID手动完成签到核销")
-    @Transactional(rollbackFor = Exception.class)
     public R<Void> verify(@RequestBody Map<String, Object> body) {
         Long enrollmentId = toLong(body.get("enrollmentId"));
         log.info("手动核销签到: enrollmentId={}", enrollmentId);
-
-        Enrollment enrollment = enrollmentMapper.selectById(enrollmentId);
-        if (enrollment == null) {
-            throw new BusinessException(ResultCode.ENROLLMENT_NOT_EXIST);
-        }
-
-        CheckIn existing = checkInMapper.selectOne(
-                new LambdaQueryWrapper<CheckIn>().eq(CheckIn::getEnrollmentId, enrollmentId));
-        if (existing != null) {
-            throw new BusinessException(ResultCode.CHECKIN_ALREADY_DONE);
-        }
-
-        CheckIn checkIn = new CheckIn();
-        checkIn.setEnrollmentId(enrollmentId);
-        checkIn.setUserId(enrollment.getUserId());
-        checkIn.setActivityId(enrollment.getActivityId());
-        checkIn.setCheckinType(2); // 手动核销
-        checkIn.setStatus(1); // 签到成功
-        checkInMapper.insert(checkIn);
-
-        enrollment.setEnrollmentStatus(2); // 已签到
-        enrollmentMapper.updateById(enrollment);
+        checkInService.merchantCheckIn(enrollmentId);
         return R.ok();
     }
 
@@ -130,20 +106,9 @@ public class MerchantCheckinController {
      */
     @PutMapping("/{enrollmentId}/revoke")
     @Operation(summary = "撤销签到", description = "撤销指定报名的签到记录，恢复报名状态为已报名")
-    @Transactional(rollbackFor = Exception.class)
     public R<Void> revoke(@Parameter(description = "报名ID") @PathVariable Long enrollmentId) {
         log.info("撤销签到: enrollmentId={}", enrollmentId);
-
-        Enrollment enrollment = enrollmentMapper.selectById(enrollmentId);
-        if (enrollment == null) {
-            throw new BusinessException(ResultCode.ENROLLMENT_NOT_EXIST);
-        }
-
-        checkInMapper.delete(new LambdaQueryWrapper<CheckIn>()
-                .eq(CheckIn::getEnrollmentId, enrollmentId));
-
-        enrollment.setEnrollmentStatus(1); // 已报名
-        enrollmentMapper.updateById(enrollment);
+        checkInService.revokeCheckIn(enrollmentId);
         return R.ok();
     }
 

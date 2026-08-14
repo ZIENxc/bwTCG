@@ -1,11 +1,15 @@
 package com.tcg.activity.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.tcg.activity.dto.ActivityDTO;
 import com.tcg.activity.mapper.ActivityMapper;
+import com.tcg.activity.mapper.LotteryRecordMapper;
 import com.tcg.activity.service.ActivityService;
+import com.tcg.activity.vo.ActivityVO;
 import com.tcg.common.entity.Activity;
-import com.tcg.common.entity.Enrollment;
 import com.tcg.common.enums.ActivityStatus;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.result.ResultCode;
@@ -15,6 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -31,6 +37,7 @@ import java.util.Map;
 public class ActivityServiceImpl implements ActivityService {
 
     private final ActivityMapper activityMapper;
+    private final LotteryRecordMapper lotteryRecordMapper;
 
     /**
      * 分页查询活动列表
@@ -84,77 +91,172 @@ public class ActivityServiceImpl implements ActivityService {
         return activity;
     }
 
-    /**
-     * 创建活动
-     *
-     * @param activity 活动信息
-     * @return 创建的活动
-     */
+    @Override
+    public Page<ActivityVO> pageMerchantActivities(Long merchantId, Integer page, Integer size,
+                                                   Integer status, String keyword) {
+        Page<Activity> source = activityMapper.selectPage(new Page<>(page, size),
+                new LambdaQueryWrapper<Activity>()
+                        .eq(Activity::getMerchantId, merchantId)
+                        .eq(status != null, Activity::getStatus, status)
+                        .like(keyword != null && !keyword.trim().isEmpty(), Activity::getTitle, keyword)
+                        .orderByDesc(Activity::getStartTime));
+        Page<ActivityVO> result = new Page<>(source.getCurrent(), source.getSize(), source.getTotal());
+        result.setRecords(source.getRecords().stream().map(this::toActivityVO).toList());
+        return result;
+    }
+
+    @Override
+    public ActivityVO getMerchantActivity(Long merchantId, Long activityId) {
+        return toActivityVO(requireMerchantActivity(merchantId, activityId));
+    }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Activity createActivity(Activity activity) {
-        // 设置默认状态为报名中
-        if (activity.getStatus() == null) {
-            activity.setStatus(ActivityStatus.REGISTERING.getCode());
-        }
-        if (activity.getCurrentParticipants() == null) {
-            activity.setCurrentParticipants(0);
-        }
-
+    public ActivityVO createMerchantActivity(Long merchantId, ActivityDTO request) {
+        validateActivity(request);
+        Activity activity = toActivity(request);
+        activity.setMerchantId(merchantId);
+        activity.setCurrentParticipants(0);
+        activity.setStatus(ActivityStatus.REGISTERING.getCode());
+        activity.setLatitude(0D);
+        activity.setLongitude(0D);
+        activity.setFormat(1);
         activityMapper.insert(activity);
-        log.info("活动创建成功: activityId={}", activity.getId());
-        return activity;
+        log.info("活动创建成功: merchantId={}, activityId={}", merchantId, activity.getId());
+        return toActivityVO(activity);
     }
 
-    /**
-     * 更新活动
-     *
-     * @param activityId 活动ID
-     * @param activity   活动信息
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void updateActivity(Long activityId, Activity activity) {
-        Activity existing = activityMapper.selectById(activityId);
-        if (existing == null) {
+    public void updateMerchantActivity(Long merchantId, Long activityId, ActivityDTO request) {
+        validateActivity(request);
+        requireMerchantActivity(merchantId, activityId);
+        Activity activity = toActivity(request);
+        int updated = activityMapper.update(null, new LambdaUpdateWrapper<Activity>()
+                .eq(Activity::getId, activityId)
+                .eq(Activity::getMerchantId, merchantId)
+                .set(Activity::getType, activity.getType())
+                .set(Activity::getTitle, activity.getTitle())
+                .set(Activity::getDescription, activity.getDescription())
+                .set(Activity::getCoverImage, activity.getCoverImage())
+                .set(Activity::getAddress, activity.getAddress())
+                .set(Activity::getEnrollStartTime, activity.getEnrollStartTime())
+                .set(Activity::getEnrollEndTime, activity.getEnrollEndTime())
+                .set(Activity::getStartTime, activity.getStartTime())
+                .set(Activity::getEndTime, activity.getEndTime())
+                .set(Activity::getDrawTime, activity.getDrawTime())
+                .set(Activity::getMaxParticipants, activity.getMaxParticipants())
+                .set(Activity::getFeeCents, activity.getFeeCents())
+                .set(Activity::getCheckInPoints, activity.getCheckInPoints())
+                .set(Activity::getRequiredMatchCount, activity.getRequiredMatchCount()));
+        if (updated != 1) {
             throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
         }
-
-        activity.setId(activityId);
-        activityMapper.updateById(activity);
-        log.info("活动更新成功: activityId={}", activityId);
+        log.info("活动更新成功: merchantId={}, activityId={}", merchantId, activityId);
     }
 
-    /**
-     * 取消活动
-     *
-     * @param activityId 活动ID
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void cancelActivity(Long activityId) {
-        Activity activity = activityMapper.selectById(activityId);
-        if (activity == null) {
-            throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
-        }
-
-        // 只有报名中和进行中的活动才能取消
+    public void cancelMerchantActivity(Long merchantId, Long activityId) {
+        Activity activity = requireMerchantActivity(merchantId, activityId);
         if (activity.getStatus().equals(ActivityStatus.FINISHED.getCode())
                 || activity.getStatus().equals(ActivityStatus.CANCELED.getCode())) {
             throw new BusinessException("当前活动状态不允许取消");
         }
+        activityMapper.update(null, new LambdaUpdateWrapper<Activity>()
+                .eq(Activity::getId, activityId)
+                .eq(Activity::getMerchantId, merchantId)
+                .set(Activity::getStatus, ActivityStatus.CANCELED.getCode()));
+        log.info("活动取消成功: merchantId={}, activityId={}", merchantId, activityId);
+    }
 
-        // 更新活动状态为已取消
-        Activity updateActivity = new Activity();
-        updateActivity.setId(activityId);
-        updateActivity.setStatus(ActivityStatus.CANCELED.getCode());
-        activityMapper.updateById(updateActivity);
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteMerchantActivity(Long merchantId, Long activityId) {
+        Activity activity = requireMerchantActivity(merchantId, activityId);
+        if (ActivityStatus.ONGOING.getCode().equals(activity.getStatus())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "进行中的活动不允许删除");
+        }
+        activityMapper.delete(new LambdaQueryWrapper<Activity>()
+                .eq(Activity::getId, activityId)
+                .eq(Activity::getMerchantId, merchantId));
+    }
 
-        log.info("活动取消成功: activityId={}", activityId);
+    private Activity requireMerchantActivity(Long merchantId, Long activityId) {
+        Activity activity = activityMapper.selectOne(new LambdaQueryWrapper<Activity>()
+                .eq(Activity::getId, activityId)
+                .eq(Activity::getMerchantId, merchantId));
+        if (activity == null) {
+            throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
+        }
+        return activity;
+    }
 
-        // 注意：实际项目中需要在这里触发自动退款逻辑
-        // 此处简化处理，只记录日志
-        log.info("活动取消，需要对已报名用户进行退款处理: activityId={}", activityId);
+    private void validateActivity(ActivityDTO request) {
+        LocalDateTime enrollStart = toDateTime(request.getEnrollStartTime());
+        LocalDateTime enrollEnd = toDateTime(request.getEnrollEndTime());
+        if (!enrollStart.isBefore(enrollEnd)) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "报名开始时间必须早于报名截止时间");
+        }
+        if (Integer.valueOf(1).equals(request.getType())) {
+            if (request.getLocation() == null || request.getLocation().trim().isEmpty()
+                    || request.getActivityStartTime() == null || request.getActivityEndTime() == null) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "赛事活动必须填写地点和活动时间");
+            }
+            LocalDateTime start = toDateTime(request.getActivityStartTime());
+            LocalDateTime end = toDateTime(request.getActivityEndTime());
+            if (enrollEnd.isAfter(start)) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "报名截止时间不能晚于活动开始时间");
+            }
+            if (!start.isBefore(end)) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "活动开始时间必须早于活动结束时间");
+            }
+        } else {
+            if (request.getDrawTime() == null) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "抽选活动必须设置开奖时间");
+            }
+            if (enrollEnd.isAfter(toDateTime(request.getDrawTime()))) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "报名截止时间不能晚于开奖时间");
+            }
+        }
+    }
+
+    private Activity toActivity(ActivityDTO request) {
+        Activity activity = new Activity();
+        activity.setType(request.getType());
+        activity.setTitle(request.getTitle().trim());
+        activity.setDescription(request.getDescription());
+        activity.setCoverImage(request.getCoverImage());
+        activity.setAddress(Integer.valueOf(1).equals(request.getType()) ? request.getLocation().trim() : "");
+        activity.setEnrollStartTime(toDateTime(request.getEnrollStartTime()));
+        activity.setEnrollEndTime(toDateTime(request.getEnrollEndTime()));
+        LocalDateTime drawTime = toDateTime(request.getDrawTime());
+        activity.setStartTime(Integer.valueOf(1).equals(request.getType())
+                ? toDateTime(request.getActivityStartTime()) : drawTime);
+        activity.setEndTime(Integer.valueOf(1).equals(request.getType())
+                ? toDateTime(request.getActivityEndTime()) : drawTime);
+        activity.setDrawTime(Integer.valueOf(2).equals(request.getType()) ? drawTime : null);
+        activity.setMaxParticipants(request.getMaxParticipants() == null
+                ? Integer.valueOf(0) : request.getMaxParticipants());
+        activity.setFeeCents(request.getFeeCents());
+        activity.setCheckInPoints(Integer.valueOf(1).equals(request.getType())
+                && request.getCheckInPoints() != null ? request.getCheckInPoints() : Integer.valueOf(0));
+        activity.setRequiredMatchCount(request.getRequiredMatchCount() == null
+                ? Integer.valueOf(0) : request.getRequiredMatchCount());
+        return activity;
+    }
+
+    private ActivityVO toActivityVO(Activity activity) {
+        ActivityVO vo = ActivityVO.from(activity);
+        if (Integer.valueOf(2).equals(activity.getType())) {
+            vo.setCurrentParticipants(lotteryRecordMapper.countEffectiveRegistrations(activity.getId()));
+        }
+        return vo;
+    }
+
+    private LocalDateTime toDateTime(Long timestamp) {
+        return timestamp == null ? null
+                : LocalDateTime.ofInstant(Instant.ofEpochMilli(timestamp), ZoneId.systemDefault());
     }
 
     /**

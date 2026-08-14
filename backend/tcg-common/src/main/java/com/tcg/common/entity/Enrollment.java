@@ -5,8 +5,6 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-import java.math.BigDecimal;
-
 /**
  * 报名记录实体类
  * 对应数据库表：enrollment
@@ -35,8 +33,8 @@ public class Enrollment extends BaseEntity {
     /**
      * 支付金额
      */
-    @TableField("payment_amount")
-    private BigDecimal paymentAmount;
+    @TableField("payment_amount_cents")
+    private Long paymentAmountCents;
 
     /**
      * 支付状态（0-未支付，1-已支付）

@@ -1,6 +1,9 @@
 package com.tcg.activity.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.tcg.activity.dto.ActivityDTO;
+import com.tcg.activity.vo.ActivityVO;
 import com.tcg.common.entity.Activity;
 
 import java.util.List;
@@ -38,28 +41,18 @@ public interface ActivityService {
      */
     Activity getActivityDetail(Long activityId);
 
-    /**
-     * 创建活动
-     *
-     * @param activity 活动信息
-     * @return 创建的活动
-     */
-    Activity createActivity(Activity activity);
+    Page<ActivityVO> pageMerchantActivities(Long merchantId, Integer page, Integer size,
+                                            Integer status, String keyword);
 
-    /**
-     * 更新活动
-     *
-     * @param activityId 活动ID
-     * @param activity   活动信息
-     */
-    void updateActivity(Long activityId, Activity activity);
+    ActivityVO getMerchantActivity(Long merchantId, Long activityId);
 
-    /**
-     * 取消活动
-     *
-     * @param activityId 活动ID
-     */
-    void cancelActivity(Long activityId);
+    ActivityVO createMerchantActivity(Long merchantId, ActivityDTO request);
+
+    void updateMerchantActivity(Long merchantId, Long activityId, ActivityDTO request);
+
+    void cancelMerchantActivity(Long merchantId, Long activityId);
+
+    void deleteMerchantActivity(Long merchantId, Long activityId);
 
     /**
      * 查询积分排行榜

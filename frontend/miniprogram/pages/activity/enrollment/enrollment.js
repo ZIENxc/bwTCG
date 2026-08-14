@@ -37,7 +37,7 @@ Page({
       detail.location = detail.address;
       this.setData({
         detail: detail,
-        feeText: detail.fee ? util.formatPrice(detail.fee) : '0.00',
+        feeText: detail.feeCents ? util.formatPrice(detail.feeCents) : '0.00',
         'form.realName': (app.globalData.userInfo && app.globalData.userInfo.nickname) || ''
       });
     }).catch(() => {});
