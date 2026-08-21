@@ -103,6 +103,7 @@ public enum ResultCode {
     REFUND_NOT_ALLOWED(3012, "当前状态不允许退款"),
     REFUND_PROCESSING(3013, "退款申请处理中"),
     ADDRESS_NOT_EXIST(3014, "收货地址不存在"),
+    PRODUCT_PURCHASE_LIMIT(3015, "超过商品限购数量"),
 
     /**
      * ---------- 支付模块错误码 (4000-4999) ----------

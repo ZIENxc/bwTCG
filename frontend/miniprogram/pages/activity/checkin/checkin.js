@@ -25,15 +25,14 @@ Page({
   onLoad(options) {
     this.setData({
       activityId: options.id || '',
-      // 模拟生成签到码（实际由后端返回）
-      checkinCode: 'TCG-' + (options.id || '') + '-' + Date.now()
+      checkinCode: ''
     });
     this.loadCheckinInfo();
   },
 
   /**
    * 加载签到信息（二维码、状态）
-   * 复用活动详情接口中的签到相关字段
+   * 从后端读取签到二维码和状态
    */
   loadCheckinInfo() {
     if (!this.data.activityId) {
@@ -41,9 +40,10 @@ Page({
       return;
     }
     this.setData({ loading: true, loadError: false });
-    return activityApi.getActivityDetail(this.data.activityId).then((res) => {
+    return activityApi.getCheckinInfo(this.data.activityId).then((res) => {
       const data = res.data || {};
       this.setData({
+        checkinCode: data.checkinCode || '',
         qrCodeUrl: data.qrCodeUrl || '',
         checkinStatus: data.checkinStatus || 0,
         checkInPoints: Number(data.checkInPoints || 0)

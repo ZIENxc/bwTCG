@@ -30,8 +30,27 @@ function updateUserInfo(data) {
   return put('/api/user/info', data);
 }
 
+/**
+ * 获取积分汇总
+ * @returns {Promise}
+ */
+function getPointsSummary() {
+  return get('/api/user/points/summary');
+}
+
+/**
+ * 获取积分明细
+ * @param {Object} [params] - { page, size }
+ * @returns {Promise}
+ */
+function getPointsRecords(params = {}) {
+  return get('/api/user/points/records', params);
+}
+
 module.exports = {
   wxLogin,
   getUserInfo,
-  updateUserInfo
+  updateUserInfo,
+  getPointsSummary,
+  getPointsRecords
 };

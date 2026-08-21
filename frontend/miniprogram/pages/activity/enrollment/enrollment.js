@@ -94,6 +94,8 @@ Page({
       // 若返回支付参数则拉起支付
       if (data.payParams) {
         this.invokeWxPay(data.payParams, data.enrollmentId);
+      } else if (data.paymentStatus === 0) {
+        util.toast(data.message || '支付功能未配置，请稍后重试');
       } else {
         util.toast('报名成功', 'success');
         setTimeout(() => wx.navigateBack(), 1000);

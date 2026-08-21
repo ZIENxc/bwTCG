@@ -44,6 +44,16 @@
           <el-input-number v-model="form.stock" :min="0" :max="999999" />
         </el-form-item>
 
+        <el-form-item label="限购数量">
+          <el-input-number v-model="form.purchaseLimit" :min="0" :max="9999" />
+          <span class="form-tip">0 表示不限购，每个小程序账号累计最多可购买该数量</span>
+        </el-form-item>
+
+        <el-form-item label="配送方式">
+          <el-checkbox v-model="form.supportExpress">支持快递邮寄</el-checkbox>
+          <el-checkbox v-model="form.supportPickup">支持到店自提</el-checkbox>
+        </el-form-item>
+
         <el-form-item label="商品描述">
           <el-input v-model="form.description" type="textarea" :rows="5" placeholder="商品详情说明" />
         </el-form-item>
@@ -105,6 +115,9 @@ const form = reactive<{
   images: string[]
   priceYuan: number
   stock: number
+  purchaseLimit: number
+  supportExpress: boolean
+  supportPickup: boolean
   description: string
   specs: ProductSpec[]
 }>({
@@ -114,6 +127,9 @@ const form = reactive<{
   images: [],
   priceYuan: 0,
   stock: 0,
+  purchaseLimit: 0,
+  supportExpress: true,
+  supportPickup: true,
   description: '',
   specs: []
 })
@@ -135,6 +151,9 @@ async function loadDetail(): Promise<void> {
   form.images = data.images || []
   form.priceYuan = Number(formatPrice(data.basePrice))
   form.stock = data.totalStock
+  form.purchaseLimit = data.purchaseLimit || 0
+  form.supportExpress = data.supportExpress !== 0
+  form.supportPickup = data.supportPickup !== 0
   form.description = data.description || ''
   form.specs = []
 }
@@ -153,6 +172,9 @@ async function handleSubmit(): Promise<void> {
         images: form.images,
         basePrice: yuanToFen(form.priceYuan),
         totalStock: form.stock,
+        purchaseLimit: form.purchaseLimit,
+        supportExpress: form.supportExpress ? 1 : 0,
+        supportPickup: form.supportPickup ? 1 : 0,
         description: form.description,
         isMultiSpec: form.specs.length > 0 ? 1 : 0
       }

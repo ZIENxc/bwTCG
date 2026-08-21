@@ -72,6 +72,7 @@ public class CheckInServiceImpl implements CheckInService {
         if (!userId.equals(enrollment.getUserId())) {
             throw new BusinessException(ResultCode.ENROLLMENT_NOT_EXIST);
         }
+        requirePaid(enrollment);
 
         // 检查是否已签到
         CheckIn existing = checkInMapper.selectOne(
@@ -161,6 +162,7 @@ public class CheckInServiceImpl implements CheckInService {
         if (existing != null) {
             throw new BusinessException(ResultCode.CHECKIN_ALREADY_DONE);
         }
+        requirePaid(enrollment);
 
         // 校验位置
         Activity activity = activityMapper.selectById(activityId);
@@ -198,6 +200,7 @@ public class CheckInServiceImpl implements CheckInService {
     @Transactional(rollbackFor = Exception.class)
     public void merchantCheckIn(Long enrollmentId) {
         Enrollment enrollment = requireEnrollment(enrollmentId);
+        requirePaid(enrollment);
         ensureNotCheckedIn(enrollmentId);
         Activity activity = requireActivity(enrollment.getActivityId());
 
@@ -247,6 +250,13 @@ public class CheckInServiceImpl implements CheckInService {
             throw new BusinessException(ResultCode.ENROLLMENT_NOT_EXIST);
         }
         return enrollment;
+    }
+
+    private void requirePaid(Enrollment enrollment) {
+        if (enrollment.getPaymentStatus() == null
+                || enrollment.getPaymentStatus().intValue() != 1) {
+            throw new BusinessException(ResultCode.PAYMENT_FAIL, "请先完成报名支付");
+        }
     }
 
     private Activity requireActivity(Long activityId) {
@@ -312,6 +322,8 @@ public class CheckInServiceImpl implements CheckInService {
         record.setSourceId(checkIn.getId());
         record.setDescription("签到成功:" + activity.getTitle());
         record.setBalanceAfter(user.getAvailablePoints());
+        record.setExpireTime(LocalDateTime.of(9999, 12, 31, 23, 59, 59));
+        record.setExpired(0);
         pointsRecordMapper.insert(record);
     }
 

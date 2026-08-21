@@ -3,23 +3,34 @@ package com.tcg.activity.controller;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.tcg.activity.mapper.ActivityMapper;
 import com.tcg.activity.mapper.MatchRecordMapper;
+import com.tcg.common.constant.CommonConstants;
 import com.tcg.common.context.UserContext;
 import com.tcg.common.entity.Activity;
 import com.tcg.common.entity.MatchRecord;
+import com.tcg.common.exception.BusinessException;
 import com.tcg.common.result.R;
+import com.tcg.common.result.ResultCode;
+import com.tcg.common.util.QrCodeUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 商家战绩管理控制器
@@ -37,6 +48,8 @@ public class MatchController {
 
     private final MatchRecordMapper matchRecordMapper;
     private final ActivityMapper activityMapper;
+    private final RedisTemplate<String, Object> redisTemplate;
+    private final QrCodeUtil qrCodeUtil;
 
     /**
      * 查询指定活动的战绩记录
@@ -88,5 +101,39 @@ public class MatchController {
                 .orderByDesc(Activity::getStartTime);
         List<Activity> list = activityMapper.selectList(wrapper);
         return R.ok(list);
+    }
+
+    /**
+     * 生成商家实时参赛动态码。
+     *
+     * @param activityId 活动ID
+     * @return 动态码、二维码图片及有效期
+     */
+    @GetMapping("/dynamic-code")
+    @Operation(summary = "生成参赛动态码", description = "生成短时有效的参赛扫码二维码")
+    public R<Map<String, Object>> createDynamicCode(
+            @Parameter(description = "活动ID", required = true)
+            @RequestParam Long activityId) {
+        Long merchantId = UserContext.getUserId();
+        Activity activity = activityMapper.selectById(activityId);
+        if (activity == null || !merchantId.equals(activity.getMerchantId())) {
+            throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
+        }
+        String code = "M" + UUID.randomUUID().toString().replace("-", "")
+                .substring(0, 8).toUpperCase(Locale.ROOT);
+        String key = CommonConstants.REDIS_KEY_MATCH_DYNAMIC_CODE + code;
+        redisTemplate.opsForValue().set(key, activityId + ":" + merchantId,
+                CommonConstants.MATCH_DYNAMIC_CODE_TTL_SECONDS, TimeUnit.SECONDS);
+
+        String qrContent = "TCG-MATCH:" + code;
+        byte[] qrBytes = qrCodeUtil.generateQrCode(qrContent);
+        String qrCodeUrl = "data:image/png;base64," + Base64.getEncoder().encodeToString(qrBytes);
+        Map<String, Object> result = new java.util.LinkedHashMap<>();
+        result.put("code", code);
+        result.put("qrContent", qrContent);
+        result.put("qrCodeUrl", qrCodeUrl);
+        result.put("expiresAt", System.currentTimeMillis()
+                + CommonConstants.MATCH_DYNAMIC_CODE_TTL_SECONDS * 1000);
+        return R.ok(result);
     }
 }

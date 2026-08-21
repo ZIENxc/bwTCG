@@ -33,11 +33,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /** 订单业务实现。 */
 @Service
@@ -70,6 +72,12 @@ public class OrderServiceImpl implements OrderService {
         List<OrderItem> orderItems = new ArrayList<>();
         Long merchantId = null;
         BigDecimal goodsAmount = BigDecimal.ZERO;
+        Map<Long, Integer> requestedQuantities = new HashMap<>();
+        for (OrderCreateDTO.Item requestItem : request.getItems()) {
+            Product product = requireProduct(requestItem.getProductId());
+            requestedQuantities.merge(product.getId(),
+                    requireQuantity(requestItem.getQuantity()), Integer::sum);
+        }
         for (OrderCreateDTO.Item requestItem : request.getItems()) {
             int quantity = requireQuantity(requestItem.getQuantity());
             Product product = requireProduct(requestItem.getProductId());
@@ -78,6 +86,9 @@ public class OrderServiceImpl implements OrderService {
             } else if (!merchantId.equals(product.getMerchantId())) {
                 throw new BusinessException(ResultCode.PARAM_ERROR, "一次只能结算同一商家的商品");
             }
+            requireShippingSupport(shippingType, product);
+            requirePurchaseLimit(userId, product,
+                    requestedQuantities.getOrDefault(product.getId(), quantity));
 
             ProductSpec spec = requireSpec(product, requestItem.getSpecId());
             BigDecimal price = spec == null ? product.getBasePrice() : spec.getPrice();
@@ -272,6 +283,37 @@ public class OrderServiceImpl implements OrderService {
             throw new BusinessException(ResultCode.PRODUCT_OFF_SHELF);
         }
         return product;
+    }
+
+    private void requireShippingSupport(int shippingType, Product product) {
+        if (shippingType == 1 && !Integer.valueOf(1).equals(product.getSupportExpress())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "该商品不支持快递配送");
+        }
+        if (shippingType == 2 && !Integer.valueOf(1).equals(product.getSupportPickup())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "该商品不支持到店自提");
+        }
+    }
+
+    private void requirePurchaseLimit(Long userId, Product product, int requestedQuantity) {
+        int limit = product.getPurchaseLimit() == null ? 0 : product.getPurchaseLimit();
+        if (limit <= 0) {
+            return;
+        }
+        List<Order> orders = orderMapper.selectList(new LambdaQueryWrapper<Order>()
+                .eq(Order::getUserId, userId)
+                .ne(Order::getOrderStatus, OrderStatus.CANCELED.getCode()));
+        List<Long> orderIds = orders.stream().map(Order::getId).collect(Collectors.toList());
+        int purchased = 0;
+        if (!orderIds.isEmpty()) {
+            purchased = orderItemMapper.selectList(new LambdaQueryWrapper<OrderItem>()
+                            .eq(OrderItem::getProductId, product.getId())
+                            .in(OrderItem::getOrderId, orderIds))
+                    .stream().mapToInt(OrderItem::getQuantity).sum();
+        }
+        if (purchased + requestedQuantity > limit) {
+            throw new BusinessException(ResultCode.PRODUCT_PURCHASE_LIMIT,
+                    "该商品每个账号最多购买" + limit + "件");
+        }
     }
 
     private ProductSpec requireSpec(Product product, Long specId) {

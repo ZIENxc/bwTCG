@@ -51,3 +51,17 @@ export function getFinishedActivities() {
     method: 'get'
   })
 }
+
+/** 生成商家实时参赛动态码 */
+export function getDynamicCode(activityId: number) {
+  return request<{
+    code: string
+    qrContent: string
+    qrCodeUrl: string
+    expiresAt: number
+  }>({
+    url: '/merchant/match/dynamic-code',
+    method: 'get',
+    params: { activityId }
+  })
+}

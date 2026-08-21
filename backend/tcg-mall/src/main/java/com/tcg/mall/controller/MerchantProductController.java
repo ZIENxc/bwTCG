@@ -114,6 +114,15 @@ public class MerchantProductController {
         if (product.getTotalStock() == null) {
             product.setTotalStock(0);
         }
+        if (product.getPurchaseLimit() == null) {
+            product.setPurchaseLimit(0);
+        }
+        if (product.getSupportExpress() == null) {
+            product.setSupportExpress(1);
+        }
+        if (product.getSupportPickup() == null) {
+            product.setSupportPickup(1);
+        }
         log.info("创建商品: merchantId={}", merchantId);
         productMapper.insert(product);
         return R.ok(product);

@@ -41,6 +41,9 @@ export interface Product {
   totalStock: number
   status: number
   isMultiSpec?: number
+  purchaseLimit?: number
+  supportExpress?: number
+  supportPickup?: number
   createdAt?: string
   updatedAt?: string
 }
@@ -56,6 +59,9 @@ export interface ProductForm {
   basePrice: number
   totalStock: number
   isMultiSpec?: number
+  purchaseLimit?: number
+  supportExpress?: number
+  supportPickup?: number
 }
 
 /** 分页查询商品列表 */

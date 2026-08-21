@@ -45,6 +45,14 @@
           <template #default="{ row }">¥{{ formatPrice(row.basePrice) }}</template>
         </el-table-column>
         <el-table-column label="库存" prop="totalStock" width="100" align="center" />
+        <el-table-column label="限购" width="90" align="center">
+          <template #default="{ row }">{{ row.purchaseLimit || '不限' }}</template>
+        </el-table-column>
+        <el-table-column label="配送" width="130" align="center">
+          <template #default="{ row }">
+            {{ row.supportExpress === 0 && row.supportPickup === 0 ? '不支持' : (row.supportExpress === 0 ? '仅自提' : (row.supportPickup === 0 ? '仅快递' : '快递/自提')) }}
+          </template>
+        </el-table-column>
         <el-table-column label="状态" width="100" align="center">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'info'">

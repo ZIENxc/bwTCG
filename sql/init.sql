@@ -95,6 +95,7 @@ CREATE TABLE `activity` (
     `current_participants` INT      NOT NULL DEFAULT 0       COMMENT '当前报名人数',
     `fee_cents`     BIGINT          NOT NULL DEFAULT 0       COMMENT '报名费，单位：分(0表示免费活动)',
     `check_in_points` INT           NOT NULL DEFAULT 0       COMMENT '用户签到成功后获得的积分',
+    `count_for_lottery` TINYINT     NOT NULL DEFAULT 1       COMMENT '是否计入抽选参赛次数(0-否,1-是)',
     `prize_info`    TEXT            DEFAULT NULL             COMMENT '奖品信息',
     `required_match_count` INT      NOT NULL DEFAULT 0       COMMENT '抽奖所需最低比赛场次(0表示不限制)',
     `lottery_drawn`        TINYINT  NOT NULL DEFAULT 0       COMMENT '是否已开奖(0-未开奖,1-已开奖)',
@@ -200,6 +201,8 @@ CREATE TABLE `points_record` (
     `source_id`     BIGINT          DEFAULT NULL             COMMENT '来源关联ID',
     `description`   VARCHAR(200)    DEFAULT NULL             COMMENT '描述',
     `balance_after` INT             NOT NULL                 COMMENT '变动后余额',
+    `expire_time`   DATETIME        DEFAULT '9999-12-31 23:59:59' COMMENT '积分到期时间(9999表示永久有效)',
+    `expired`       TINYINT         NOT NULL DEFAULT 0       COMMENT '是否已过期(0-否,1-是)',
     `create_time`   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_time`   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     `deleted`       TINYINT         NOT NULL DEFAULT 0       COMMENT '逻辑删除(0-未删除,1-已删除)',
@@ -264,6 +267,9 @@ CREATE TABLE `product` (
     `total_stock`   INT             NOT NULL DEFAULT 0       COMMENT '总库存(所有规格合计)',
     `status`        TINYINT         NOT NULL DEFAULT 1       COMMENT '状态(0-下架,1-上架)',
     `is_multi_spec` TINYINT         NOT NULL DEFAULT 0       COMMENT '是否多规格(0-否,1-是)',
+    `purchase_limit` INT            NOT NULL DEFAULT 0       COMMENT '单个小程序账号限购数量(0-不限购)',
+    `support_express` TINYINT       NOT NULL DEFAULT 1       COMMENT '是否支持快递邮寄(0-否,1-是)',
+    `support_pickup` TINYINT        NOT NULL DEFAULT 1       COMMENT '是否支持到店自提(0-否,1-是)',
     `create_time`   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_time`   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     `deleted`       TINYINT         NOT NULL DEFAULT 0       COMMENT '逻辑删除(0-未删除,1-已删除)',
@@ -452,10 +458,10 @@ INSERT INTO `user_address` (`user_id`, `receiver_name`, `receiver_phone`, `provi
 (2, '小红', '13800138002', '上海市', '上海市', '徐汇区', '漕宝路120弄6号', 1);
 
 -- 活动初始数据 (包含1个免费活动)
-INSERT INTO `activity` (`id`, `merchant_id`, `title`, `description`, `format`, `start_time`, `end_time`, `address`, `latitude`, `longitude`, `max_participants`, `current_participants`, `fee_cents`, `prize_info`, `status`, `cover_image`) VALUES
-(1, 1, '周末TCG卡牌公开赛', '面向所有卡牌爱好者的公开赛事，采用瑞士制赛制', 1, DATE_ADD(NOW(), INTERVAL 7 DAY), DATE_ADD(NOW(), INTERVAL 7 DAY, INTERVAL 5 HOUR), '上海市浦东新区张江高科技园区博云路2号', 31.2047370, 121.5897740, 64, 25, 5000, '冠军:卡牌套装×1 + 积分200\n亚军:卡包×3 + 积分100\n季军:卡包×1 + 积分50', 1, 'https://example.com/activity1.jpg'),
-(2, 1, 'TCG新手友谊赛', '免费参加的新手友好赛事，适合初学者', 1, DATE_ADD(NOW(), INTERVAL 14 DAY), DATE_ADD(NOW(), INTERVAL 14 DAY, INTERVAL 4 HOUR), '上海市浦东新区张江高科技园区博云路2号', 31.2047370, 121.5897740, 32, 12, 0, '参与奖:积分20', 1, 'https://example.com/activity2.jpg'),
-(3, 1, 'TCG精英淘汰赛', '高水平淘汰赛，仅限资深玩家参加', 2, DATE_ADD(NOW(), INTERVAL 21 DAY), DATE_ADD(NOW(), INTERVAL 21 DAY, INTERVAL 6 HOUR), '上海市浦东新区张江高科技园区博云路2号', 31.2047370, 121.5897740, 16, 8, 10000, '冠军:限定卡牌×1 + 积分500\n亚军:卡盒×1 + 积分300', 1, 'https://example.com/activity3.jpg');
+INSERT INTO `activity` (`id`, `merchant_id`, `title`, `description`, `format`, `start_time`, `end_time`, `address`, `latitude`, `longitude`, `max_participants`, `current_participants`, `fee_cents`, `count_for_lottery`, `prize_info`, `status`, `cover_image`) VALUES
+(1, 1, '周末TCG卡牌公开赛', '面向所有卡牌爱好者的公开赛事，采用瑞士制赛制', 1, DATE_ADD(NOW(), INTERVAL 7 DAY), DATE_ADD(NOW(), INTERVAL 7 DAY, INTERVAL 5 HOUR), '上海市浦东新区张江高科技园区博云路2号', 31.2047370, 121.5897740, 64, 25, 5000, 1, '冠军:卡牌套装×1 + 积分200\n亚军:卡包×3 + 积分100\n季军:卡包×1 + 积分50', 1, 'https://example.com/activity1.jpg'),
+(2, 1, 'TCG新手友谊赛', '免费参加的新手友好赛事，适合初学者', 1, DATE_ADD(NOW(), INTERVAL 14 DAY), DATE_ADD(NOW(), INTERVAL 14 DAY, INTERVAL 4 HOUR), '上海市浦东新区张江高科技园区博云路2号', 31.2047370, 121.5897740, 32, 12, 0, 1, '参与奖:积分20', 1, 'https://example.com/activity2.jpg'),
+(3, 1, 'TCG精英淘汰赛', '高水平淘汰赛，仅限资深玩家参加', 2, DATE_ADD(NOW(), INTERVAL 21 DAY), DATE_ADD(NOW(), INTERVAL 21 DAY, INTERVAL 6 HOUR), '上海市浦东新区张江高科技园区博云路2号', 31.2047370, 121.5897740, 16, 8, 10000, 1, '冠军:限定卡牌×1 + 积分500\n亚军:卡盒×1 + 积分300', 1, 'https://example.com/activity3.jpg');
 
 -- 报名初始数据
 INSERT INTO `enrollment` (`activity_id`, `user_id`, `payment_amount_cents`, `payment_status`, `enrollment_status`, `order_no`, `transaction_id`) VALUES

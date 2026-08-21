@@ -102,7 +102,7 @@ public class LotteryServiceImpl implements LotteryService {
         // 4. 校验比赛场次是否达标（仅当设置了门槛时）
         Integer requiredMatchCount = activity.getRequiredMatchCount();
         if (requiredMatchCount != null && requiredMatchCount > 0) {
-            int currentMatchCount = matchRecordMapper.countUserMatchCount(userId, activityId);
+            int currentMatchCount = matchRecordMapper.countUserLotteryQualifyingCount(userId);
             log.info("场次校验: userId={}, activityId={}, required={}, current={}",
                     userId, activityId, requiredMatchCount, currentMatchCount);
             if (currentMatchCount < requiredMatchCount) {
@@ -514,7 +514,7 @@ public class LotteryServiceImpl implements LotteryService {
 
         int currentMatchCount = 0;
         if (enrolled && requiredMatchCount > 0) {
-            currentMatchCount = matchRecordMapper.countUserMatchCount(userId, activityId);
+            currentMatchCount = matchRecordMapper.countUserLotteryQualifyingCount(userId);
         }
         vo.setCurrentMatchCount(currentMatchCount);
 

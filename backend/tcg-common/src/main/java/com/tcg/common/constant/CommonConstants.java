@@ -109,4 +109,10 @@ public class CommonConstants {
      * Redis Key：防重提交流
      */
     public static final String REDIS_KEY_DUPLICATE_SUBMIT = REDIS_KEY_PREFIX + "duplicate:";
+
+    /** Redis Key：商家实时参赛动态码 */
+    public static final String REDIS_KEY_MATCH_DYNAMIC_CODE = REDIS_KEY_PREFIX + "match:dynamic:";
+
+    /** 参赛动态码有效期（秒） */
+    public static final long MATCH_DYNAMIC_CODE_TTL_SECONDS = 60L;
 }

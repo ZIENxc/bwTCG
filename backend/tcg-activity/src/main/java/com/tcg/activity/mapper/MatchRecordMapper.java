@@ -17,14 +17,14 @@ import org.apache.ibatis.annotations.Select;
 public interface MatchRecordMapper extends BaseMapper<MatchRecord> {
 
     /**
-     * 统计用户在指定活动中的总比赛场次
-     * 总场次 = 胜场数 + 败场数
+     * 统计用户在所有“计入抽选次数”活动中的参赛次数。
      *
-     * @param userId     用户ID
-     * @param activityId 活动ID
-     * @return 总比赛场次
+     * @param userId 用户ID
+     * @return 参赛次数
      */
-    @Select("SELECT COALESCE(SUM(win_count + lose_count), 0) FROM match_record "
-            + "WHERE user_id = #{userId} AND activity_id = #{activityId} AND deleted = 0")
-    int countUserMatchCount(@Param("userId") Long userId, @Param("activityId") Long activityId);
+    @Select("SELECT COUNT(*) FROM match_record mr "
+            + "INNER JOIN activity a ON mr.activity_id = a.id AND a.deleted = 0 "
+            + "WHERE mr.user_id = #{userId} AND mr.deleted = 0 "
+            + "AND COALESCE(a.count_for_lottery, 1) = 1")
+    int countUserLotteryQualifyingCount(@Param("userId") Long userId);
 }

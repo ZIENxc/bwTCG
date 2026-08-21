@@ -87,7 +87,8 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                     new LambdaQueryWrapper<Enrollment>()
                             .eq(Enrollment::getActivityId, activityId)
                             .eq(Enrollment::getUserId, userId));
-            if (existing != null && !Integer.valueOf(0).equals(existing.getEnrollmentStatus())) {
+            if (existing != null && !Integer.valueOf(0).equals(existing.getEnrollmentStatus())
+                    && PayStatus.PAID.getCode().equals(existing.getPaymentStatus())) {
                 throw new BusinessException(ResultCode.ENROLLMENT_ALREADY_EXIST);
             }
 

@@ -50,6 +50,9 @@ public class CartServiceImpl implements CartService {
             vo.setPrice(spec == null ? product.getBasePrice() : spec.getPrice());
             vo.setSpecText(spec == null ? null : spec.getSpecName());
             vo.setStock(spec == null ? product.getTotalStock() : spec.getStock());
+            vo.setPurchaseLimit(product.getPurchaseLimit() == null ? 0 : product.getPurchaseLimit());
+            vo.setSupportExpress(product.getSupportExpress() == null ? 1 : product.getSupportExpress());
+            vo.setSupportPickup(product.getSupportPickup() == null ? 1 : product.getSupportPickup());
             result.add(vo);
         }
         return result;

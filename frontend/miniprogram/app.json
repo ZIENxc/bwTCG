@@ -10,6 +10,8 @@
     "pages/activity/ranking/ranking",
     "pages/activity/lottery/lottery",
     "pages/activity/my-prizes/my-prizes",
+    "pages/points/points",
+    "pages/match/scan/scan",
     "pages/product/list/list",
     "pages/product/detail/detail",
     "pages/exchange/list/list",

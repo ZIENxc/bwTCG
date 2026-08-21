@@ -81,4 +81,22 @@ public class Product extends BaseEntity {
      */
     @TableField("is_multi_spec")
     private Integer isMultiSpec;
+
+    /**
+     * 单个小程序账号限购数量（0表示不限购）
+     */
+    @TableField("purchase_limit")
+    private Integer purchaseLimit;
+
+    /**
+     * 是否支持快递邮寄（0-否，1-是）
+     */
+    @TableField("support_express")
+    private Integer supportExpress;
+
+    /**
+     * 是否支持到店自提（0-否，1-是）
+     */
+    @TableField("support_pickup")
+    private Integer supportPickup;
 }

@@ -170,6 +170,16 @@ Page({
    * 数量增加
    */
   onPlus() {
+    const detail = this.data.detail || {};
+    const maxStock = detail.totalStock || 0;
+    let max = maxStock;
+    if (detail.purchaseLimit > 0) {
+      max = Math.min(max, detail.purchaseLimit);
+    }
+    if (this.data.quantity >= max) {
+      util.toast(max > 0 ? '已达购买上限' : '库存不足');
+      return;
+    }
     this.setData({ quantity: this.data.quantity + 1 });
   },
 
@@ -256,7 +266,9 @@ Page({
       name: detail.name,
       coverUrl: detail.coverUrl,
       price: detail.basePrice,
-      specText: this.data.selectedSpecText
+      specText: this.data.selectedSpecText,
+      supportExpress: detail.supportExpress !== 0,
+      supportPickup: detail.supportPickup !== 0
     };
     // 通过缓存传递给订单确认页
     wx.setStorageSync('confirm_items', [item]);

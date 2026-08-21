@@ -17,7 +17,10 @@ public class ActivityVO {
     private String title;
     private String description;
     private String coverImage;
+    private Integer format;
     private String location;
+    private Double latitude;
+    private Double longitude;
     private Long enrollStartTime;
     private Long enrollEndTime;
     private Long activityStartTime;
@@ -27,6 +30,8 @@ public class ActivityVO {
     private Long feeCents;
     private Integer checkInPoints;
     private Integer requiredMatchCount;
+    private Integer countForLottery;
+    private String prizeInfo;
     private Integer lotteryDrawn;
     private Long drawTime;
     private Integer status;
@@ -39,7 +44,10 @@ public class ActivityVO {
         vo.setTitle(activity.getTitle());
         vo.setDescription(activity.getDescription());
         vo.setCoverImage(activity.getCoverImage());
+        vo.setFormat(activity.getFormat());
         vo.setLocation(activity.getAddress());
+        vo.setLatitude(activity.getLatitude());
+        vo.setLongitude(activity.getLongitude());
         vo.setEnrollStartTime(toMillis(activity.getEnrollStartTime()));
         vo.setEnrollEndTime(toMillis(activity.getEnrollEndTime()));
         vo.setActivityStartTime(toMillis(activity.getStartTime()));
@@ -49,6 +57,8 @@ public class ActivityVO {
         vo.setFeeCents(activity.getFeeCents());
         vo.setCheckInPoints(activity.getCheckInPoints());
         vo.setRequiredMatchCount(activity.getRequiredMatchCount());
+        vo.setCountForLottery(activity.getCountForLottery());
+        vo.setPrizeInfo(activity.getPrizeInfo());
         vo.setLotteryDrawn(activity.getLotteryDrawn());
         vo.setDrawTime(toMillis(activity.getDrawTime()));
         vo.setStatus(activity.getStatus());

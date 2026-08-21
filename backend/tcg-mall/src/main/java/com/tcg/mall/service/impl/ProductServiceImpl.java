@@ -82,6 +82,9 @@ public class ProductServiceImpl implements ProductService {
         vo.setDescription(product.getDescription());
         vo.setBasePrice(product.getBasePrice());
         vo.setTotalStock(product.getTotalStock());
+        vo.setPurchaseLimit(product.getPurchaseLimit() == null ? 0 : product.getPurchaseLimit());
+        vo.setSupportExpress(product.getSupportExpress() == null ? 1 : product.getSupportExpress());
+        vo.setSupportPickup(product.getSupportPickup() == null ? 1 : product.getSupportPickup());
         if (productSpecs.isEmpty()) {
             vo.setSpecs(java.util.List.of());
             vo.setSkuList(java.util.List.of());
@@ -127,6 +130,15 @@ public class ProductServiceImpl implements ProductService {
         }
         if (product.getIsMultiSpec() == null) {
             product.setIsMultiSpec(0);
+        }
+        if (product.getPurchaseLimit() == null) {
+            product.setPurchaseLimit(0);
+        }
+        if (product.getSupportExpress() == null) {
+            product.setSupportExpress(1);
+        }
+        if (product.getSupportPickup() == null) {
+            product.setSupportPickup(1);
         }
 
         productMapper.insert(product);

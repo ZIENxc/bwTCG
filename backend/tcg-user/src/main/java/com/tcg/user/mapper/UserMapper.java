@@ -27,4 +27,9 @@ public interface UserMapper extends BaseMapper<User> {
             + "available_points = available_points + #{points} "
             + "WHERE id = #{userId} AND deleted = 0")
     int adjustPoints(@Param("userId") Long userId, @Param("points") Integer points);
+
+    /** 仅扣减可用积分，保留累计积分（用于积分到期）。 */
+    @Update("UPDATE user SET available_points = GREATEST(available_points - #{points}, 0) "
+            + "WHERE id = #{userId} AND deleted = 0")
+    int decrementAvailablePoints(@Param("userId") Long userId, @Param("points") Integer points);
 }

@@ -217,7 +217,9 @@ Page({
         name: i.name,
         coverUrl: i.coverUrl,
         price: i.price,
-        specText: i.specText
+        specText: i.specText,
+        supportExpress: i.supportExpress !== 0,
+        supportPickup: i.supportPickup !== 0
       };
     });
     wx.setStorageSync('confirm_items', items);

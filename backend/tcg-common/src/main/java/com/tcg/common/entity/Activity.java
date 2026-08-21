@@ -110,6 +110,10 @@ public class Activity extends BaseEntity {
     @TableField("check_in_points")
     private Integer checkInPoints;
 
+    /** 是否计入抽选参赛次数（0-否，1-是，默认1）。 */
+    @TableField("count_for_lottery")
+    private Integer countForLottery;
+
     /**
      * 奖品信息
      */

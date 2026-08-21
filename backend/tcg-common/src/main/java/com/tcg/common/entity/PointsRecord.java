@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.time.LocalDateTime;
+
 /**
  * 积分记录实体类
  * 对应数据库表：points_record
@@ -53,4 +55,12 @@ public class PointsRecord extends BaseEntity {
      */
     @TableField("balance_after")
     private Integer balanceAfter;
+
+    /** 积分到期时间，永久积分使用 9999-12-31 23:59:59。 */
+    @TableField("expire_time")
+    private LocalDateTime expireTime;
+
+    /** 是否已过期（0-否，1-是）。 */
+    @TableField("expired")
+    private Integer expired;
 }

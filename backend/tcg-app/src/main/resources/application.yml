@@ -102,9 +102,12 @@ tcg:
 
   # 微信支付配置
   wechat-pay:
+    enabled: ${TCG_WECHAT_PAY_ENABLED:false}
     mch-id: your-mch-id
     app-id: your-wechat-app-id
-    api-key: your-api-key
+    merchant-serial-number: your-merchant-serial-number
+    merchant-private-key: ${TCG_WECHAT_PAY_PRIVATE_KEY:}
+    api-v3-key: your-api-v3-key
     notify-url: https://your-domain.com/api/wx-pay/notify
     refund-notify-url: https://your-domain.com/api/wx-pay/refund/notify
 

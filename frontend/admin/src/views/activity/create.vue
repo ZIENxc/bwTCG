@@ -30,6 +30,14 @@
           <el-input v-model="form.title" placeholder="请输入活动名称" maxlength="50" show-word-limit />
         </el-form-item>
 
+        <el-form-item v-if="form.type === 1" label="赛制" prop="format">
+          <el-radio-group v-model="form.format">
+            <el-radio :value="1">瑞士制</el-radio>
+            <el-radio :value="2">淘汰赛</el-radio>
+            <el-radio :value="3">混合赛制</el-radio>
+          </el-radio-group>
+        </el-form-item>
+
         <el-form-item label="活动封面">
           <Upload v-model="form.coverImage" :limit="1" tip="建议尺寸 750x400，不超过 5MB" />
         </el-form-item>
@@ -37,6 +45,14 @@
         <!-- 赛事活动：显示地点 -->
         <el-form-item v-if="form.type === 1" label="活动地点" prop="location">
           <el-input v-model="form.location" placeholder="请输入活动地点" />
+        </el-form-item>
+
+        <el-form-item v-if="form.type === 1" label="经纬度" prop="locationCoordinate">
+          <div class="coordinate-row">
+            <el-input-number v-model="form.latitude" :min="-90" :max="90" :precision="6" :controls="false" placeholder="纬度" />
+            <el-input-number v-model="form.longitude" :min="-180" :max="180" :precision="6" :controls="false" placeholder="经度" />
+          </div>
+          <span class="form-tip">用于签到距离校验，请填写活动地点的准确坐标</span>
         </el-form-item>
 
         <!-- 报名时间（两种活动都需要） -->
@@ -91,6 +107,15 @@
 
         <el-form-item label="活动描述">
           <el-input v-model="form.description" type="textarea" :rows="5" placeholder="活动详情说明" />
+        </el-form-item>
+
+        <el-form-item v-if="form.type === 1" label="奖品信息">
+          <el-input v-model="form.prizeInfo" type="textarea" :rows="3" placeholder="可选，填写活动奖励说明" />
+        </el-form-item>
+
+        <el-form-item v-if="form.type === 1" label="计入抽选次数">
+          <el-switch v-model="form.countForLottery" />
+          <span class="form-tip">关闭后，该活动不会计入用户参与奖品抽选所需的参赛次数</span>
         </el-form-item>
 
         <!-- 抽奖配置 -->
@@ -149,7 +174,10 @@ const form = reactive<{
   type: number
   title: string
   coverImage: string
+  format: number
   location: string
+  latitude: number
+  longitude: number
   enrollRange: [Date, Date] | null
   activityRange: [Date, Date] | null
   drawTime: Date | null
@@ -158,11 +186,16 @@ const form = reactive<{
   checkInPoints: number
   description: string
   requiredMatchCount: number
+  countForLottery: boolean
+  prizeInfo: string
 }>({
   type: ACTIVITY_TYPE.TOURNAMENT,
   title: '',
   coverImage: '',
+  format: 1,
   location: '',
+  latitude: 31.204737,
+  longitude: 121.589774,
   enrollRange: defaultSchedule.enrollRange,
   activityRange: defaultSchedule.activityRange,
   drawTime: defaultSchedule.drawTime,
@@ -170,7 +203,9 @@ const form = reactive<{
   feeYuan: 0,
   checkInPoints: 0,
   description: '',
-  requiredMatchCount: 0
+  requiredMatchCount: 0,
+  countForLottery: true,
+  prizeInfo: ''
 })
 
 // 基础校验规则
@@ -186,6 +221,7 @@ const baseRules: FormRules = {
 const tournamentRules: FormRules = {
   ...baseRules,
   location: [{ required: true, message: '请输入活动地点', trigger: 'blur' }],
+  locationCoordinate: [{ required: true, message: '请填写经纬度', trigger: 'change' }],
   activityRange: [{ required: true, message: '请选择活动时间', trigger: 'change' }]
 }
 
@@ -233,7 +269,10 @@ async function loadDetail(): Promise<void> {
   form.type = data.type || ACTIVITY_TYPE.TOURNAMENT
   form.title = data.title
   form.coverImage = data.coverImage || ''
+  form.format = data.format || 1
   form.location = data.location || ''
+  form.latitude = data.latitude ?? 31.204737
+  form.longitude = data.longitude ?? 121.589774
   const enrollStart = toDate(data.enrollStartTime)
   const enrollEnd = toDate(data.enrollEndTime)
   if (enrollStart && enrollEnd) {
@@ -254,6 +293,8 @@ async function loadDetail(): Promise<void> {
   form.checkInPoints = data.checkInPoints || 0
   form.description = data.description || ''
   form.requiredMatchCount = data.requiredMatchCount || 0
+  form.countForLottery = data.countForLottery !== 0
+  form.prizeInfo = data.prizeInfo || ''
 }
 
 // 提交保存
@@ -267,14 +308,19 @@ async function handleSubmit(): Promise<void> {
         type: form.type,
         title: form.title,
         coverImage: form.coverImage,
+        format: form.format,
         location: form.location,
+        latitude: form.latitude,
+        longitude: form.longitude,
         enrollStartTime: form.enrollRange![0].getTime(),
         enrollEndTime: form.enrollRange![1].getTime(),
         maxParticipants: form.maxParticipants,
         feeCents: yuanToFen(form.feeYuan),
         checkInPoints: isLottery.value ? 0 : form.checkInPoints,
         description: form.description,
-        requiredMatchCount: form.requiredMatchCount
+        requiredMatchCount: form.requiredMatchCount,
+        countForLottery: form.countForLottery,
+        prizeInfo: form.prizeInfo
       }
 
       if (isLottery.value) {
@@ -313,5 +359,10 @@ onMounted(loadDetail)
   font-size: 12px;
   color: $color-text-secondary;
   line-height: 1.4;
+}
+
+.coordinate-row {
+  display: flex;
+  gap: 12px;
 }
 </style>

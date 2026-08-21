@@ -20,7 +20,16 @@ public class ActivityDTO {
     private String title;
     private String description;
     private String coverImage;
+    @Min(value = 1, message = "赛制不正确")
+    @Max(value = 3, message = "赛制不正确")
+    private Integer format;
     private String location;
+    @Min(value = -90, message = "纬度不正确")
+    @Max(value = 90, message = "纬度不正确")
+    private Double latitude;
+    @Min(value = -180, message = "经度不正确")
+    @Max(value = 180, message = "经度不正确")
+    private Double longitude;
     @NotNull(message = "报名开始时间不能为空")
     private Long enrollStartTime;
     @NotNull(message = "报名截止时间不能为空")
@@ -41,4 +50,6 @@ public class ActivityDTO {
     @Min(value = 0, message = "最低比赛场次不能小于0")
     @Max(value = 999, message = "最低比赛场次不能超过999")
     private Integer requiredMatchCount;
+    private Boolean countForLottery;
+    private String prizeInfo;
 }

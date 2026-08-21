@@ -60,6 +60,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '战绩录入', icon: 'Trophy' }
       },
       {
+        path: 'match/code',
+        name: 'MatchCode',
+        component: () => import('@/views/match/code.vue'),
+        meta: { title: '参赛动态码', icon: 'FullScreen' }
+      },
+      {
         path: 'points-rule',
         name: 'PointsRule',
         component: () => import('@/views/points-rule/index.vue'),

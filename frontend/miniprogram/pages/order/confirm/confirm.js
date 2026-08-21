@@ -69,6 +69,7 @@ Page({
       goodsCents: goodsCents,
       goodsText: util.formatPrice(goodsCents)
     });
+    this.applyShippingOptions();
     this.recalc();
   },
 
@@ -89,8 +90,32 @@ Page({
    */
   onShippingChange(e) {
     const shippingType = e.currentTarget.dataset.value;
+    if (!this.data.shippingOptions.some((item) => item.value === shippingType)) {
+      util.toast('当前商品不支持该配送方式');
+      return;
+    }
     this.setData({ shippingType: shippingType });
     this.recalc();
+  },
+
+  applyShippingOptions() {
+    const items = this.data.items || [];
+    if (!items.length) {
+      return;
+    }
+    const supportExpress = items.every((item) => item.supportExpress !== false);
+    const supportPickup = items.every((item) => item.supportPickup !== false);
+    const shippingOptions = [];
+    if (supportExpress) {
+      shippingOptions.push({ value: SHIPPING_EXPRESS, label: '快递配送' });
+    }
+    if (supportPickup) {
+      shippingOptions.push({ value: SHIPPING_PICKUP, label: '到店自提' });
+    }
+    const current = shippingOptions.some((item) => item.value === this.data.shippingType)
+      ? this.data.shippingType
+      : (shippingOptions[0] ? shippingOptions[0].value : 0);
+    this.setData({ shippingOptions, shippingType: current });
   },
 
   onChooseAddress() {

@@ -16,4 +16,7 @@ public class CartItemVO {
     private BigDecimal price;
     private String specText;
     private Integer stock;
+    private Integer purchaseLimit;
+    private Integer supportExpress;
+    private Integer supportPickup;
 }

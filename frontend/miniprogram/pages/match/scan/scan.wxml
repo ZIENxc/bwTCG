@@ -1,0 +1,22 @@
+<view class="page">
+  <view class="scan-card">
+    <view class="scan-kicker">PARTICIPATION SCAN</view>
+    <view class="scan-title">扫码记录参赛次数</view>
+    <view class="scan-desc">请扫描商家展示的实时动态码，确认后本次参赛次数会计入抽选资格。</view>
+    <button class="scan-btn" bindtap="onScan" loading="{{scanning}}" disabled="{{scanning}}">
+      {{scanning ? '扫码中' : '扫描动态码'}}
+    </button>
+  </view>
+
+  <view class="result-card" wx:if="{{result}}">
+    <view class="result-title">记录成功</view>
+    <view class="result-row">
+      <text>活动</text>
+      <text>{{result.activityTitle}}</text>
+    </view>
+    <view class="result-row">
+      <text>当前参赛次数</text>
+      <text class="result-count">{{result.matchCount}}</text>
+    </view>
+  </view>
+</view>

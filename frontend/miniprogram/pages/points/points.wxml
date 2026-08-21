@@ -1,0 +1,25 @@
+<view class="page">
+  <view class="summary-card">
+    <view class="summary-value">{{summary.availablePoints}}</view>
+    <view class="summary-label">当前可用积分</view>
+    <view class="summary-meta">
+      <text>累计 {{summary.totalPoints}}</text>
+      <text wx:if="{{summary.expiringSoonCount > 0}}">{{summary.expiringSoonCount}} 笔即将过期</text>
+    </view>
+  </view>
+
+  <view class="section-title">积分记录</view>
+  <view class="record-list">
+    <view class="record-item" wx:for="{{records}}" wx:key="id">
+      <view class="record-main">
+        <view class="record-desc">{{item.description || '积分变动'}}</view>
+        <view class="record-time">{{item.timeText}}</view>
+        <view class="record-expire">有效期：{{item.expireText}}</view>
+      </view>
+      <view class="record-points {{item.points > 0 ? 'income' : 'spend'}}">{{item.sign}}{{item.points}}</view>
+    </view>
+  </view>
+
+  <view class="load-more" wx:if="{{loading}}">加载中...</view>
+  <view class="empty" wx:if="{{!loading && records.length === 0}}">暂无积分记录</view>
+</view>

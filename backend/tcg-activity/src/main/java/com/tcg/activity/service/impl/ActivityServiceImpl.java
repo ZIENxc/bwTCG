@@ -118,9 +118,6 @@ public class ActivityServiceImpl implements ActivityService {
         activity.setMerchantId(merchantId);
         activity.setCurrentParticipants(0);
         activity.setStatus(ActivityStatus.REGISTERING.getCode());
-        activity.setLatitude(0D);
-        activity.setLongitude(0D);
-        activity.setFormat(1);
         activityMapper.insert(activity);
         log.info("活动创建成功: merchantId={}, activityId={}", merchantId, activity.getId());
         return toActivityVO(activity);
@@ -139,7 +136,10 @@ public class ActivityServiceImpl implements ActivityService {
                 .set(Activity::getTitle, activity.getTitle())
                 .set(Activity::getDescription, activity.getDescription())
                 .set(Activity::getCoverImage, activity.getCoverImage())
+                .set(Activity::getFormat, activity.getFormat())
                 .set(Activity::getAddress, activity.getAddress())
+                .set(Activity::getLatitude, activity.getLatitude())
+                .set(Activity::getLongitude, activity.getLongitude())
                 .set(Activity::getEnrollStartTime, activity.getEnrollStartTime())
                 .set(Activity::getEnrollEndTime, activity.getEnrollEndTime())
                 .set(Activity::getStartTime, activity.getStartTime())
@@ -148,7 +148,9 @@ public class ActivityServiceImpl implements ActivityService {
                 .set(Activity::getMaxParticipants, activity.getMaxParticipants())
                 .set(Activity::getFeeCents, activity.getFeeCents())
                 .set(Activity::getCheckInPoints, activity.getCheckInPoints())
-                .set(Activity::getRequiredMatchCount, activity.getRequiredMatchCount()));
+                .set(Activity::getRequiredMatchCount, activity.getRequiredMatchCount())
+                .set(Activity::getCountForLottery, activity.getCountForLottery())
+                .set(Activity::getPrizeInfo, activity.getPrizeInfo()));
         if (updated != 1) {
             throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
         }
@@ -200,8 +202,9 @@ public class ActivityServiceImpl implements ActivityService {
         }
         if (Integer.valueOf(1).equals(request.getType())) {
             if (request.getLocation() == null || request.getLocation().trim().isEmpty()
-                    || request.getActivityStartTime() == null || request.getActivityEndTime() == null) {
-                throw new BusinessException(ResultCode.PARAM_ERROR, "赛事活动必须填写地点和活动时间");
+                    || request.getActivityStartTime() == null || request.getActivityEndTime() == null
+                    || request.getLatitude() == null || request.getLongitude() == null) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "赛事活动必须填写地点、经纬度和活动时间");
             }
             LocalDateTime start = toDateTime(request.getActivityStartTime());
             LocalDateTime end = toDateTime(request.getActivityEndTime());
@@ -227,7 +230,12 @@ public class ActivityServiceImpl implements ActivityService {
         activity.setTitle(request.getTitle().trim());
         activity.setDescription(request.getDescription());
         activity.setCoverImage(request.getCoverImage());
+        activity.setFormat(request.getFormat() == null ? Integer.valueOf(1) : request.getFormat());
         activity.setAddress(Integer.valueOf(1).equals(request.getType()) ? request.getLocation().trim() : "");
+        activity.setLatitude(request.getLatitude() == null
+                ? Double.valueOf(0D) : request.getLatitude());
+        activity.setLongitude(request.getLongitude() == null
+                ? Double.valueOf(0D) : request.getLongitude());
         activity.setEnrollStartTime(toDateTime(request.getEnrollStartTime()));
         activity.setEnrollEndTime(toDateTime(request.getEnrollEndTime()));
         LocalDateTime drawTime = toDateTime(request.getDrawTime());
@@ -243,6 +251,9 @@ public class ActivityServiceImpl implements ActivityService {
                 && request.getCheckInPoints() != null ? request.getCheckInPoints() : Integer.valueOf(0));
         activity.setRequiredMatchCount(request.getRequiredMatchCount() == null
                 ? Integer.valueOf(0) : request.getRequiredMatchCount());
+        activity.setCountForLottery(request.getCountForLottery() == null
+                ? Integer.valueOf(1) : (request.getCountForLottery() ? 1 : 0));
+        activity.setPrizeInfo(request.getPrizeInfo());
         return activity;
     }
 

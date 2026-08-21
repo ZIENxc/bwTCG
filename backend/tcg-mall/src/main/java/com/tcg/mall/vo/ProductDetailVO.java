@@ -19,6 +19,9 @@ public class ProductDetailVO {
     private String description;
     private BigDecimal basePrice;
     private Integer totalStock;
+    private Integer purchaseLimit;
+    private Integer supportExpress;
+    private Integer supportPickup;
     private List<SpecGroup> specs;
     private List<Sku> skuList;
 

@@ -51,6 +51,15 @@ function checkin(data) {
 }
 
 /**
+ * 获取当前用户报名签到信息
+ * @param {number|string} activityId - 活动ID
+ * @returns {Promise}
+ */
+function getCheckinInfo(activityId) {
+  return get('/api/checkin/info', { activityId });
+}
+
+/**
  * 积分排行榜
  * @param {Object} [params] - { type: 'week'|'month'|'all', activityId }
  * @returns {Promise}
@@ -66,5 +75,6 @@ module.exports = {
   getEnrollmentStatus,
   cancelEnrollment,
   checkin,
+  getCheckinInfo,
   getRanking
 };

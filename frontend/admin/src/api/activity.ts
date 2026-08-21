@@ -35,7 +35,10 @@ export interface Activity {
   type: number
   description?: string
   coverImage?: string
+  format?: number
   location?: string
+  latitude?: number
+  longitude?: number
   enrollStartTime: number
   enrollEndTime: number
   activityStartTime: number
@@ -46,6 +49,8 @@ export interface Activity {
   feeCents: number
   checkInPoints: number
   requiredMatchCount: number
+  countForLottery?: number
+  prizeInfo?: string
   lotteryDrawn?: number
   drawTime?: number
   status: number
@@ -59,7 +64,10 @@ export interface ActivityForm {
   type: number
   description?: string
   coverImage?: string
+  format?: number
   location?: string
+  latitude?: number
+  longitude?: number
   enrollStartTime: number
   enrollEndTime: number
   /** 活动开始时间（赛事活动必填） */
@@ -72,6 +80,8 @@ export interface ActivityForm {
   /** 用户线下签到成功后获得的积分 */
   checkInPoints?: number
   requiredMatchCount?: number
+  countForLottery?: boolean
+  prizeInfo?: string
   /** 开奖时间（抽奖活动必填，到时间自动开奖） */
   drawTime?: number
 }

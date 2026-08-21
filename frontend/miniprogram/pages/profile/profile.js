@@ -22,9 +22,11 @@ Page({
     // 功能入口
     funcEntries: [
       { icon: '/images/icons/feature-event.png', text: '我的报名', desc: '查看已报名的赛事', path: '/pages/activity/list/list' },
+      { icon: '/images/icons/nav-home.png', text: '参赛扫码', desc: '扫描商家动态码记录参赛次数', path: '/pages/match/scan/scan' },
       { icon: '/images/icons/order-receiving.png', text: '我的订单', desc: '管理购买与配送', path: '/pages/order/list/list' },
       { icon: '/images/icons/nav-home.png', text: '我的地址', desc: '管理收货人与配送地址', path: '/pages/address/list/list' },
       { icon: '/images/icons/feature-points.png', text: '我的奖品', desc: '查看抽选结果与领奖进度', path: '/pages/activity/my-prizes/my-prizes' },
+      { icon: '/images/icons/feature-points.png', text: '积分明细', desc: '查看积分获取与消耗记录', path: '/pages/points/points' },
       { icon: '/images/icons/feature-points.png', text: '兑换记录', desc: '查看积分好礼进度', path: '/pages/exchange/records/records' }
     ]
   },

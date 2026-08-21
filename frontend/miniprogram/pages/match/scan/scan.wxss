@@ -1,0 +1,68 @@
+.page {
+  min-height: 100vh;
+  padding: 30rpx;
+  box-sizing: border-box;
+  background: var(--bg-page);
+}
+
+.scan-card {
+  padding: 48rpx 34rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, #18212f, #111318);
+}
+
+.scan-kicker {
+  color: #d8ab59;
+  font-size: 22rpx;
+  letter-spacing: 2rpx;
+}
+
+.scan-title {
+  margin-top: 12rpx;
+  color: #f2ead9;
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.scan-desc {
+  margin-top: 16rpx;
+  color: #9aa0aa;
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.scan-btn {
+  margin-top: 36rpx;
+  border-radius: 16rpx;
+  background: #d8ab59;
+  color: #17181b;
+  font-weight: 600;
+}
+
+.result-card {
+  margin-top: 30rpx;
+  padding: 30rpx 26rpx;
+  border-radius: 20rpx;
+  background: #15171c;
+}
+
+.result-title {
+  margin-bottom: 18rpx;
+  color: #57b97c;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14rpx;
+  color: #9aa0aa;
+  font-size: 25rpx;
+}
+
+.result-count {
+  color: #d8ab59;
+  font-size: 34rpx;
+  font-weight: 700;
+}

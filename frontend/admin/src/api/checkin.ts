@@ -18,15 +18,16 @@ export interface EnrollmentQuery extends PageQuery {
 
 /** 报名记录实体 */
 export interface Enrollment {
-  id: number
-  activityId: number
+  id: string
+  activityId: string
   activityTitle?: string
-  userId: number
+  userId: string
   nickname: string
   phone?: string
   checkCode: string
-  status: number
-  enrolledAt: number
+  enrollmentStatus: number
+  paymentStatus?: number
+  enrolledAt?: number
   checkedInAt?: number
 }
 
@@ -60,6 +61,15 @@ export function checkinById(enrollmentId: number) {
   return request<CheckinResult>({
     url: `/merchant/checkin/${enrollmentId}`,
     method: 'put'
+  })
+}
+
+/** 查询活动签到统计 */
+export function getCheckinStats(activityId: number) {
+  return request<{ total: number; checked: number; unchecked: number; checkinRate: number }>({
+    url: '/merchant/checkin/stats',
+    method: 'get',
+    params: { activityId }
   })
 }
 

@@ -23,7 +23,15 @@
     <view class="sub-info">
       <text>销量 {{detail.sales || 0}}</text>
       <text>库存 {{detail.totalStock || 0}}</text>
+      <text wx:if="{{detail.purchaseLimit > 0}}">限购 {{detail.purchaseLimit}}</text>
     </view>
+  </view>
+
+  <view class="delivery-card card" wx:if="{{detail.supportExpress !== 0 || detail.supportPickup !== 0}}">
+    <text class="delivery-label">配送</text>
+    <text class="delivery-text">
+      {{detail.supportExpress !== 0 ? (detail.supportPickup !== 0 ? '支持快递 / 到店自提' : '支持快递邮寄') : '仅支持到店自提'}}
+    </text>
   </view>
 
   <!-- 规格选择入口 -->
