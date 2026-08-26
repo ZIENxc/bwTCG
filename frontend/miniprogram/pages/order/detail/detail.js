@@ -23,6 +23,9 @@ Page({
   onLoad(options) {
     this.setData({ id: options.id || '' });
     this.loadDetail();
+    if (options.poll === '1') {
+      this.waitForPayment(6);
+    }
   },
 
   /**
@@ -89,6 +92,68 @@ Page({
         }
       }
     });
+  },
+
+  onRefund() {
+    wx.showModal({
+      title: '申请退款',
+      content: '确认申请该订单退款吗？',
+      success: (res) => {
+        if (!res.confirm) return;
+        orderApi.requestRefund(this.data.id).then(() => {
+          util.toast('退款申请已提交', 'success');
+          this.loadDetail();
+        }).catch(() => {});
+      }
+    });
+  },
+
+  onPay() {
+    if (!this.data.id || !this.data.detail || Number(this.data.detail.payStatus) === 1) {
+      return;
+    }
+    orderApi.payOrder(this.data.id).then((res) => {
+      const data = res.data || {};
+      if (data.payParams) {
+        this.invokeWxPay(data.payParams);
+      } else {
+        util.toast(data.message || '支付功能暂未配置');
+      }
+    }).catch(() => {});
+  },
+
+  invokeWxPay(payParams) {
+    wx.requestPayment({
+      timeStamp: payParams.timeStamp,
+      nonceStr: payParams.nonceStr,
+      package: payParams.package,
+      signType: payParams.signType || 'MD5',
+      paySign: payParams.paySign,
+      success: () => {
+        util.toast('支付已提交，正在确认');
+        this.waitForPayment(6);
+      },
+      fail: () => util.toast('支付已取消')
+    });
+  },
+
+  waitForPayment(attempts) {
+    if (attempts <= 0) {
+      util.toast('支付结果确认中，请稍后刷新订单');
+      this.loadDetail();
+      return;
+    }
+    setTimeout(() => {
+      orderApi.getOrderDetail(this.data.id).then((res) => {
+        const detail = res.data || {};
+        if (Number(detail.payStatus) === 1) {
+          this.loadDetail();
+          util.toast('支付成功', 'success');
+          return;
+        }
+        this.waitForPayment(attempts - 1);
+      }).catch(() => this.waitForPayment(attempts - 1));
+    }, 1000);
   },
 
   /**

@@ -7,48 +7,55 @@
 
 .scan-card {
   padding: 48rpx 34rpx;
-  border-radius: 24rpx;
-  background: linear-gradient(135deg, #18212f, #111318);
+  border: 1rpx solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-card));
+  box-shadow: var(--shadow-card);
 }
 
 .scan-kicker {
-  color: #d8ab59;
+  color: var(--accent);
   font-size: 22rpx;
   letter-spacing: 2rpx;
 }
 
 .scan-title {
   margin-top: 12rpx;
-  color: #f2ead9;
+  color: var(--text-primary);
   font-size: 40rpx;
   font-weight: 700;
 }
 
 .scan-desc {
   margin-top: 16rpx;
-  color: #9aa0aa;
+  color: var(--text-secondary);
   font-size: 26rpx;
   line-height: 1.6;
 }
 
 .scan-btn {
   margin-top: 36rpx;
-  border-radius: 16rpx;
-  background: #d8ab59;
+  height: 80rpx;
+  line-height: 80rpx;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--accent-light), var(--accent));
   color: #17181b;
   font-weight: 600;
 }
+.scan-btn::after { border: none; }
 
 .result-card {
   margin-top: 30rpx;
   padding: 30rpx 26rpx;
-  border-radius: 20rpx;
-  background: #15171c;
+  border: 1rpx solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
 }
 
 .result-title {
   margin-bottom: 18rpx;
-  color: #57b97c;
+  color: var(--success);
   font-size: 30rpx;
   font-weight: 700;
 }
@@ -57,12 +64,12 @@
   display: flex;
   justify-content: space-between;
   margin-top: 14rpx;
-  color: #9aa0aa;
+  color: var(--text-secondary);
   font-size: 25rpx;
 }
 
 .result-count {
-  color: #d8ab59;
+  color: var(--accent-light);
   font-size: 34rpx;
   font-weight: 700;
 }

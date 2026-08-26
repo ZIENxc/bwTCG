@@ -4,6 +4,7 @@ import com.tcg.activity.service.EnrollmentService;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.result.ResultCode;
 import com.tcg.common.service.WechatPayService;
+import com.tcg.mall.service.OrderService;
 import com.wechat.pay.java.service.payments.model.Transaction;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class PaymentNotifyController {
 
     private final WechatPayService wechatPayService;
     private final EnrollmentService enrollmentService;
+    private final OrderService orderService;
 
     @PostMapping("/notify")
     public Map<String, Object> notify(HttpServletRequest request) throws IOException {
@@ -38,14 +40,26 @@ public class PaymentNotifyController {
         try {
             Transaction transaction = wechatPayService.parsePaymentNotification(
                     serial, timestamp, nonce, signature, signType, body);
+            if (!wechatPayService.matchesMerchant(transaction.getAppid(), transaction.getMchid())) {
+                throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "支付商户信息不匹配");
+            }
             if (Transaction.TradeStateEnum.SUCCESS.equals(transaction.getTradeState())
                     && transaction.getOutTradeNo() != null) {
+                if (transaction.getAmount() == null || transaction.getAmount().getTotal() == null
+                        || !"CNY".equalsIgnoreCase(transaction.getAmount().getCurrency())) {
+                    throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "支付金额信息无效");
+                }
                 String attach = transaction.getAttach();
                 if (attach != null && attach.startsWith("enrollment:")) {
                     enrollmentService.handlePaymentCallback(
-                            transaction.getOutTradeNo(), transaction.getTransactionId());
+                            transaction.getOutTradeNo(), transaction.getTransactionId(),
+                            transaction.getAmount().getTotal().longValue(), attach);
+                } else if (attach != null && attach.startsWith("order:")) {
+                    orderService.handlePaymentCallback(
+                            transaction.getOutTradeNo(), transaction.getTransactionId(),
+                            transaction.getAmount().getTotal().longValue(), attach);
                 } else {
-                    log.warn("未识别的支付回调附加数据: attach={}", attach);
+                    throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "未识别的支付回调附加数据");
                 }
             }
             return Map.of("code", "SUCCESS", "message", "成功");

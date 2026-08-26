@@ -31,6 +31,7 @@ import com.tcg.common.vo.UserInfoVO;
 import com.tcg.user.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -77,26 +78,27 @@ public class LotteryServiceImpl implements LotteryService {
 
         // 1. 校验活动存在
         Activity activity = activityService.getActivityDetail(activityId);
-        if (activity == null) {
-            throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
-        }
+        validateLotteryActivity(activity);
 
         // 2. 校验活动是否已开奖
-        if (activity.getLotteryDrawn() != null && activity.getLotteryDrawn() == 1) {
+        if (Integer.valueOf(1).equals(activity.getLotteryDrawn())) {
             throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN);
         }
         if (activity.getDrawTime() != null && !LocalDateTime.now().isBefore(activity.getDrawTime())) {
             throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN, "抽奖报名已截止");
         }
+        validateLotteryWindow(activity);
 
         // 3. 根据活动类型校验参与条件
         // 抽奖活动(type=2)：无需报名活动，可直接参与抽奖
         // 赛事活动(type=1)：需要先报名活动
-        if (activity.getType() == null || activity.getType() == 1) {
+        if (Integer.valueOf(1).equals(activity.getType())) {
             Enrollment enrollment = enrollmentService.getByUserAndActivity(userId, activityId);
-            if (enrollment == null) {
+            if (enrollment == null || !Integer.valueOf(1).equals(enrollment.getPaymentStatus())) {
                 throw new BusinessException(ResultCode.NOT_ENROLLED);
             }
+        } else if (!Integer.valueOf(2).equals(activity.getType())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "抽奖活动类型无效");
         }
 
         // 4. 校验比赛场次是否达标（仅当设置了门槛时）
@@ -131,7 +133,18 @@ public class LotteryServiceImpl implements LotteryService {
             record.setType(1); // 报名记录
             record.setStatus(0); // 待开奖
             record.setEnrollTime(LocalDateTime.now());
-            recordMapper.insert(record);
+            int inserted;
+            try {
+                inserted = recordMapper.insertRegistrationIfAbsent(userId, activityId);
+            } catch (DuplicateKeyException e) {
+                throw new BusinessException(ResultCode.ALREADY_REGISTERED);
+            }
+            if (inserted == 0 && recordMapper.countByUserAndActivityAndType(userId, activityId, 1) == 0) {
+                // 兼容旧数据库/测试替身，正常数据库走上面的原子插入。
+                recordMapper.insert(record);
+            } else if (inserted == 0) {
+                throw new BusinessException(ResultCode.ALREADY_REGISTERED);
+            }
         }
 
         log.info("报名成功: userId={}, activityId={}", userId, activityId);
@@ -143,7 +156,8 @@ public class LotteryServiceImpl implements LotteryService {
     @Transactional(rollbackFor = Exception.class)
     public LotteryEligibilityVO cancelRegistration(Long userId, Long activityId) {
         Activity activity = activityService.getActivityDetail(activityId);
-        if (activity.getLotteryDrawn() != null && activity.getLotteryDrawn() == 1) {
+        validateLotteryActivity(activity);
+        if (Integer.valueOf(1).equals(activity.getLotteryDrawn())) {
             throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN);
         }
         if (activity.getDrawTime() != null && !LocalDateTime.now().isBefore(activity.getDrawTime())) {
@@ -162,12 +176,21 @@ public class LotteryServiceImpl implements LotteryService {
 
         // 1. 校验活动存在且属于该商家
         Activity activity = activityService.getActivityDetail(activityId);
-        if (activity == null || !activity.getMerchantId().equals(merchantId)) {
+        if (activity == null || !java.util.Objects.equals(activity.getMerchantId(), merchantId)) {
             throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
+        }
+        if (!Integer.valueOf(2).equals(activity.getType())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "只有抽奖活动可以执行统一开奖");
+        }
+        if (ActivityStatus.CANCELED.getCode().equals(activity.getStatus())) {
+            throw new BusinessException(ResultCode.ACTIVITY_CANCELED);
+        }
+        if (activity.getDrawTime() != null && LocalDateTime.now().isBefore(activity.getDrawTime())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "尚未到达开奖时间");
         }
 
         // 2. 校验活动是否已开奖
-        if (activity.getLotteryDrawn() != null && activity.getLotteryDrawn() == 1) {
+        if (Integer.valueOf(1).equals(activity.getLotteryDrawn())) {
             throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN);
         }
 
@@ -304,7 +327,7 @@ public class LotteryServiceImpl implements LotteryService {
                     vo.setPrizeName(record.getPrizeName());
                     vo.setPrizeImage(record.getPrizeImage());
                     vo.setWinTime(record.getWinTime());
-                    vo.setClaimStatus(record.getStatus() == 1 ? 1 : 2);
+                    vo.setClaimStatus(Integer.valueOf(1).equals(record.getStatus()) ? 1 : 2);
                     vo.setClaimTime(record.getClaimTime());
 
                     // 填充用户信息
@@ -457,7 +480,7 @@ public class LotteryServiceImpl implements LotteryService {
     @Transactional(rollbackFor = Exception.class)
     public void configActivityPrizes(Long merchantId, Long activityId, List<Long> prizeIds) {
         Activity activity = requireMerchantLotteryActivity(merchantId, activityId);
-        if (activity.getLotteryDrawn() != null && activity.getLotteryDrawn() == 1) {
+        if (Integer.valueOf(1).equals(activity.getLotteryDrawn())) {
             throw new BusinessException(ResultCode.LOTTERY_ALREADY_DRAWN);
         }
 
@@ -501,10 +524,12 @@ public class LotteryServiceImpl implements LotteryService {
 
         // 1. 直接抽奖活动无需活动报名；赛事活动仍要求先报名
         Activity activity = activityService.getActivityDetail(activityId);
-        boolean requiresEnrollment = activity == null || activity.getType() == null || activity.getType() == 1;
+        validateLotteryActivity(activity);
+        boolean requiresEnrollment = Integer.valueOf(1).equals(activity.getType());
         Enrollment enrollment = requiresEnrollment
                 ? enrollmentService.getByUserAndActivity(userId, activityId) : null;
-        boolean enrolled = !requiresEnrollment || enrollment != null;
+        boolean enrolled = !requiresEnrollment || (enrollment != null
+                && Integer.valueOf(1).equals(enrollment.getPaymentStatus()));
         vo.setEnrolled(enrolled);
 
         // 2. 校验场次达标
@@ -526,7 +551,7 @@ public class LotteryServiceImpl implements LotteryService {
         vo.setRegistered(registerCount > 0);
 
         // 4. 活动是否已开奖
-        boolean lotteryDrawn = activity != null && activity.getLotteryDrawn() != null && activity.getLotteryDrawn() == 1;
+        boolean lotteryDrawn = activity != null && Integer.valueOf(1).equals(activity.getLotteryDrawn());
         vo.setLotteryDrawn(lotteryDrawn);
 
         // 5. 如果已开奖，查询中奖状态
@@ -668,7 +693,36 @@ public class LotteryServiceImpl implements LotteryService {
                 return prize;
             }
         }
-        return availablePrizes.get(availablePrizes.size() - 1);
+        for (int index = availablePrizes.size() - 1; index >= 0; index--) {
+            LotteryPrize prize = availablePrizes.get(index);
+            if (prize.getWinRate() != null && prize.getWinRate().compareTo(BigDecimal.ZERO) > 0) {
+                return prize;
+            }
+        }
+        return availablePrizes.get(0);
+    }
+
+    private void validateLotteryActivity(Activity activity) {
+        if (activity == null) {
+            throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
+        }
+        if (!Integer.valueOf(1).equals(activity.getType())
+                && !Integer.valueOf(2).equals(activity.getType())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "抽奖活动类型无效");
+        }
+        if (ActivityStatus.CANCELED.getCode().equals(activity.getStatus())) {
+            throw new BusinessException(ResultCode.ACTIVITY_CANCELED);
+        }
+    }
+
+    private void validateLotteryWindow(Activity activity) {
+        LocalDateTime now = LocalDateTime.now();
+        if (activity.getEnrollStartTime() != null && now.isBefore(activity.getEnrollStartTime())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "抽奖报名尚未开始");
+        }
+        if (activity.getEnrollEndTime() != null && !now.isBefore(activity.getEnrollEndTime())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "抽奖报名已截止");
+        }
     }
 
     private LotteryPrize selectPrizeByStock(List<LotteryPrize> prizes, Random random) {
@@ -689,7 +743,7 @@ public class LotteryServiceImpl implements LotteryService {
     private Activity requireMerchantLotteryActivity(Long merchantId, Long activityId) {
         Activity activity = activityService.getActivityDetail(activityId);
         if (activity == null || !merchantId.equals(activity.getMerchantId())
-                || activity.getType() == null || activity.getType() != 2) {
+                || !Integer.valueOf(2).equals(activity.getType())) {
             throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
         }
         return activity;
@@ -721,8 +775,8 @@ public class LotteryServiceImpl implements LotteryService {
         vo.setPrizeId(record.getPrizeId());
         vo.setPrizeName(record.getPrizeName());
         vo.setPrizeImage(record.getPrizeImage());
-        vo.setIsWin(record.getStatus() != null && record.getStatus() != LotteryRecordStatus.NOT_WON.getCode()
-                && record.getType() != null && record.getType() == 2);
+        vo.setIsWin(record.getStatus() != null && !record.getStatus().equals(LotteryRecordStatus.NOT_WON.getCode())
+                && Integer.valueOf(2).equals(record.getType()));
         vo.setStatus(record.getStatus());
         vo.setStatusDesc(LotteryRecordStatus.getByCode(record.getStatus()) != null
                 ? LotteryRecordStatus.getByCode(record.getStatus()).getDescription() : "");

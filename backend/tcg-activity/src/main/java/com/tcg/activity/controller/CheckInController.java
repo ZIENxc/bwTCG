@@ -64,7 +64,7 @@ public class CheckInController {
     @PostMapping("/verify")
     public R<Void> verify(@RequestBody CheckInRequest request) {
         Long userId = UserContext.getUserId();
-        if (request.getActivityId() == null || request.getLatitude() == null
+        if (request == null || request.getActivityId() == null || request.getLatitude() == null
                 || request.getLongitude() == null) {
             throw new BusinessException(ResultCode.PARAM_ERROR);
         }

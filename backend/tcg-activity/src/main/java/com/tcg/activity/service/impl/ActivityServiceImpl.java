@@ -59,7 +59,7 @@ public class ActivityServiceImpl implements ActivityService {
         String endTime = null;
         LocalDateTime now = LocalDateTime.now();
 
-        switch (timeRange) {
+        switch (timeRange == null ? "all" : timeRange) {
             case "week":
                 startTime = now.toString().substring(0, 10);
                 endTime = now.plusWeeks(1).toString().substring(0, 10);
@@ -161,8 +161,8 @@ public class ActivityServiceImpl implements ActivityService {
     @Transactional(rollbackFor = Exception.class)
     public void cancelMerchantActivity(Long merchantId, Long activityId) {
         Activity activity = requireMerchantActivity(merchantId, activityId);
-        if (activity.getStatus().equals(ActivityStatus.FINISHED.getCode())
-                || activity.getStatus().equals(ActivityStatus.CANCELED.getCode())) {
+        if (ActivityStatus.FINISHED.getCode().equals(activity.getStatus())
+                || ActivityStatus.CANCELED.getCode().equals(activity.getStatus())) {
             throw new BusinessException("当前活动状态不允许取消");
         }
         activityMapper.update(null, new LambdaUpdateWrapper<Activity>()
@@ -195,6 +195,21 @@ public class ActivityServiceImpl implements ActivityService {
     }
 
     private void validateActivity(ActivityDTO request) {
+        if (request == null || request.getType() == null || request.getTitle() == null
+                || request.getTitle().trim().isEmpty()
+                || request.getEnrollStartTime() == null || request.getEnrollEndTime() == null) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "活动基础信息不能为空");
+        }
+        if (!Integer.valueOf(1).equals(request.getType())
+                && !Integer.valueOf(2).equals(request.getType())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "活动类型不正确");
+        }
+        if (request.getFeeCents() == null || request.getFeeCents() < 0
+                || (request.getMaxParticipants() != null && request.getMaxParticipants() < 0)
+                || (request.getCheckInPoints() != null && request.getCheckInPoints() < 0)
+                || (request.getRequiredMatchCount() != null && request.getRequiredMatchCount() < 0)) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "活动数值参数不正确");
+        }
         LocalDateTime enrollStart = toDateTime(request.getEnrollStartTime());
         LocalDateTime enrollEnd = toDateTime(request.getEnrollEndTime());
         if (!enrollStart.isBefore(enrollEnd)) {
@@ -205,6 +220,11 @@ public class ActivityServiceImpl implements ActivityService {
                     || request.getActivityStartTime() == null || request.getActivityEndTime() == null
                     || request.getLatitude() == null || request.getLongitude() == null) {
                 throw new BusinessException(ResultCode.PARAM_ERROR, "赛事活动必须填写地点、经纬度和活动时间");
+            }
+            if (!Double.isFinite(request.getLatitude()) || !Double.isFinite(request.getLongitude())
+                    || request.getLatitude() < -90D || request.getLatitude() > 90D
+                    || request.getLongitude() < -180D || request.getLongitude() > 180D) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "活动经纬度不正确");
             }
             LocalDateTime start = toDateTime(request.getActivityStartTime());
             LocalDateTime end = toDateTime(request.getActivityEndTime());
@@ -295,25 +315,29 @@ public class ActivityServiceImpl implements ActivityService {
         List<Activity> activities = activityMapper.selectList(null);
 
         for (Activity activity : activities) {
-            if (activity.getStatus().equals(ActivityStatus.CANCELED.getCode())
-                    || activity.getStatus().equals(ActivityStatus.FINISHED.getCode())) {
+            if (ActivityStatus.CANCELED.getCode().equals(activity.getStatus())
+                    || ActivityStatus.FINISHED.getCode().equals(activity.getStatus())) {
+                continue;
+            }
+            if (activity.getStartTime() == null || activity.getEndTime() == null) {
+                log.warn("活动缺少开始或结束时间，跳过状态流转: activityId={}", activity.getId());
                 continue;
             }
 
             Integer newStatus = null;
             if (now.isBefore(activity.getStartTime())) {
                 // 活动未开始，保持报名中
-                if (!activity.getStatus().equals(ActivityStatus.REGISTERING.getCode())) {
+                if (!ActivityStatus.REGISTERING.getCode().equals(activity.getStatus())) {
                     newStatus = ActivityStatus.REGISTERING.getCode();
                 }
             } else if (now.isBefore(activity.getEndTime())) {
                 // 活动进行中
-                if (!activity.getStatus().equals(ActivityStatus.ONGOING.getCode())) {
+                if (!ActivityStatus.ONGOING.getCode().equals(activity.getStatus())) {
                     newStatus = ActivityStatus.ONGOING.getCode();
                 }
             } else {
                 // 活动已结束
-                if (!activity.getStatus().equals(ActivityStatus.FINISHED.getCode())) {
+                if (!ActivityStatus.FINISHED.getCode().equals(activity.getStatus())) {
                     newStatus = ActivityStatus.FINISHED.getCode();
                 }
             }

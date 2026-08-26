@@ -20,12 +20,14 @@
   font-size: 26rpx;
   color: var(--text-secondary);
   background-color: var(--bg-card);
-  border-radius: 8rpx;
+  border: 1rpx solid var(--border-color);
+  border-radius: var(--radius-sm);
 }
 
 .tab-item.active {
   color: #1a1a1a;
   background-color: var(--accent);
+  border-color: var(--accent);
   font-weight: 600;
 }
 
@@ -36,9 +38,11 @@
 
 .order-card {
   background-color: var(--bg-card);
-  border-radius: 16rpx;
+  border: 1rpx solid var(--border-color);
+  border-radius: var(--radius-lg);
   padding: 24rpx;
   margin-bottom: 20rpx;
+  box-shadow: var(--shadow-card);
 }
 
 .order-header {
@@ -70,8 +74,8 @@
 .goods-cover {
   width: 120rpx;
   height: 120rpx;
-  border-radius: 8rpx;
-  background-color: #3a3a3a;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-soft);
   flex-shrink: 0;
 }
 

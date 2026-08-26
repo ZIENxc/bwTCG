@@ -97,6 +97,9 @@ public class MerchantCheckinController {
     @PostMapping("/verify")
     @Operation(summary = "核销签到", description = "根据核销码或报名ID完成签到核销")
     public R<Map<String, Object>> verify(@RequestBody Map<String, Object> body) {
+        if (body == null) {
+            throw new BusinessException(ResultCode.PARAM_ERROR);
+        }
         Enrollment enrollment;
         if (body.get("enrollmentId") != null) {
             enrollment = enrollmentMapper.selectById(toLong(body.get("enrollmentId")));
@@ -258,6 +261,10 @@ public class MerchantCheckinController {
         if (value == null) {
             throw new BusinessException(ResultCode.PARAM_ERROR);
         }
-        return Long.valueOf(value.toString());
+        try {
+            return Long.valueOf(value.toString());
+        } catch (NumberFormatException e) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "ID格式不正确");
+        }
     }
 }

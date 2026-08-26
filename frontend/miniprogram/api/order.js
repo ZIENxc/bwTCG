@@ -31,6 +31,11 @@ function getOrderDetail(id) {
   return get('/api/order/detail/' + id);
 }
 
+/** 为待支付订单重新生成支付参数。 */
+function payOrder(id) {
+  return post('/api/order/pay/' + id);
+}
+
 /**
  * 取消订单
  * @param {number|string} id - 订单ID
@@ -40,9 +45,15 @@ function cancelOrder(id) {
   return put('/api/order/cancel/' + id);
 }
 
+function requestRefund(id) {
+  return post('/api/order/refund/' + id);
+}
+
 module.exports = {
   createOrder,
   getOrderList,
   getOrderDetail,
-  cancelOrder
+  payOrder,
+  cancelOrder,
+  requestRefund
 };

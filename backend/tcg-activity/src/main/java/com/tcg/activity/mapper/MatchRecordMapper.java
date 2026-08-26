@@ -22,9 +22,9 @@ public interface MatchRecordMapper extends BaseMapper<MatchRecord> {
      * @param userId 用户ID
      * @return 参赛次数
      */
-    @Select("SELECT COUNT(*) FROM match_record mr "
+    @Select("SELECT COUNT(DISTINCT mr.activity_id) FROM match_record mr "
             + "INNER JOIN activity a ON mr.activity_id = a.id AND a.deleted = 0 "
             + "WHERE mr.user_id = #{userId} AND mr.deleted = 0 "
-            + "AND COALESCE(a.count_for_lottery, 1) = 1")
+            + "AND a.type = 1 AND COALESCE(a.count_for_lottery, 1) = 1")
     int countUserLotteryQualifyingCount(@Param("userId") Long userId);
 }

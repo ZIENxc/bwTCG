@@ -76,7 +76,10 @@
   <!-- 底部操作 -->
   <view class="footer safe-bottom" wx:if="{{detail.status === 1}}">
     <button class="btn btn-ghost footer-btn" bindtap="onCancel">取消订单</button>
-    <button class="btn btn-primary footer-btn">去支付</button>
+    <button class="btn btn-primary footer-btn" bindtap="onPay">去支付</button>
+  </view>
+  <view class="footer safe-bottom" wx:if="{{detail.payStatus === 1 && detail.refundStatus === 0}}">
+    <button class="btn btn-ghost footer-btn" bindtap="onRefund">申请退款</button>
   </view>
 </view>
 

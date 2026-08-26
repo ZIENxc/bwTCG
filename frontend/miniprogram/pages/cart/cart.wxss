@@ -32,9 +32,11 @@
   display: flex;
   align-items: center;
   background-color: var(--bg-card);
-  border-radius: 16rpx;
+  border: 1rpx solid var(--border-color);
+  border-radius: var(--radius-lg);
   padding: 20rpx;
   margin-bottom: 16rpx;
+  box-shadow: var(--shadow-card);
 }
 
 .check-box {
@@ -58,8 +60,8 @@
 .item-cover {
   width: 160rpx;
   height: 160rpx;
-  border-radius: 8rpx;
-  background-color: #3a3a3a;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-soft);
   flex-shrink: 0;
 }
 
@@ -113,8 +115,8 @@
   text-align: center;
   font-size: 28rpx;
   color: var(--text-primary);
-  background-color: var(--bg-primary);
-  border-radius: 8rpx;
+  background-color: var(--bg-soft);
+  border-radius: var(--radius-sm);
 }
 
 .qty-num {
@@ -139,8 +141,9 @@
   display: flex;
   align-items: center;
   padding: 16rpx 24rpx;
-  background-color: var(--bg-card);
+  background: rgba(20, 23, 29, .96);
   border-top: 1rpx solid var(--border-color);
+  backdrop-filter: blur(18rpx);
 }
 
 .check-all {

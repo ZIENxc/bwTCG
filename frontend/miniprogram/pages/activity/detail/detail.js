@@ -50,7 +50,12 @@ Page({
       if (detail.type === 1 && app.globalData.userInfo) {
         try {
           const statusRes = await activityApi.getEnrollmentStatus(this.data.id);
-          detail.enrolled = !!(statusRes.data && statusRes.data.enrolled);
+          const enrollmentStatus = statusRes.data || {};
+          detail.enrolled = !!(enrollmentStatus.enrolled
+            && Number(enrollmentStatus.paymentStatus) === 1);
+          detail.paymentPending = !!(enrollmentStatus.enrolled
+            && Number(enrollmentStatus.paymentStatus) === 0
+            && Number(enrollmentStatus.enrollmentStatus) !== 0);
         } catch (e) {
           detail.enrolled = false;
         }
@@ -108,6 +113,7 @@ Page({
         ? { text: '参与抽选', disabled: false }
         : { text: '暂不可参与', disabled: true };
     }
+    if (detail.paymentPending) return { text: '继续支付', disabled: false };
     if (detail.enrolled) return { text: '已加入报名', disabled: true };
     if (canEnroll) return { text: '立即报名', disabled: false };
     const textMap = { 0: '活动已取消', 2: '活动进行中', 3: '活动已结束' };
@@ -139,14 +145,14 @@ Page({
   onCancelEnrollment() {
     if (this.data.canceling) return;
     wx.showModal({
-      title: '取消报名',
-      content: '确认取消本次赛事报名吗？',
-      confirmText: '确认取消',
+      title: '申请退款',
+      content: '确认申请本次赛事报名退款吗？',
+      confirmText: '确认退款',
       success: (modal) => {
         if (!modal.confirm) return;
         this.setData({ canceling: true });
-        activityApi.cancelEnrollment(this.data.id).then(() => {
-          util.toast('已取消报名', 'success');
+        activityApi.refundEnrollment(this.data.id).then(() => {
+          util.toast('退款申请已提交', 'success');
           this.loadDetail();
         }).catch(() => {}).finally(() => this.setData({ canceling: false }));
       }

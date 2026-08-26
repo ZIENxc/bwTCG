@@ -36,6 +36,15 @@ public interface LotteryRecordMapper extends BaseMapper<LotteryRecord> {
                                        @Param("activityId") Long activityId,
                                        @Param("type") Integer type);
 
+    /** 仅在不存在有效报名记录时插入，避免并发请求重复报名。 */
+    @Insert("INSERT INTO lottery_record (activity_id, user_id, type, status, enroll_time) "
+            + "SELECT #{activityId}, #{userId}, 1, 0, NOW() "
+            + "WHERE NOT EXISTS (SELECT 1 FROM lottery_record "
+            + "WHERE user_id = #{userId} AND activity_id = #{activityId} "
+            + "AND type = 1 AND deleted = 0)")
+    int insertRegistrationIfAbsent(@Param("userId") Long userId,
+                                   @Param("activityId") Long activityId);
+
     @Update("UPDATE lottery_record SET deleted = 0, enroll_time = NOW(), update_time = NOW() "
             + "WHERE user_id = #{userId} AND activity_id = #{activityId} "
             + "AND type = 1 AND status = 0 AND deleted = 1")

@@ -4,7 +4,7 @@
     <view class="summary-label">当前可用积分</view>
     <view class="summary-meta">
       <text>累计 {{summary.totalPoints}}</text>
-      <text wx:if="{{summary.expiringSoonCount > 0}}">{{summary.expiringSoonCount}} 笔即将过期</text>
+      <text wx:if="{{summary.expiringSoonPoints > 0}}">{{summary.expiringSoonPoints}} 积分即将过期</text>
     </view>
   </view>
 

@@ -1,27 +1,29 @@
 .page {
   min-height: 100vh;
   padding: 24rpx;
-  background: var(--bg-page);
+  background: var(--bg-primary);
   box-sizing: border-box;
 }
 
 .summary-card {
   padding: 40rpx 30rpx;
-  border-radius: 20rpx;
-  background: linear-gradient(135deg, #172032, #111318);
-  color: #f7ead2;
+  border: 1rpx solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-card));
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
 }
 
 .summary-value {
   font-size: 72rpx;
   font-weight: 800;
-  color: #d8ab59;
+  color: var(--accent-light);
 }
 
 .summary-label {
   margin-top: 8rpx;
   font-size: 24rpx;
-  color: #9da2ab;
+  color: var(--text-secondary);
 }
 
 .summary-meta {
@@ -29,12 +31,12 @@
   gap: 24rpx;
   margin-top: 18rpx;
   font-size: 22rpx;
-  color: #7f858f;
+  color: var(--text-minor);
 }
 
 .section-title {
   margin: 36rpx 8rpx 16rpx;
-  color: #e8e6e1;
+  color: var(--text-primary);
   font-size: 28rpx;
   font-weight: 600;
 }
@@ -44,9 +46,9 @@
   align-items: center;
   padding: 26rpx 24rpx;
   margin-bottom: 16rpx;
-  border: 1rpx solid rgba(255,255,255,0.06);
-  border-radius: 16rpx;
-  background: #15171c;
+  border: 1rpx solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
 }
 
 .record-main {
@@ -55,14 +57,14 @@
 }
 
 .record-desc {
-  color: #e8e6e1;
+  color: var(--text-primary);
   font-size: 27rpx;
 }
 
 .record-time,
 .record-expire {
   margin-top: 8rpx;
-  color: #777d87;
+  color: var(--text-minor);
   font-size: 22rpx;
 }
 
@@ -73,17 +75,17 @@
 }
 
 .income {
-  color: #57b97c;
+  color: var(--success);
 }
 
 .spend {
-  color: #e07171;
+  color: var(--danger);
 }
 
 .load-more,
 .empty {
   padding: 40rpx 0;
-  color: #777d87;
+  color: var(--text-minor);
   text-align: center;
   font-size: 24rpx;
 }

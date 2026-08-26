@@ -5,13 +5,16 @@ import com.tcg.activity.mapper.ActivityMapper;
 import com.tcg.activity.mapper.CheckInMapper;
 import com.tcg.activity.mapper.EnrollmentMapper;
 import com.tcg.activity.mapper.PointsRecordMapper;
+import com.tcg.activity.mapper.PointsRuleMapper;
 import com.tcg.activity.service.CheckInService;
 import com.tcg.common.constant.CommonConstants;
 import com.tcg.common.entity.Activity;
 import com.tcg.common.entity.CheckIn;
 import com.tcg.common.entity.Enrollment;
 import com.tcg.common.entity.PointsRecord;
+import com.tcg.common.entity.PointsRule;
 import com.tcg.common.entity.User;
+import com.tcg.common.enums.ActivityStatus;
 import com.tcg.common.enums.PointsSourceType;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.messaging.DomainEvent;
@@ -22,9 +25,13 @@ import com.tcg.common.util.LocationUtil;
 import com.tcg.user.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Map;
 
@@ -46,6 +53,13 @@ public class CheckInServiceImpl implements CheckInService {
     private final PointsRecordMapper pointsRecordMapper;
     private final UserMapper userMapper;
     private final DomainEventPublisher eventPublisher;
+
+    /** 规则表在早期环境可能尚未接入，保留活动字段作为兼容兜底。 */
+    @Autowired(required = false)
+    private PointsRuleMapper pointsRuleMapper;
+
+    @Value("${tcg.points.default-expire-days:365}")
+    private int defaultPointsExpireDays = CommonConstants.DEFAULT_POINTS_EXPIRE_DAYS;
 
     /**
      * 扫码签到
@@ -72,6 +86,7 @@ public class CheckInServiceImpl implements CheckInService {
         if (!userId.equals(enrollment.getUserId())) {
             throw new BusinessException(ResultCode.ENROLLMENT_NOT_EXIST);
         }
+        requireActive(enrollment);
         requirePaid(enrollment);
 
         // 检查是否已签到
@@ -89,6 +104,15 @@ public class CheckInServiceImpl implements CheckInService {
         if (activity == null) {
             throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
         }
+        if (ActivityStatus.CANCELED.getCode().equals(activity.getStatus())) {
+            throw new BusinessException(ResultCode.ACTIVITY_CANCELED);
+        }
+        if (ActivityStatus.FINISHED.getCode().equals(activity.getStatus())) {
+            throw new BusinessException(ResultCode.ACTIVITY_ENDED);
+        }
+        if (activity.getStartTime() == null || activity.getEndTime() == null) {
+            throw new BusinessException(ResultCode.CHECKIN_TIME_INVALID);
+        }
 
         // 校验签到时间窗口（活动开始前1小时至活动结束）
         LocalDateTime now = LocalDateTime.now();
@@ -98,6 +122,7 @@ public class CheckInServiceImpl implements CheckInService {
         }
 
         // 3. 校验签到位置（500米阈值）
+        validateCoordinates(latitude, longitude, activity);
         double distance = LocationUtil.calculateDistance(latitude, longitude,
                 activity.getLatitude(), activity.getLongitude());
         if (distance > CommonConstants.CHECKIN_DISTANCE_METERS) {
@@ -115,7 +140,7 @@ public class CheckInServiceImpl implements CheckInService {
         checkIn.setDistance(distance);
         checkIn.setStatus(1); // 签到成功
 
-        checkInMapper.insert(checkIn);
+        insertCheckIn(checkIn);
 
         // 更新报名状态为已签到
         enrollment.setEnrollmentStatus(2);
@@ -166,6 +191,10 @@ public class CheckInServiceImpl implements CheckInService {
 
         // 校验位置
         Activity activity = activityMapper.selectById(activityId);
+        if (activity == null) {
+            throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
+        }
+        validateCoordinates(latitude, longitude, activity);
         double distance = LocationUtil.calculateDistance(latitude, longitude,
                 activity.getLatitude(), activity.getLongitude());
         if (distance > CommonConstants.CHECKIN_DISTANCE_METERS) {
@@ -183,7 +212,7 @@ public class CheckInServiceImpl implements CheckInService {
         checkIn.setDistance(distance);
         checkIn.setStatus(1);
 
-        checkInMapper.insert(checkIn);
+        insertCheckIn(checkIn);
 
         // 更新报名状态
         enrollment.setEnrollmentStatus(2);
@@ -259,10 +288,23 @@ public class CheckInServiceImpl implements CheckInService {
         }
     }
 
+    private void requireActive(Enrollment enrollment) {
+        if (enrollment.getEnrollmentStatus() == null
+                || Integer.valueOf(0).equals(enrollment.getEnrollmentStatus())) {
+            throw new BusinessException(ResultCode.ENROLLMENT_NOT_EXIST);
+        }
+    }
+
     private Activity requireActivity(Long activityId) {
         Activity activity = activityMapper.selectById(activityId);
         if (activity == null) {
             throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
+        }
+        if (ActivityStatus.CANCELED.getCode().equals(activity.getStatus())) {
+            throw new BusinessException(ResultCode.ACTIVITY_CANCELED);
+        }
+        if (ActivityStatus.FINISHED.getCode().equals(activity.getStatus())) {
+            throw new BusinessException(ResultCode.ACTIVITY_ENDED);
         }
         return activity;
     }
@@ -287,11 +329,19 @@ public class CheckInServiceImpl implements CheckInService {
         checkIn.setLongitude(longitude);
         checkIn.setDistance(distance);
         checkIn.setStatus(1);
-        checkInMapper.insert(checkIn);
+        insertCheckIn(checkIn);
 
         enrollment.setEnrollmentStatus(2);
         enrollmentMapper.updateById(enrollment);
         return checkIn;
+    }
+
+    private void insertCheckIn(CheckIn checkIn) {
+        try {
+            checkInMapper.insert(checkIn);
+        } catch (DuplicateKeyException e) {
+            throw new BusinessException(ResultCode.CHECKIN_ALREADY_DONE);
+        }
     }
 
     private void publishCheckInEvent(CheckIn checkIn) {
@@ -305,7 +355,7 @@ public class CheckInServiceImpl implements CheckInService {
     }
 
     private void grantCheckInPoints(Activity activity, CheckIn checkIn) {
-        Integer points = activity.getCheckInPoints();
+        Integer points = resolveCheckInPoints(activity, checkIn.getUserId());
         if (points == null || points <= 0) {
             return;
         }
@@ -322,9 +372,60 @@ public class CheckInServiceImpl implements CheckInService {
         record.setSourceId(checkIn.getId());
         record.setDescription("签到成功:" + activity.getTitle());
         record.setBalanceAfter(user.getAvailablePoints());
-        record.setExpireTime(LocalDateTime.of(9999, 12, 31, 23, 59, 59));
+        record.setExpireTime(resolvePointsExpireTime());
         record.setExpired(0);
         pointsRecordMapper.insert(record);
+    }
+
+    private Integer resolveCheckInPoints(Activity activity, Long userId) {
+        Integer points = activity.getCheckInPoints();
+        if (pointsRuleMapper == null || activity.getMerchantId() == null) {
+            return points;
+        }
+
+        PointsRule rule = pointsRuleMapper.selectOne(new LambdaQueryWrapper<PointsRule>()
+                .eq(PointsRule::getMerchantId, activity.getMerchantId())
+                .eq(PointsRule::getSourceType, PointsSourceType.CHECK_IN.getCode())
+                .eq(PointsRule::getStatus, 1)
+                .orderByDesc(PointsRule::getId)
+                .last("LIMIT 1"));
+        if (rule == null) {
+            return points;
+        }
+
+        points = rule.getPoints();
+        if (points == null || points <= 0) {
+            return 0;
+        }
+        if (rule.getDailyLimit() != null && rule.getDailyLimit() > 0) {
+            int earnedToday = pointsRecordMapper.sumDailyPointsByType(
+                    userId, PointsSourceType.CHECK_IN.getCode(), LocalDate.now());
+            if (earnedToday >= rule.getDailyLimit()
+                    || earnedToday + points > rule.getDailyLimit()) {
+                return 0;
+            }
+        }
+        return points;
+    }
+
+    private LocalDateTime resolvePointsExpireTime() {
+        if (defaultPointsExpireDays <= 0) {
+            return LocalDateTime.of(9999, 12, 31, 23, 59, 59);
+        }
+        return LocalDateTime.now().plusDays(defaultPointsExpireDays);
+    }
+
+    private void validateCoordinates(Double latitude, Double longitude, Activity activity) {
+        if (latitude == null || longitude == null || activity.getLatitude() == null
+                || activity.getLongitude() == null
+                || !Double.isFinite(latitude) || !Double.isFinite(longitude)
+                || !Double.isFinite(activity.getLatitude()) || !Double.isFinite(activity.getLongitude())
+                || latitude < -90D || latitude > 90D
+                || activity.getLatitude() < -90D || activity.getLatitude() > 90D
+                || longitude < -180D || longitude > 180D
+                || activity.getLongitude() < -180D || activity.getLongitude() > 180D) {
+            throw new BusinessException(ResultCode.CHECKIN_LOCATION_INVALID);
+        }
     }
 
     private void reverseCheckInPoints(CheckIn checkIn) {
@@ -332,7 +433,8 @@ public class CheckInServiceImpl implements CheckInService {
                 .eq(PointsRecord::getUserId, checkIn.getUserId())
                 .eq(PointsRecord::getSourceType, PointsSourceType.CHECK_IN.getCode())
                 .eq(PointsRecord::getSourceId, checkIn.getId()));
-        if (granted == null || granted.getPoints() == null || granted.getPoints() <= 0) {
+        if (granted == null || granted.getPoints() == null || granted.getPoints() <= 0
+                || Integer.valueOf(1).equals(granted.getExpired())) {
             return;
         }
 
@@ -348,6 +450,9 @@ public class CheckInServiceImpl implements CheckInService {
         if (userMapper.adjustPoints(checkIn.getUserId(), adjustment) != 1) {
             throw new BusinessException(ResultCode.USER_NOT_EXIST);
         }
+        // 标记原始赠送记录已被冲正，避免后续过期任务再次扣减同一笔积分。
+        granted.setExpired(1);
+        pointsRecordMapper.updateById(granted);
         User user = userMapper.selectById(checkIn.getUserId());
 
         PointsRecord record = new PointsRecord();

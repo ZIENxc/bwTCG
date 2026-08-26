@@ -4,6 +4,7 @@ package com.tcg.common.messaging;
 public final class DomainEventTypes {
 
     public static final String ORDER_CREATED = "order.created";
+    public static final String ORDER_PAID = "order.paid";
     public static final String ORDER_CANCELED = "order.canceled";
     public static final String EXCHANGE_CREATED = "exchange.created";
     public static final String EXCHANGE_SHIPPED = "exchange.shipped";

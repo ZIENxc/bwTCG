@@ -1,21 +1,24 @@
 /* detail.wxss 订单详情样式 */
 .page {
+  min-height: 100vh;
   padding: 20rpx 20rpx 140rpx;
+  background: var(--bg-primary);
 }
 
 /* 状态卡 */
 .status-card {
-  background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
-  border-radius: 16rpx;
+  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-card));
+  border: 1rpx solid var(--border-strong);
+  border-radius: var(--radius-lg);
   padding: 40rpx 30rpx;
   margin-bottom: 20rpx;
-  border: 1rpx solid var(--border-color);
+  box-shadow: var(--shadow-card);
 }
 
 .status-text {
   font-size: 36rpx;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-light);
 }
 
 .status-no {
@@ -27,9 +30,11 @@
 /* 卡片 */
 .card {
   background-color: var(--bg-card);
-  border-radius: 16rpx;
+  border: 1rpx solid var(--border-color);
+  border-radius: var(--radius-lg);
   padding: 24rpx;
   margin-bottom: 20rpx;
+  box-shadow: var(--shadow-card);
 }
 
 /* 地址 */
@@ -99,8 +104,8 @@
 .goods-cover {
   width: 120rpx;
   height: 120rpx;
-  border-radius: 8rpx;
-  background-color: #3a3a3a;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-soft);
   flex-shrink: 0;
 }
 
@@ -172,8 +177,9 @@
   align-items: center;
   justify-content: flex-end;
   padding: 16rpx 24rpx;
-  background-color: var(--bg-card);
+  background: rgba(20, 23, 29, .96);
   border-top: 1rpx solid var(--border-color);
+  backdrop-filter: blur(18rpx);
 }
 
 .footer-btn {

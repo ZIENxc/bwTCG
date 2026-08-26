@@ -5,6 +5,7 @@
 
 page {
   --bg-primary: #0c0e12;
+  --bg-page: var(--bg-primary);
   --bg-elevated: #14171d;
   --bg-card: #191d24;
   --bg-soft: #222730;

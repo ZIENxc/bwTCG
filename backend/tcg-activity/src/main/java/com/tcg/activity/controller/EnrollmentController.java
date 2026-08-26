@@ -35,7 +35,7 @@ public class EnrollmentController {
 
     @PostMapping("/create")
     public R<Map<String, Object>> create(@RequestBody EnrollmentRequest request) {
-        if (request.getActivityId() == null) {
+        if (request == null || request.getActivityId() == null) {
             throw new BusinessException(ResultCode.PARAM_ERROR);
         }
         Enrollment enrollment = enrollmentService.createEnrollment(
@@ -43,7 +43,7 @@ public class EnrollmentController {
         Map<String, Object> result = new java.util.HashMap<>();
         result.put("enrollmentId", enrollment.getId());
         result.put("paymentStatus", enrollment.getPaymentStatus());
-        if (enrollment.getPaymentStatus() != null && enrollment.getPaymentStatus() == 0) {
+        if (Integer.valueOf(0).equals(enrollment.getPaymentStatus())) {
             if (wechatPayService.isEnabled()) {
                 Long userId = UserContext.getUserId();
                 User user = userMapper.selectById(userId);
@@ -66,18 +66,33 @@ public class EnrollmentController {
     }
 
     @GetMapping("/status")
-    public R<Map<String, Boolean>> status(@RequestParam Long activityId) {
+    public R<Map<String, Object>> status(@RequestParam Long activityId) {
         Enrollment enrollment = enrollmentService.getByUserAndActivity(
                 UserContext.getUserId(), activityId);
-        return R.ok(Map.of("enrolled", enrollment != null));
+        Map<String, Object> result = new java.util.HashMap<>();
+        result.put("enrolled", enrollment != null);
+        if (enrollment != null) {
+            result.put("paymentStatus", enrollment.getPaymentStatus());
+            result.put("enrollmentStatus", enrollment.getEnrollmentStatus());
+        }
+        return R.ok(result);
     }
 
     @PostMapping("/cancel")
     public R<Void> cancel(@RequestBody EnrollmentRequest request) {
-        if (request.getActivityId() == null) {
+        if (request == null || request.getActivityId() == null) {
             throw new BusinessException(ResultCode.PARAM_ERROR);
         }
         enrollmentService.cancelEnrollment(request.getActivityId(), UserContext.getUserId());
+        return R.ok();
+    }
+
+    @PostMapping("/refund")
+    public R<Void> refund(@RequestBody EnrollmentRequest request) {
+        if (request == null || request.getActivityId() == null) {
+            throw new BusinessException(ResultCode.PARAM_ERROR);
+        }
+        enrollmentService.refund(request.getActivityId(), UserContext.getUserId());
         return R.ok();
     }
 

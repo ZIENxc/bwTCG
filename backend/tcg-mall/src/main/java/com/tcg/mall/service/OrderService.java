@@ -15,5 +15,15 @@ public interface OrderService {
 
     OrderVO getDetail(Long orderId);
 
+    /** 处理微信商城订单支付回调。 */
+    void handlePaymentCallback(String orderNo, String transactionId,
+                               Long paidAmountCents, String attach);
+
+    /** 关闭超时未支付订单并释放库存。 */
+    int closeExpiredUnpaidOrders(java.time.LocalDateTime cutoff);
+
+    /** 用户提交退款申请。 */
+    void requestRefund(Long userId, Long orderId);
+
     void cancel(Long userId, Long orderId);
 }

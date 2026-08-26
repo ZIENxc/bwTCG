@@ -3,9 +3,12 @@ package com.tcg.mall.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tcg.common.context.UserContext;
 import com.tcg.common.entity.Order;
+import com.tcg.common.enums.PayStatus;
+import com.tcg.common.enums.RefundStatus;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.result.R;
 import com.tcg.common.result.ResultCode;
+import com.tcg.common.service.WechatPayService;
 import com.tcg.mall.mapper.OrderMapper;
 import com.tcg.mall.service.OrderService;
 import com.tcg.mall.vo.OrderVO;
@@ -41,6 +44,7 @@ public class MerchantOrderController {
 
     private final OrderMapper orderMapper;
     private final OrderService orderService;
+    private final WechatPayService wechatPayService;
 
     /**
      * 分页查询当前商家订单列表
@@ -115,20 +119,36 @@ public class MerchantOrderController {
 
     /**
      * 同意退款
-     * 将退款状态置为退款成功(2)
+     * 发起微信退款并保持退款申请中状态，等待微信退款通知
      *
      * @param id 订单ID
      * @return 操作结果
      */
     @PutMapping("/{id}/refund/approve")
-    @Operation(summary = "同意退款", description = "商家同意退款申请，退款状态置为退款成功")
+    @Operation(summary = "同意退款", description = "商家同意退款申请并发起微信退款")
     public R<Void> approveRefund(@Parameter(description = "订单ID") @PathVariable Long id) {
         log.info("同意退款: id={}", id);
         Order order = orderMapper.selectById(id);
         if (order == null) {
             throw new BusinessException(ResultCode.ORDER_NOT_EXIST);
         }
-        order.setRefundStatus(2); // 退款成功
+        if (!PayStatus.PAID.getCode().equals(order.getPayStatus())
+                || !RefundStatus.PENDING.getCode().equals(order.getRefundStatus())) {
+            throw new BusinessException(ResultCode.REFUND_NOT_ALLOWED);
+        }
+        if (order.getPayAmount() == null || order.getPayAmount().signum() <= 0) {
+            throw new BusinessException(ResultCode.REFUND_FAIL, "退款金额无效");
+        }
+        final long refundAmount;
+        try {
+            refundAmount = order.getPayAmount().longValueExact();
+        } catch (ArithmeticException e) {
+            throw new BusinessException(ResultCode.REFUND_FAIL, "退款金额必须为整数分");
+        }
+        wechatPayService.refund(order.getOrderNo(), order.getTransactionId(), refundAmount,
+                "ORDREF" + order.getOrderNo(), "商城订单退款");
+        // 微信退款是异步完成的，收到退款通知前保持处理中状态。
+        order.setRefundStatus(RefundStatus.PENDING.getCode());
         orderMapper.updateById(order);
         return R.ok();
     }

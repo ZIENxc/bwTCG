@@ -122,6 +122,10 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Product createProduct(Product product) {
+        if (product == null || product.getName() == null || product.getName().trim().isEmpty()
+                || product.getBasePrice() == null) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "商品名称和价格不能为空");
+        }
         if (product.getStatus() == null) {
             product.setStatus(1); // 默认上架
         }
@@ -140,6 +144,8 @@ public class ProductServiceImpl implements ProductService {
         if (product.getSupportPickup() == null) {
             product.setSupportPickup(1);
         }
+        validateProductValues(product, true);
+        product.setName(product.getName().trim());
 
         productMapper.insert(product);
         log.info("商品创建成功: productId={}", product.getId());
@@ -155,11 +161,18 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateProduct(Long productId, Product product) {
+        if (product == null) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "商品信息不能为空");
+        }
         Product existing = productMapper.selectById(productId);
         if (existing == null) {
             throw new BusinessException(ResultCode.PRODUCT_NOT_EXIST);
         }
 
+        validateProductValues(product, false);
+        if (product.getName() != null) {
+            product.setName(product.getName().trim());
+        }
         product.setId(productId);
         productMapper.updateById(product);
         log.info("商品更新成功: productId={}", productId);
@@ -174,6 +187,9 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateProductStatus(Long productId, Integer status) {
+        if (status == null || (status != 0 && status != 1)) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "商品状态不正确");
+        }
         Product existing = productMapper.selectById(productId);
         if (existing == null) {
             throw new BusinessException(ResultCode.PRODUCT_NOT_EXIST);
@@ -185,5 +201,38 @@ public class ProductServiceImpl implements ProductService {
         productMapper.updateById(update);
 
         log.info("商品状态更新成功: productId={}, status={}", productId, status);
+    }
+
+    private void validateProductValues(Product product, boolean creating) {
+        if (product.getName() != null && product.getName().trim().isEmpty()) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "商品名称不能为空");
+        }
+        if (product.getBasePrice() != null && product.getBasePrice().signum() < 0) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "商品价格不能小于0");
+        }
+        if (creating && product.getBasePrice() == null) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "商品价格不能为空");
+        }
+        if (product.getTotalStock() != null && product.getTotalStock() < 0) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "商品库存不能小于0");
+        }
+        if (product.getPurchaseLimit() != null && product.getPurchaseLimit() < 0) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "限购数量不能小于0");
+        }
+        if (product.getStatus() != null && product.getStatus() != 0 && product.getStatus() != 1) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "商品状态不正确");
+        }
+        if (product.getIsMultiSpec() != null
+                && product.getIsMultiSpec() != 0 && product.getIsMultiSpec() != 1) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "多规格标记不正确");
+        }
+        if (product.getSupportExpress() != null
+                && product.getSupportExpress() != 0 && product.getSupportExpress() != 1) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "快递配送标记不正确");
+        }
+        if (product.getSupportPickup() != null
+                && product.getSupportPickup() != 0 && product.getSupportPickup() != 1) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "到店自提标记不正确");
+        }
     }
 }

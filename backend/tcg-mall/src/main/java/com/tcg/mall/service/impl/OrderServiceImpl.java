@@ -1,6 +1,7 @@
 package com.tcg.mall.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.tcg.common.entity.CartItem;
@@ -11,11 +12,13 @@ import com.tcg.common.entity.ProductSpec;
 import com.tcg.common.entity.User;
 import com.tcg.common.entity.UserAddress;
 import com.tcg.common.enums.OrderStatus;
+import com.tcg.common.enums.RefundStatus;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.messaging.DomainEvent;
 import com.tcg.common.messaging.DomainEventPublisher;
 import com.tcg.common.messaging.DomainEventTypes;
 import com.tcg.common.result.ResultCode;
+import com.tcg.common.service.WechatPayService;
 import com.tcg.mall.dto.OrderCreateDTO;
 import com.tcg.mall.mapper.CartItemMapper;
 import com.tcg.mall.mapper.MallUserAddressMapper;
@@ -28,10 +31,13 @@ import com.tcg.mall.service.OrderService;
 import com.tcg.mall.vo.OrderItemVO;
 import com.tcg.mall.vo.OrderVO;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -57,11 +63,18 @@ public class OrderServiceImpl implements OrderService {
     private final MallUserMapper userMapper;
     private final DomainEventPublisher eventPublisher;
 
+    @Autowired(required = false)
+    private WechatPayService wechatPayService;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long create(Long userId, OrderCreateDTO request) {
-        if (request.getItems() == null || request.getItems().isEmpty()) {
+        if (request == null || request.getItems() == null || request.getItems().isEmpty()) {
             throw new BusinessException(ResultCode.PARAM_ERROR, "订单商品不能为空");
+        }
+        User lockedUser = userMapper.selectForUpdate(userId);
+        if (lockedUser == null || Integer.valueOf(0).equals(lockedUser.getStatus())) {
+            throw new BusinessException(ResultCode.USER_NOT_EXIST);
         }
         int shippingType = request.getShippingType() == null ? 1 : request.getShippingType();
         if (shippingType != 1 && shippingType != 2) {
@@ -110,6 +123,11 @@ public class OrderServiceImpl implements OrderService {
         BigDecimal freight = shippingType == 1 ? EXPRESS_FREIGHT : BigDecimal.ZERO;
         Order order = buildOrder(userId, merchantId, goodsAmount.add(freight),
                 shippingType, address, request.getRemark());
+        if (order.getPayAmount() != null && order.getPayAmount().signum() == 0) {
+            order.setPayStatus(1);
+            order.setOrderStatus(OrderStatus.UN_SHIPPED.getCode());
+            order.setPayTime(LocalDateTime.now());
+        }
         orderMapper.insert(order);
 
         for (int index = 0; index < orderItems.size(); index++) {
@@ -157,6 +175,116 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public void handlePaymentCallback(String orderNo, String transactionId,
+                                      Long paidAmountCents, String attach) {
+        if (attach != null && !("order:" + orderNo).equals(attach)) {
+            throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "支付订单附加数据不匹配");
+        }
+        Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>()
+                .eq(Order::getOrderNo, orderNo));
+        if (order == null) {
+            throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "商城订单不存在");
+        }
+        if (transactionId == null || transactionId.isBlank()) {
+            throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "微信交易号缺失");
+        }
+
+        long expectedCents = toPaymentCents(order.getPayAmount());
+        if (paidAmountCents != null && expectedCents != paidAmountCents) {
+            throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "支付金额与订单金额不一致");
+        }
+        if (Integer.valueOf(1).equals(order.getPayStatus())) {
+            if (transactionId == null || transactionId.equals(order.getTransactionId())) {
+                return;
+            }
+            throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "订单已绑定其他支付交易");
+        }
+        if (OrderStatus.CANCELED.getCode().equals(order.getOrderStatus())) {
+            if (paidAmountCents != null && paidAmountCents > 0
+                    && wechatPayService != null && wechatPayService.isEnabled()) {
+                wechatPayService.refund(order.getOrderNo(), transactionId, paidAmountCents,
+                        "ORDREF" + order.getOrderNo(), "订单已关闭自动退款");
+                return;
+            }
+            throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "订单已取消，拒绝确认支付");
+        }
+
+        int updated = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+                .eq(Order::getId, order.getId())
+                .eq(Order::getPayStatus, 0)
+                .eq(Order::getOrderStatus, OrderStatus.UNPAID.getCode())
+                .set(Order::getPayStatus, 1)
+                .set(Order::getOrderStatus, OrderStatus.UN_SHIPPED.getCode())
+                .set(Order::getPayTime, LocalDateTime.now())
+                .set(Order::getTransactionId, transactionId));
+        if (updated != 1) {
+            throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "订单支付状态已发生变化");
+        }
+        eventPublisher.publish(DomainEvent.create(DomainEventTypes.ORDER_PAID, "order",
+                order.getId(), Map.of(
+                        "orderId", order.getId(),
+                        "orderNo", order.getOrderNo(),
+                        "userId", order.getUserId(),
+                        "merchantId", order.getMerchantId())));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int closeExpiredUnpaidOrders(LocalDateTime cutoff) {
+        List<Order> expiredOrders = orderMapper.selectList(new LambdaQueryWrapper<Order>()
+                .eq(Order::getPayStatus, 0)
+                .eq(Order::getOrderStatus, OrderStatus.UNPAID.getCode())
+                .apply("COALESCE(update_time, create_time) < {0}", cutoff));
+        int closed = 0;
+        for (Order order : expiredOrders) {
+            int updated = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+                    .eq(Order::getId, order.getId())
+                    .eq(Order::getPayStatus, 0)
+                    .eq(Order::getOrderStatus, OrderStatus.UNPAID.getCode())
+                    .set(Order::getOrderStatus, OrderStatus.CANCELED.getCode()));
+            if (updated != 1) {
+                continue;
+            }
+            for (OrderItem item : listItems(order.getId())) {
+                productMapper.incrementStock(item.getProductId(), item.getQuantity());
+                if (item.getSpecId() != null) {
+                    productSpecMapper.incrementStock(item.getSpecId(), item.getQuantity());
+                }
+            }
+            closed++;
+        }
+        return closed;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void requestRefund(Long userId, Long orderId) {
+        Order order = orderMapper.selectById(orderId);
+        if (order == null || !userId.equals(order.getUserId())) {
+            throw new BusinessException(ResultCode.ORDER_NOT_EXIST);
+        }
+        if (!Integer.valueOf(1).equals(order.getPayStatus())) {
+            throw new BusinessException(ResultCode.ORDER_NOT_PAID);
+        }
+        if (RefundStatus.SUCCESS.getCode().equals(order.getRefundStatus())) {
+            throw new BusinessException(ResultCode.REFUND_NOT_ALLOWED, "订单已退款");
+        }
+        if (RefundStatus.PENDING.getCode().equals(order.getRefundStatus())) {
+            throw new BusinessException(ResultCode.REFUND_PROCESSING);
+        }
+        int updated = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+                .eq(Order::getId, orderId)
+                .eq(Order::getUserId, userId)
+                .eq(Order::getPayStatus, 1)
+                .in(Order::getRefundStatus, RefundStatus.NONE.getCode(), RefundStatus.REJECTED.getCode())
+                .set(Order::getRefundStatus, RefundStatus.PENDING.getCode()));
+        if (updated != 1) {
+            throw new BusinessException(ResultCode.REFUND_PROCESSING);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public void cancel(Long userId, Long orderId) {
         Order order = orderMapper.selectById(orderId);
         if (order == null || !userId.equals(order.getUserId())) {
@@ -165,8 +293,16 @@ public class OrderServiceImpl implements OrderService {
         if (!OrderStatus.UNPAID.getCode().equals(order.getOrderStatus())) {
             throw new BusinessException(ResultCode.ORDER_PAID, "只有待付款订单可以取消");
         }
+        int updated = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+                .eq(Order::getId, orderId)
+                .eq(Order::getUserId, userId)
+                .eq(Order::getPayStatus, 0)
+                .eq(Order::getOrderStatus, OrderStatus.UNPAID.getCode())
+                .set(Order::getOrderStatus, OrderStatus.CANCELED.getCode()));
+        if (updated != 1) {
+            throw new BusinessException(ResultCode.ORDER_PAID, "订单已支付或已取消");
+        }
         order.setOrderStatus(OrderStatus.CANCELED.getCode());
-        orderMapper.updateById(order);
         for (OrderItem item : listItems(orderId)) {
             productMapper.incrementStock(item.getProductId(), item.getQuantity());
             if (item.getSpecId() != null) {
@@ -370,5 +506,16 @@ public class OrderServiceImpl implements OrderService {
             throw new BusinessException(ResultCode.PARAM_ERROR, "商品数量必须大于0");
         }
         return quantity;
+    }
+
+    private long toPaymentCents(BigDecimal amount) {
+        if (amount == null || amount.signum() < 0) {
+            throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "订单金额无效");
+        }
+        try {
+            return amount.setScale(0, RoundingMode.UNNECESSARY).longValueExact();
+        } catch (ArithmeticException e) {
+            throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "订单金额精度无效");
+        }
     }
 }

@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * 积分记录数据访问接口
@@ -35,4 +36,11 @@ public interface PointsRecordMapper extends BaseMapper<PointsRecord> {
     int sumDailyPointsByType(@Param("userId") Long userId,
                               @Param("sourceType") Integer sourceType,
                               @Param("date") LocalDate date);
+
+    /** 统计指定期限内仍可用且即将过期的积分总额。 */
+    @Select("SELECT COALESCE(SUM(points), 0) FROM points_record "
+            + "WHERE user_id = #{userId} AND expired = 0 AND points > 0 "
+            + "AND expire_time > NOW() AND expire_time < #{deadline} AND deleted = 0")
+    int sumExpiringPoints(@Param("userId") Long userId,
+                          @Param("deadline") LocalDateTime deadline);
 }

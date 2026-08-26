@@ -37,6 +37,7 @@ public class UserPointsController {
         Long userId = UserContext.getUserId();
         UserInfoVO user = userService.getUserInfo(userId);
         LocalDateTime now = LocalDateTime.now();
+        int expiringSoonPoints = pointsRecordMapper.sumExpiringPoints(userId, now.plusDays(30));
         Long expiringSoon = pointsRecordMapper.selectCount(new LambdaQueryWrapper<PointsRecord>()
                 .eq(PointsRecord::getUserId, userId)
                 .eq(PointsRecord::getExpired, 0)
@@ -49,6 +50,7 @@ public class UserPointsController {
         result.put("availablePoints", user.getAvailablePoints());
         result.put("totalPoints", user.getTotalPoints());
         result.put("expiringSoonCount", expiringSoon == null ? Long.valueOf(0) : expiringSoon);
+        result.put("expiringSoonPoints", expiringSoonPoints);
         return R.ok(result);
     }
 

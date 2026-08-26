@@ -78,9 +78,25 @@ public class MatchController {
     @PostMapping("")
     @Operation(summary = "录入战绩记录", description = "商家录入或保存活动战绩记录")
     public R<Void> saveMatchRecord(@RequestBody MatchRecord matchRecord) {
+        if (matchRecord == null || matchRecord.getActivityId() == null
+                || matchRecord.getUserId() == null) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "活动和用户不能为空");
+        }
+        Activity activity = activityMapper.selectById(matchRecord.getActivityId());
+        if (activity == null || !Integer.valueOf(1).equals(activity.getType())) {
+            throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST, "只能为赛事活动录入战绩");
+        }
         log.info("录入战绩记录: activityId={}, userId={}",
                 matchRecord.getActivityId(), matchRecord.getUserId());
-        matchRecordMapper.insert(matchRecord);
+        MatchRecord record = new MatchRecord();
+        record.setActivityId(matchRecord.getActivityId());
+        record.setUserId(matchRecord.getUserId());
+        record.setRank(nonNegativeOrZero(matchRecord.getRank()));
+        record.setWinCount(nonNegativeOrZero(matchRecord.getWinCount()));
+        record.setLoseCount(nonNegativeOrZero(matchRecord.getLoseCount()));
+        record.setPointsEarned(nonNegativeOrZero(matchRecord.getPointsEarned()));
+        record.setRemark(matchRecord.getRemark());
+        matchRecordMapper.insert(record);
         return R.ok();
     }
 
@@ -119,6 +135,17 @@ public class MatchController {
         if (activity == null || !merchantId.equals(activity.getMerchantId())) {
             throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
         }
+        if (!Integer.valueOf(1).equals(activity.getType())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "只能为赛事活动生成参赛动态码");
+        }
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        if (activity.getStartTime() != null && now.isBefore(activity.getStartTime()
+                .minusHours(CommonConstants.CHECKIN_BEFORE_HOURS))) {
+            throw new BusinessException(ResultCode.CHECKIN_TIME_INVALID, "尚未进入参赛记录时间窗口");
+        }
+        if (activity.getEndTime() != null && now.isAfter(activity.getEndTime())) {
+            throw new BusinessException(ResultCode.CHECKIN_TIME_INVALID, "赛事已结束");
+        }
         String code = "M" + UUID.randomUUID().toString().replace("-", "")
                 .substring(0, 8).toUpperCase(Locale.ROOT);
         String key = CommonConstants.REDIS_KEY_MATCH_DYNAMIC_CODE + code;
@@ -135,5 +162,9 @@ public class MatchController {
         result.put("expiresAt", System.currentTimeMillis()
                 + CommonConstants.MATCH_DYNAMIC_CODE_TTL_SECONDS * 1000);
         return R.ok(result);
+    }
+
+    private int nonNegativeOrZero(Integer value) {
+        return value == null ? 0 : Math.max(value, 0);
     }
 }

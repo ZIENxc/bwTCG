@@ -176,6 +176,11 @@ Page({
       wx.removeStorageSync('confirm_items');
       if (data.payParams) {
         this.invokeWxPay(data.payParams, data.orderId);
+      } else if (Number(data.paymentStatus) === 0) {
+        util.toast(data.message || '订单已创建，请稍后完成支付');
+        setTimeout(() => {
+          wx.redirectTo({ url: '/pages/order/detail/detail?id=' + (data.orderId || '') });
+        }, 800);
       } else {
         util.toast('下单成功', 'success');
         setTimeout(() => {
@@ -198,9 +203,9 @@ Page({
       signType: payParams.signType || 'MD5',
       paySign: payParams.paySign,
       success: () => {
-        util.toast('支付成功', 'success');
+        util.toast('支付已提交，正在确认');
         setTimeout(() => {
-          wx.redirectTo({ url: '/pages/order/detail/detail?id=' + orderId });
+          wx.redirectTo({ url: '/pages/order/detail/detail?id=' + orderId + '&poll=1' });
         }, 800);
       },
       fail: () => {

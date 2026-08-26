@@ -79,7 +79,7 @@
       loading="{{canceling}}"
       disabled="{{canceling}}"
       wx:if="{{detail.type === 1 && detail.enrolled && detail.status === 1}}"
-    >{{canceling ? '取消中' : '取消报名'}}</button>
+    >{{canceling ? '退款中' : '申请退款'}}</button>
     <button class="btn btn-primary primary-action" bindtap="onEnroll" disabled="{{primaryDisabled}}">
       {{primaryActionText}}
     </button>

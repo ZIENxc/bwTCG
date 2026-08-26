@@ -11,6 +11,9 @@ import com.wechat.pay.java.service.payments.jsapi.model.Payer;
 import com.wechat.pay.java.service.payments.jsapi.model.PrepayRequest;
 import com.wechat.pay.java.service.payments.jsapi.model.PrepayWithRequestPaymentResponse;
 import com.wechat.pay.java.service.payments.model.Transaction;
+import com.wechat.pay.java.service.refund.RefundService;
+import com.wechat.pay.java.service.refund.model.AmountReq;
+import com.wechat.pay.java.service.refund.model.CreateRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -34,6 +37,7 @@ public class WechatPayService {
     private final String merchantPrivateKey;
     private final String apiV3Key;
     private final String notifyUrl;
+    private final String refundNotifyUrl;
     private volatile RSAAutoCertificateConfig config;
 
     public WechatPayService(
@@ -43,7 +47,8 @@ public class WechatPayService {
             @Value("${tcg.wechat-pay.merchant-serial-number:}") String merchantSerialNumber,
             @Value("${tcg.wechat-pay.merchant-private-key:}") String merchantPrivateKey,
             @Value("${tcg.wechat-pay.api-v3-key:}") String apiV3Key,
-            @Value("${tcg.wechat-pay.notify-url:}") String notifyUrl) {
+            @Value("${tcg.wechat-pay.notify-url:}") String notifyUrl,
+            @Value("${tcg.wechat-pay.refund-notify-url:}") String refundNotifyUrl) {
         this.enabled = enabled;
         this.appId = appId;
         this.mchId = mchId;
@@ -51,10 +56,17 @@ public class WechatPayService {
         this.merchantPrivateKey = merchantPrivateKey;
         this.apiV3Key = apiV3Key;
         this.notifyUrl = notifyUrl;
+        this.refundNotifyUrl = refundNotifyUrl;
     }
 
     public boolean isEnabled() {
         return enabled;
+    }
+
+    /** 校验支付回调是否属于当前商户和小程序。 */
+    public boolean matchesMerchant(String transactionAppId, String transactionMchId) {
+        return appId != null && appId.equals(transactionAppId)
+                && mchId != null && mchId.equals(transactionMchId);
     }
 
     /**
@@ -110,6 +122,50 @@ public class WechatPayService {
         } catch (Exception e) {
             log.error("创建微信支付订单失败: outTradeNo={}", outTradeNo, e);
             throw new BusinessException(ResultCode.PAYMENT_FAIL, "微信支付下单失败");
+        }
+    }
+
+    /**
+     * 发起微信退款申请。微信退款通常是异步完成的，调用成功只代表退款申请已受理。
+     *
+     * @param outTradeNo     原支付订单号
+     * @param transactionId  微信交易号
+     * @param totalCents     原支付金额（分）
+     * @param outRefundNo    商户退款单号
+     * @param reason         退款原因
+     */
+    public void refund(String outTradeNo, String transactionId, long totalCents,
+                       String outRefundNo, String reason) {
+        if (!enabled) {
+            throw new BusinessException(ResultCode.REFUND_FAIL, "微信退款未配置");
+        }
+        if (totalCents <= 0 || ((transactionId == null || transactionId.isBlank())
+                && (outTradeNo == null || outTradeNo.isBlank()))) {
+            throw new BusinessException(ResultCode.REFUND_FAIL, "退款参数无效");
+        }
+        try {
+            CreateRequest request = new CreateRequest();
+            if (transactionId != null && !transactionId.isBlank()) {
+                request.setTransactionId(transactionId);
+            } else {
+                request.setOutTradeNo(outTradeNo);
+            }
+            request.setOutRefundNo(outRefundNo);
+            request.setReason(reason == null || reason.isBlank() ? "用户申请退款" : reason);
+            if (refundNotifyUrl != null && !refundNotifyUrl.isBlank()) {
+                request.setNotifyUrl(refundNotifyUrl);
+            }
+
+            AmountReq amount = new AmountReq();
+            amount.setRefund(totalCents);
+            amount.setTotal(totalCents);
+            amount.setCurrency("CNY");
+            request.setAmount(amount);
+
+            new RefundService.Builder().config(getConfig()).build().create(request);
+        } catch (Exception e) {
+            log.error("发起微信退款失败: outTradeNo={}, outRefundNo={}", outTradeNo, outRefundNo, e);
+            throw new BusinessException(ResultCode.REFUND_FAIL, "微信退款申请失败");
         }
     }
 

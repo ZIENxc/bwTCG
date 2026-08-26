@@ -37,6 +37,20 @@ public interface EnrollmentService {
     void handlePaymentCallback(String orderNo, String transactionId);
 
     /**
+     * 处理带支付金额和附加数据校验的微信支付回调。
+     *
+     * @param orderNo          商户订单号
+     * @param transactionId    微信交易号
+     * @param paidAmountCents  微信实际支付金额（分）
+     * @param attach           微信订单附加数据
+     */
+    void handlePaymentCallback(String orderNo, String transactionId,
+                               Long paidAmountCents, String attach);
+
+    /** 关闭超时未支付报名并释放活动名额。 */
+    int closeExpiredUnpaidEnrollments(java.time.LocalDateTime cutoff);
+
+    /**
      * 活动退款
      *
      * @param activityId 活动ID

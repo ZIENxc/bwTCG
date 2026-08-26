@@ -6,7 +6,8 @@ Page({
     summary: {
       availablePoints: 0,
       totalPoints: 0,
-      expiringSoonCount: 0
+      expiringSoonCount: 0,
+      expiringSoonPoints: 0
     },
     records: [],
     page: 1,

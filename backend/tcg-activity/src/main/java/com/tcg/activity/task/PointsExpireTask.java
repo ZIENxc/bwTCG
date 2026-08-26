@@ -27,23 +27,37 @@ public class PointsExpireTask {
     @Transactional(rollbackFor = Exception.class)
     public void expirePoints() {
         LocalDateTime now = LocalDateTime.now();
-        List<PointsRecord> records = pointsRecordMapper.selectList(new LambdaQueryWrapper<PointsRecord>()
-                .eq(PointsRecord::getExpired, 0)
-                .gt(PointsRecord::getPoints, 0)
-                .isNotNull(PointsRecord::getExpireTime)
-                .le(PointsRecord::getExpireTime, now)
-                .last("LIMIT 1000"));
-        for (PointsRecord record : records) {
-            int updated = pointsRecordMapper.update(null, new LambdaUpdateWrapper<PointsRecord>()
-                    .eq(PointsRecord::getId, record.getId())
+        int total = 0;
+        while (true) {
+            List<PointsRecord> records = pointsRecordMapper.selectList(new LambdaQueryWrapper<PointsRecord>()
                     .eq(PointsRecord::getExpired, 0)
-                    .set(PointsRecord::getExpired, 1));
-            if (updated == 1 && record.getPoints() != null && record.getPoints() > 0) {
-                userMapper.decrementAvailablePoints(record.getUserId(), record.getPoints());
+                    .gt(PointsRecord::getPoints, 0)
+                    .isNotNull(PointsRecord::getExpireTime)
+                    .le(PointsRecord::getExpireTime, now)
+                    .last("LIMIT 1000"));
+            if (records.isEmpty()) {
+                break;
+            }
+
+            int changed = 0;
+            for (PointsRecord record : records) {
+                int updated = pointsRecordMapper.update(null, new LambdaUpdateWrapper<PointsRecord>()
+                        .eq(PointsRecord::getId, record.getId())
+                        .eq(PointsRecord::getExpired, 0)
+                        .set(PointsRecord::getExpired, 1));
+                if (updated == 1 && record.getPoints() != null && record.getPoints() > 0) {
+                    userMapper.decrementAvailablePoints(record.getUserId(), record.getPoints());
+                    changed++;
+                    total++;
+                }
+            }
+            if (changed == 0) {
+                log.warn("积分到期任务未能更新记录，停止本轮处理: batchSize={}", records.size());
+                break;
             }
         }
-        if (!records.isEmpty()) {
-            log.info("积分到期处理完成: count={}", records.size());
+        if (total > 0) {
+            log.info("积分到期处理完成: count={}", total);
         }
     }
 }

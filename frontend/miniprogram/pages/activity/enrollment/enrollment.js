@@ -116,13 +116,31 @@ Page({
       signType: payParams.signType || 'MD5',
       paySign: payParams.paySign,
       success: () => {
-        util.toast('报名成功', 'success');
-        setTimeout(() => wx.navigateBack(), 1000);
+        util.toast('支付已提交，正在确认');
+        this.waitForPayment(enrollmentId, 6);
       },
       fail: () => {
         util.toast('支付已取消');
       }
     });
+  },
+
+  waitForPayment(enrollmentId, attempts) {
+    if (attempts <= 0) {
+      util.toast('支付结果确认中，请稍后在活动详情查看');
+      return;
+    }
+    setTimeout(() => {
+      activityApi.getEnrollmentStatus(this.data.activityId).then((res) => {
+        const data = res.data || {};
+        if (Number(data.paymentStatus) === 1 && Number(data.enrollmentStatus) !== 0) {
+          util.toast('报名成功', 'success');
+          setTimeout(() => wx.navigateBack(), 800);
+          return;
+        }
+        this.waitForPayment(enrollmentId, attempts - 1);
+      }).catch(() => this.waitForPayment(enrollmentId, attempts - 1));
+    }, 1000);
   },
 
   onRetry() {

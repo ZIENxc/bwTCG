@@ -41,6 +41,10 @@ function cancelEnrollment(activityId) {
   return post('/api/enrollment/cancel', { activityId });
 }
 
+function refundEnrollment(activityId) {
+  return post('/api/enrollment/refund', { activityId });
+}
+
 /**
  * 签到
  * @param {Object} data - { activityId, longitude, latitude }
@@ -74,6 +78,7 @@ module.exports = {
   createEnrollment,
   getEnrollmentStatus,
   cancelEnrollment,
+  refundEnrollment,
   checkin,
   getCheckinInfo,
   getRanking

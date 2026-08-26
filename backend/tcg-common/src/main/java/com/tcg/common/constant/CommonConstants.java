@@ -65,6 +65,15 @@ public class CommonConstants {
      */
     public static final int ACTIVITY_REFUND_HOURS = 48;
 
+    /** 待支付报名的名额保留时间（分钟）。 */
+    public static final int ENROLLMENT_PAYMENT_TIMEOUT_MINUTES = 15;
+
+    /** 商城待支付订单的库存保留时间（分钟）。 */
+    public static final int ORDER_PAYMENT_TIMEOUT_MINUTES = 30;
+
+    /** 默认积分有效期（天），可通过 Spring 属性覆盖；小于等于 0 表示永久有效。 */
+    public static final int DEFAULT_POINTS_EXPIRE_DAYS = 365;
+
     /**
      * 自提码有效期（天）
      */
@@ -112,6 +121,9 @@ public class CommonConstants {
 
     /** Redis Key：商家实时参赛动态码 */
     public static final String REDIS_KEY_MATCH_DYNAMIC_CODE = REDIS_KEY_PREFIX + "match:dynamic:";
+
+    /** 用户参赛记录并发锁。 */
+    public static final String REDIS_KEY_MATCH_RECORD_LOCK = REDIS_KEY_PREFIX + "lock:match:";
 
     /** 参赛动态码有效期（秒） */
     public static final long MATCH_DYNAMIC_CODE_TTL_SECONDS = 60L;
