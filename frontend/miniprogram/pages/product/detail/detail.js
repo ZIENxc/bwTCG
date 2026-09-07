@@ -268,7 +268,9 @@ Page({
       price: detail.basePrice,
       specText: this.data.selectedSpecText,
       supportExpress: detail.supportExpress !== 0,
-      supportPickup: detail.supportPickup !== 0
+      supportPickup: detail.supportPickup !== 0,
+      pointsPaymentMode: detail.pointsPaymentMode || 0,
+      maxPointsPerItem: detail.maxPointsPerItem || 0
     };
     // 通过缓存传递给订单确认页
     wx.setStorageSync('confirm_items', [item]);

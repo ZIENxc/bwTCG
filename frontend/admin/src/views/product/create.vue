@@ -44,6 +44,19 @@
           <el-input-number v-model="form.stock" :min="0" :max="999999" />
         </el-form-item>
 
+        <el-form-item label="积分支付">
+          <el-radio-group v-model="form.pointsPaymentMode">
+            <el-radio :value="0">仅现金</el-radio>
+            <el-radio :value="1">现金 + 积分</el-radio>
+            <el-radio :value="2">仅积分兑换</el-radio>
+          </el-radio-group>
+        </el-form-item>
+
+        <el-form-item v-if="form.pointsPaymentMode > 0" :label="form.pointsPaymentMode === 2 ? '每件所需积分' : '每件积分上限'">
+          <el-input-number v-model="form.maxPointsPerItem" :min="1" :max="99999999" />
+          <span class="form-tip">1 积分抵扣 1 分人民币，运费不参与抵扣</span>
+        </el-form-item>
+
         <el-form-item label="限购数量">
           <el-input-number v-model="form.purchaseLimit" :min="0" :max="9999" />
           <span class="form-tip">0 表示不限购，每个小程序账号累计最多可购买该数量</span>
@@ -120,6 +133,8 @@ const form = reactive<{
   supportPickup: boolean
   description: string
   specs: ProductSpec[]
+  pointsPaymentMode: number
+  maxPointsPerItem: number
 }>({
   name: '',
   category: 'card',
@@ -131,7 +146,9 @@ const form = reactive<{
   supportExpress: true,
   supportPickup: true,
   description: '',
-  specs: []
+  specs: [],
+  pointsPaymentMode: 0,
+  maxPointsPerItem: 0
 })
 
 const rules: FormRules = {
@@ -155,6 +172,8 @@ async function loadDetail(): Promise<void> {
   form.supportExpress = data.supportExpress !== 0
   form.supportPickup = data.supportPickup !== 0
   form.description = data.description || ''
+  form.pointsPaymentMode = data.pointsPaymentMode || 0
+  form.maxPointsPerItem = data.maxPointsPerItem || 0
   form.specs = []
 }
 
@@ -176,7 +195,9 @@ async function handleSubmit(): Promise<void> {
         supportExpress: form.supportExpress ? 1 : 0,
         supportPickup: form.supportPickup ? 1 : 0,
         description: form.description,
-        isMultiSpec: form.specs.length > 0 ? 1 : 0
+        isMultiSpec: form.specs.length > 0 ? 1 : 0,
+        pointsPaymentMode: form.pointsPaymentMode,
+        maxPointsPerItem: form.pointsPaymentMode > 0 ? form.maxPointsPerItem : 0
       }
       if (isEdit.value) {
         await updateProduct(route.params.id as string, payload)

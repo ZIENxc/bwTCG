@@ -53,6 +53,8 @@ public class CartServiceImpl implements CartService {
             vo.setPurchaseLimit(product.getPurchaseLimit() == null ? 0 : product.getPurchaseLimit());
             vo.setSupportExpress(product.getSupportExpress() == null ? 1 : product.getSupportExpress());
             vo.setSupportPickup(product.getSupportPickup() == null ? 1 : product.getSupportPickup());
+            vo.setPointsPaymentMode(product.getPointsPaymentMode() == null ? 0 : product.getPointsPaymentMode());
+            vo.setMaxPointsPerItem(product.getMaxPointsPerItem() == null ? 0 : product.getMaxPointsPerItem());
             result.add(vo);
         }
         return result;

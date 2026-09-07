@@ -116,7 +116,7 @@
   font-size: 22rpx;
 }
 
-/* 头像下方积分商城入口 */
+/* 头像下方商品商城入口 */
 .points-mall-entry { display: flex; align-items: center; margin-top: 24rpx; padding: 26rpx 24rpx; border: 1rpx solid rgba(242, 189, 91, 0.24); border-radius: 24rpx; background: linear-gradient(135deg, rgba(242, 189, 91, 0.14), var(--bg-card)); box-shadow: var(--shadow-card); transition: transform 0.15s ease, opacity 0.15s ease; }
 .points-mall-entry-active { transform: scale(0.985); opacity: 0.86; }
 .mall-icon { display: flex; align-items: center; justify-content: center; width: 76rpx; height: 76rpx; margin-right: 22rpx; border-radius: 22rpx; background: rgba(242, 189, 91, 0.1); }

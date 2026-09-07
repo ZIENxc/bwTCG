@@ -51,6 +51,10 @@ public class Order extends BaseEntity {
     @TableField("pay_amount")
     private BigDecimal payAmount;
 
+    /** 本单实际使用积分。 */
+    @TableField("points_used")
+    private Integer pointsUsed;
+
     /**
      * 支付状态（0-未支付，1-已支付）
      */

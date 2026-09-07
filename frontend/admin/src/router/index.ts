@@ -96,12 +96,6 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '订单管理', icon: 'List' }
       },
       {
-        path: 'exchange',
-        name: 'Exchange',
-        component: () => import('@/views/exchange/index.vue'),
-        meta: { title: '兑换管理', icon: 'Present' }
-      },
-      {
         path: 'settings',
         name: 'Settings',
         component: () => import('@/views/settings/index.vue'),

@@ -45,7 +45,13 @@ public enum PointsSourceType {
     /**
      * 签到撤销冲正
      */
-    CHECK_IN_REVERSAL(7, "签到撤销冲正");
+    CHECK_IN_REVERSAL(7, "签到撤销冲正"),
+
+    /** 商品订单积分抵扣。 */
+    ORDER_DEDUCTION(8, "商品订单积分抵扣"),
+
+    /** 商品订单取消后退回积分。 */
+    ORDER_REFUND(9, "商品订单积分退回");
 
     /**
      * 类型码

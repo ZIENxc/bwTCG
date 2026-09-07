@@ -24,6 +24,7 @@ public class OrderVO {
     private BigDecimal freightAmount;
     private BigDecimal totalAmount;
     private BigDecimal actualAmount;
+    private Integer pointsUsed;
     private Integer status;
     private Integer payStatus;
     private Integer refundStatus;

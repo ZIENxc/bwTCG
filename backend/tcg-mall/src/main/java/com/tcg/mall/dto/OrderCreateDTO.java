@@ -18,5 +18,7 @@ public class OrderCreateDTO {
         private Long specId;
         private Long cartId;
         private Integer quantity;
+        /** 该订单项希望使用的积分；仅积分商品由服务端自动按商品配置计算。 */
+        private Integer pointsToUse;
     }
 }

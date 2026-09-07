@@ -64,6 +64,14 @@ public class Product extends BaseEntity {
     @TableField("base_price")
     private BigDecimal basePrice;
 
+    /** 支付模式：0-仅现金，1-现金或积分抵扣，2-仅积分。 */
+    @TableField("points_payment_mode")
+    private Integer pointsPaymentMode;
+
+    /** 每件商品最多可使用的积分；仅积分商品表示每件所需积分。 */
+    @TableField("max_points_per_item")
+    private Integer maxPointsPerItem;
+
     /**
      * 总库存（所有规格合计）
      */

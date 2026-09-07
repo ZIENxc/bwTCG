@@ -19,12 +19,12 @@
     </view>
   </view>
 
-  <!-- 积分商城入口 -->
+  <!-- 商品商城入口 -->
   <view class="points-mall-entry" bindtap="goPointsMall" hover-class="points-mall-entry-active">
     <view class="mall-icon"><image src="/images/icons/feature-points.png" mode="aspectFit" /></view>
     <view class="mall-content">
-      <text class="mall-title">积分商城</text>
-      <text class="mall-desc">使用积分兑换限定好礼</text>
+      <text class="mall-title">商品商城</text>
+      <text class="mall-desc">购买商品可按规则使用积分抵扣</text>
     </view>
     <view class="mall-points" wx:if="{{isLogin}}"><text>{{points}}</text> 积分</view>
     <text class="mall-arrow">›</text>

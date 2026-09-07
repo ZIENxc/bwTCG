@@ -27,7 +27,6 @@ Page({
       { icon: '/images/icons/nav-home.png', text: '我的地址', desc: '管理收货人与配送地址', path: '/pages/address/list/list' },
       { icon: '/images/icons/feature-points.png', text: '我的奖品', desc: '查看抽选结果与领奖进度', path: '/pages/activity/my-prizes/my-prizes' },
       { icon: '/images/icons/feature-points.png', text: '积分明细', desc: '查看积分获取与消耗记录', path: '/pages/points/points' },
-      { icon: '/images/icons/feature-points.png', text: '兑换记录', desc: '查看积分好礼进度', path: '/pages/exchange/records/records' }
     ]
   },
 
@@ -107,7 +106,7 @@ Page({
     if (!this.checkLogin()) {
       return;
     }
-    wx.navigateTo({ url: '/pages/exchange/list/list' });
+    wx.switchTab({ url: '/pages/product/list/list' });
   },
 
   /**

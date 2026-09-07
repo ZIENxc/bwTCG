@@ -219,7 +219,9 @@ Page({
         price: i.price,
         specText: i.specText,
         supportExpress: i.supportExpress !== 0,
-        supportPickup: i.supportPickup !== 0
+        supportPickup: i.supportPickup !== 0,
+        pointsPaymentMode: i.pointsPaymentMode || 0,
+        maxPointsPerItem: i.maxPointsPerItem || 0
       };
     });
     wx.setStorageSync('confirm_items', items);

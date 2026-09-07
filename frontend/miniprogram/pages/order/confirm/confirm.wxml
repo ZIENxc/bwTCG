@@ -63,6 +63,13 @@
 
   <!-- 金额 -->
   <view class="card">
+    <view class="amount-row" wx:if="{{requiredPoints > 0}}">
+      <text>兑换所需积分</text><text>{{requiredPoints}} 积分</text>
+    </view>
+    <view class="amount-row" wx:if="{{maxOptionalPoints > 0}}">
+      <text>积分抵扣（可用 {{availablePoints}}）</text>
+      <input class="points-input" type="number" value="{{optionalPoints}}" bindinput="onPointsInput" placeholder="最多可用积分" />
+    </view>
     <view class="amount-row">
       <text>商品金额</text>
       <text>￥{{goodsText}}</text>
@@ -73,7 +80,7 @@
     </view>
     <view class="amount-row total">
       <text>合计</text>
-      <text class="total-price">￥{{totalText}}</text>
+      <text class="total-price">￥{{totalText}}{{requiredPoints + optionalPoints > 0 ? ' + ' + (requiredPoints + optionalPoints) + '积分' : ''}}</text>
     </view>
   </view>
 

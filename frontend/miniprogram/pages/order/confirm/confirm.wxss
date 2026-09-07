@@ -192,6 +192,14 @@
   font-size: 32rpx;
 }
 
+.points-input {
+  width: 220rpx;
+  padding: 10rpx 14rpx;
+  text-align: right;
+  border: 1rpx solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
 .bottom-space {
   height: 40rpx;
 }

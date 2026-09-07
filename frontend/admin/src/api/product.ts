@@ -44,6 +44,8 @@ export interface Product {
   purchaseLimit?: number
   supportExpress?: number
   supportPickup?: number
+  pointsPaymentMode?: number
+  maxPointsPerItem?: number
   createdAt?: string
   updatedAt?: string
 }
@@ -62,6 +64,8 @@ export interface ProductForm {
   purchaseLimit?: number
   supportExpress?: number
   supportPickup?: number
+  pointsPaymentMode?: number
+  maxPointsPerItem?: number
 }
 
 /** 分页查询商品列表 */

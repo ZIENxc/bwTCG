@@ -9,10 +9,12 @@ import com.tcg.common.entity.Order;
 import com.tcg.common.entity.OrderItem;
 import com.tcg.common.entity.Product;
 import com.tcg.common.entity.ProductSpec;
+import com.tcg.common.entity.PointsRecord;
 import com.tcg.common.entity.User;
 import com.tcg.common.entity.UserAddress;
 import com.tcg.common.enums.OrderStatus;
 import com.tcg.common.enums.RefundStatus;
+import com.tcg.common.enums.PointsSourceType;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.messaging.DomainEvent;
 import com.tcg.common.messaging.DomainEventPublisher;
@@ -23,6 +25,7 @@ import com.tcg.mall.dto.OrderCreateDTO;
 import com.tcg.mall.mapper.CartItemMapper;
 import com.tcg.mall.mapper.MallUserAddressMapper;
 import com.tcg.mall.mapper.MallUserMapper;
+import com.tcg.mall.mapper.MallPointsRecordMapper;
 import com.tcg.mall.mapper.OrderItemMapper;
 import com.tcg.mall.mapper.OrderMapper;
 import com.tcg.mall.mapper.ProductMapper;
@@ -61,6 +64,7 @@ public class OrderServiceImpl implements OrderService {
     private final CartItemMapper cartItemMapper;
     private final MallUserAddressMapper addressMapper;
     private final MallUserMapper userMapper;
+    private final MallPointsRecordMapper pointsRecordMapper;
     private final DomainEventPublisher eventPublisher;
 
     @Autowired(required = false)
@@ -85,6 +89,7 @@ public class OrderServiceImpl implements OrderService {
         List<OrderItem> orderItems = new ArrayList<>();
         Long merchantId = null;
         BigDecimal goodsAmount = BigDecimal.ZERO;
+        int pointsUsed = 0;
         Map<Long, Integer> requestedQuantities = new HashMap<>();
         for (OrderCreateDTO.Item requestItem : request.getItems()) {
             Product product = requireProduct(requestItem.getProductId());
@@ -105,6 +110,8 @@ public class OrderServiceImpl implements OrderService {
 
             ProductSpec spec = requireSpec(product, requestItem.getSpecId());
             BigDecimal price = spec == null ? product.getBasePrice() : spec.getPrice();
+            int itemPoints = resolveItemPoints(product, requestItem, price, quantity);
+            pointsUsed = Math.addExact(pointsUsed, itemPoints);
             int updated = spec == null
                     ? productMapper.decrementStock(product.getId(), quantity)
                     : productSpecMapper.decrementStock(spec.getId(), quantity);
@@ -115,7 +122,11 @@ public class OrderServiceImpl implements OrderService {
                 throw new BusinessException(ResultCode.PRODUCT_STOCK_INSUFFICIENT);
             }
 
+            BigDecimal cashSubtotal = Integer.valueOf(2).equals(product.getPointsPaymentMode())
+                    ? BigDecimal.ZERO
+                    : price.multiply(BigDecimal.valueOf(quantity)).subtract(BigDecimal.valueOf(itemPoints));
             OrderItem item = buildItem(product, spec, price, quantity);
+            item.setSubtotal(cashSubtotal);
             goodsAmount = goodsAmount.add(item.getSubtotal());
             orderItems.add(item);
         }
@@ -123,12 +134,28 @@ public class OrderServiceImpl implements OrderService {
         BigDecimal freight = shippingType == 1 ? EXPRESS_FREIGHT : BigDecimal.ZERO;
         Order order = buildOrder(userId, merchantId, goodsAmount.add(freight),
                 shippingType, address, request.getRemark());
+        order.setPointsUsed(pointsUsed);
         if (order.getPayAmount() != null && order.getPayAmount().signum() == 0) {
             order.setPayStatus(1);
             order.setOrderStatus(OrderStatus.UN_SHIPPED.getCode());
             order.setPayTime(LocalDateTime.now());
         }
         orderMapper.insert(order);
+
+        if (pointsUsed > 0) {
+            if (userMapper.deductAvailablePoints(userId, pointsUsed) != 1) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "可用积分不足");
+            }
+            PointsRecord record = new PointsRecord();
+            record.setUserId(userId);
+            record.setPoints(-pointsUsed);
+            record.setSourceType(PointsSourceType.ORDER_DEDUCTION.getCode());
+            record.setSourceId(order.getId());
+            record.setDescription("商品订单积分抵扣：" + order.getOrderNo());
+            record.setBalanceAfter(lockedUser.getAvailablePoints() - pointsUsed);
+            record.setExpired(0);
+            pointsRecordMapper.insert(record);
+        }
 
         for (int index = 0; index < orderItems.size(); index++) {
             OrderItem item = orderItems.get(index);
@@ -251,6 +278,7 @@ public class OrderServiceImpl implements OrderService {
                     productSpecMapper.incrementStock(item.getSpecId(), item.getQuantity());
                 }
             }
+            refundOrderPoints(order);
             closed++;
         }
         return closed;
@@ -309,6 +337,7 @@ public class OrderServiceImpl implements OrderService {
                 productSpecMapper.incrementStock(item.getSpecId(), item.getQuantity());
             }
         }
+        refundOrderPoints(order);
         eventPublisher.publish(DomainEvent.create(DomainEventTypes.ORDER_CANCELED, "order",
                 orderId, Map.of("orderId", orderId, "userId", userId)));
     }
@@ -338,6 +367,7 @@ public class OrderServiceImpl implements OrderService {
         vo.setFreightAmount(freight);
         vo.setTotalAmount(order.getTotalAmount());
         vo.setActualAmount(order.getPayAmount());
+        vo.setPointsUsed(order.getPointsUsed() == null ? 0 : order.getPointsUsed());
         vo.setStatus(order.getOrderStatus());
         vo.setPayStatus(order.getPayStatus());
         vo.setRefundStatus(order.getRefundStatus());
@@ -506,6 +536,58 @@ public class OrderServiceImpl implements OrderService {
             throw new BusinessException(ResultCode.PARAM_ERROR, "商品数量必须大于0");
         }
         return quantity;
+    }
+
+    private int resolveItemPoints(Product product, OrderCreateDTO.Item requestItem,
+                                  BigDecimal price, int quantity) {
+        int mode = product.getPointsPaymentMode() == null ? 0 : product.getPointsPaymentMode();
+        int configured = product.getMaxPointsPerItem() == null ? 0 : product.getMaxPointsPerItem();
+        int requested = requestItem.getPointsToUse() == null ? 0 : requestItem.getPointsToUse();
+        if (mode == 0) {
+            if (requested != 0) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "该商品仅支持现金购买");
+            }
+            return 0;
+        }
+        int limit = Math.multiplyExact(configured, quantity);
+        if (mode == 2) {
+            if (configured <= 0) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "纯积分商品配置无效");
+            }
+            return limit;
+        }
+        long subtotalCents = price.multiply(BigDecimal.valueOf(quantity)).longValueExact();
+        if (requested < 0 || requested > limit || requested > subtotalCents) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "使用积分超过商品可抵扣上限");
+        }
+        return requested;
+    }
+
+    private void refundOrderPoints(Order order) {
+        int points = order.getPointsUsed() == null ? 0 : order.getPointsUsed();
+        if (points <= 0) {
+            return;
+        }
+        PointsRecord existing = pointsRecordMapper.selectOne(new LambdaQueryWrapper<PointsRecord>()
+                .eq(PointsRecord::getUserId, order.getUserId())
+                .eq(PointsRecord::getSourceType, PointsSourceType.ORDER_REFUND.getCode())
+                .eq(PointsRecord::getSourceId, order.getId()));
+        if (existing != null) {
+            return;
+        }
+        if (userMapper.refundAvailablePoints(order.getUserId(), points) != 1) {
+            throw new BusinessException(ResultCode.SYSTEM_ERROR, "订单积分退回失败");
+        }
+        User user = userMapper.selectById(order.getUserId());
+        PointsRecord record = new PointsRecord();
+        record.setUserId(order.getUserId());
+        record.setPoints(points);
+        record.setSourceType(PointsSourceType.ORDER_REFUND.getCode());
+        record.setSourceId(order.getId());
+        record.setDescription("订单取消退回积分：" + order.getOrderNo());
+        record.setBalanceAfter(user == null ? null : user.getAvailablePoints());
+        record.setExpired(0);
+        pointsRecordMapper.insert(record);
     }
 
     private long toPaymentCents(BigDecimal amount) {

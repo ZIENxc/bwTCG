@@ -20,6 +20,9 @@
       <text class="price-value">{{priceText}}</text>
     </view>
     <view class="title">{{detail.name}}</view>
+    <view class="sub-info" wx:if="{{detail.pointsPaymentMode > 0}}">
+      <text>{{detail.pointsPaymentMode === 2 ? detail.maxPointsPerItem + ' 积分兑换' : '每件最多抵扣 ' + detail.maxPointsPerItem + ' 积分'}}</text>
+    </view>
     <view class="sub-info">
       <text>销量 {{detail.sales || 0}}</text>
       <text>库存 {{detail.totalStock || 0}}</text>

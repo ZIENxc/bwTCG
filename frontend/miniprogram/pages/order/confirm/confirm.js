@@ -5,6 +5,7 @@
 const app = getApp();
 const orderApi = require('../../../api/order.js');
 const addressApi = require('../../../api/address.js');
+const userApi = require('../../../api/user.js');
 const util = require('../../../utils/util.js');
 
 // 发货方式：1快递 2自提
@@ -31,6 +32,10 @@ Page({
     goodsText: '0.00',
     freightText: '0.00',
     totalText: '0.00',
+    availablePoints: 0,
+    optionalPoints: 0,
+    requiredPoints: 0,
+    maxOptionalPoints: 0,
     submitting: false,
     from: ''
   },
@@ -39,6 +44,21 @@ Page({
     this.setData({ from: options.from || '' });
     this.loadItems();
     this.loadDefaultAddress();
+    this.loadPoints();
+  },
+
+  loadPoints() {
+    userApi.getPointsSummary().then((res) => {
+      const data = res.data || {};
+      this.setData({ availablePoints: Number(data.availablePoints || 0) });
+      this.recalc();
+    }).catch(() => {});
+  },
+
+  onPointsInput(e) {
+    const value = Math.max(0, Math.min(Number(e.detail.value || 0), this.data.maxOptionalPoints));
+    this.setData({ optionalPoints: Math.floor(value) });
+    this.recalc();
   },
 
   onShow() {
@@ -134,12 +154,26 @@ Page({
    */
   recalc() {
     const freightCents = this.data.shippingType === SHIPPING_EXPRESS ? 800 : 0;
-    const totalCents = this.data.goodsCents + freightCents;
+    const items = this.data.items || [];
+    const requiredPoints = items.reduce((sum, item) => sum + (Number(item.pointsPaymentMode) === 2
+      ? Number(item.maxPointsPerItem || 0) * Number(item.quantity || 0) : 0), 0);
+    const cashGoods = items.reduce((sum, item) => sum + (Number(item.pointsPaymentMode) === 2
+      ? 0 : Number(item.price || 0) * Number(item.quantity || 0)), 0);
+    const configuredOptional = items.reduce((sum, item) => sum + (Number(item.pointsPaymentMode) === 1
+      ? Math.min(Number(item.maxPointsPerItem || 0) * Number(item.quantity || 0),
+        Number(item.price || 0) * Number(item.quantity || 0)) : 0), 0);
+    const availableForOptional = Math.max(0, this.data.availablePoints - requiredPoints);
+    const maxOptionalPoints = Math.min(configuredOptional, availableForOptional);
+    const optionalPoints = Math.min(this.data.optionalPoints, maxOptionalPoints);
+    const totalCents = cashGoods - optionalPoints + freightCents;
     this.setData({
       freightCents: freightCents,
       freightText: util.formatPrice(freightCents),
       totalCents: totalCents,
-      totalText: util.formatPrice(totalCents)
+      totalText: util.formatPrice(totalCents),
+      requiredPoints,
+      maxOptionalPoints,
+      optionalPoints
     });
   },
 
@@ -154,17 +188,14 @@ Page({
     if (this.data.submitting) {
       return;
     }
+    if (this.data.requiredPoints > this.data.availablePoints) {
+      util.toast('可用积分不足，无法兑换所选商品');
+      return;
+    }
     this.setData({ submitting: true });
 
     const payload = {
-      items: this.data.items.map((item) => {
-        return {
-          productId: item.productId,
-          specId: item.specId,
-          quantity: item.quantity,
-          cartId: item.cartId
-        };
-      }),
+      items: this.buildOrderItems(),
       addressId: this.data.address ? this.data.address.id : '',
       shippingType: this.data.shippingType,
       remark: this.data.remark
@@ -189,6 +220,21 @@ Page({
       }
     }).catch(() => {}).finally(() => {
       this.setData({ submitting: false });
+    });
+  },
+
+  buildOrderItems() {
+    let remaining = this.data.optionalPoints;
+    return this.data.items.map((item) => {
+      let pointsToUse = 0;
+      if (Number(item.pointsPaymentMode) === 1) {
+        const limit = Math.min(Number(item.maxPointsPerItem || 0) * Number(item.quantity || 0),
+          Number(item.price || 0) * Number(item.quantity || 0));
+        pointsToUse = Math.min(limit, remaining);
+        remaining -= pointsToUse;
+      }
+      return { productId: item.productId, specId: item.specId, quantity: item.quantity,
+        cartId: item.cartId, pointsToUse };
     });
   },
 

@@ -19,4 +19,8 @@ public interface MallUserMapper extends BaseMapper<User> {
             + "WHERE id = #{userId} AND status = 1 AND deleted = 0 "
             + "AND available_points >= #{points}")
     int deductAvailablePoints(@Param("userId") Long userId, @Param("points") int points);
+
+    @Update("UPDATE user SET available_points = available_points + #{points} "
+            + "WHERE id = #{userId} AND deleted = 0")
+    int refundAvailablePoints(@Param("userId") Long userId, @Param("points") int points);
 }

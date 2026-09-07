@@ -19,4 +19,6 @@ public class CartItemVO {
     private Integer purchaseLimit;
     private Integer supportExpress;
     private Integer supportPickup;
+    private Integer pointsPaymentMode;
+    private Integer maxPointsPerItem;
 }

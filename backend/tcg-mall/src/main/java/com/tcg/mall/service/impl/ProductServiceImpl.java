@@ -85,6 +85,8 @@ public class ProductServiceImpl implements ProductService {
         vo.setPurchaseLimit(product.getPurchaseLimit() == null ? 0 : product.getPurchaseLimit());
         vo.setSupportExpress(product.getSupportExpress() == null ? 1 : product.getSupportExpress());
         vo.setSupportPickup(product.getSupportPickup() == null ? 1 : product.getSupportPickup());
+        vo.setPointsPaymentMode(product.getPointsPaymentMode() == null ? 0 : product.getPointsPaymentMode());
+        vo.setMaxPointsPerItem(product.getMaxPointsPerItem() == null ? 0 : product.getMaxPointsPerItem());
         if (productSpecs.isEmpty()) {
             vo.setSpecs(java.util.List.of());
             vo.setSkuList(java.util.List.of());
@@ -143,6 +145,12 @@ public class ProductServiceImpl implements ProductService {
         }
         if (product.getSupportPickup() == null) {
             product.setSupportPickup(1);
+        }
+        if (product.getPointsPaymentMode() == null) {
+            product.setPointsPaymentMode(0);
+        }
+        if (product.getMaxPointsPerItem() == null) {
+            product.setMaxPointsPerItem(0);
         }
         validateProductValues(product, true);
         product.setName(product.getName().trim());
@@ -233,6 +241,17 @@ public class ProductServiceImpl implements ProductService {
         if (product.getSupportPickup() != null
                 && product.getSupportPickup() != 0 && product.getSupportPickup() != 1) {
             throw new BusinessException(ResultCode.PARAM_ERROR, "到店自提标记不正确");
+        }
+        if (product.getPointsPaymentMode() != null
+                && (product.getPointsPaymentMode() < 0 || product.getPointsPaymentMode() > 2)) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "积分支付模式不正确");
+        }
+        if (product.getMaxPointsPerItem() != null && product.getMaxPointsPerItem() < 0) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "积分上限不能小于0");
+        }
+        if (product.getPointsPaymentMode() != null && product.getPointsPaymentMode() > 0
+                && (product.getMaxPointsPerItem() == null || product.getMaxPointsPerItem() <= 0)) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "支持积分的商品必须配置积分额度");
         }
     }
 }

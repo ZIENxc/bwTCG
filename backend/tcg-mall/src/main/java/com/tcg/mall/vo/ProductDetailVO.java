@@ -22,6 +22,8 @@ public class ProductDetailVO {
     private Integer purchaseLimit;
     private Integer supportExpress;
     private Integer supportPickup;
+    private Integer pointsPaymentMode;
+    private Integer maxPointsPerItem;
     private List<SpecGroup> specs;
     private List<Sku> skuList;
 
