@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.tcg.common.entity.User;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 /**
@@ -15,6 +16,10 @@ import org.apache.ibatis.annotations.Update;
  */
 @Mapper
 public interface UserMapper extends BaseMapper<User> {
+
+    /** 锁定用户积分账户，避免积分发放、消费和过期并发覆盖。 */
+    @Select("SELECT * FROM `user` WHERE id = #{userId} AND deleted = 0 FOR UPDATE")
+    User selectForUpdate(@Param("userId") Long userId);
 
     /** 原子增加用户的累计积分和可用积分。 */
     @Update("UPDATE user SET total_points = total_points + #{points}, "

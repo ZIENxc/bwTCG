@@ -12,6 +12,7 @@ import com.wechat.pay.java.service.payments.jsapi.model.PrepayRequest;
 import com.wechat.pay.java.service.payments.jsapi.model.PrepayWithRequestPaymentResponse;
 import com.wechat.pay.java.service.payments.model.Transaction;
 import com.wechat.pay.java.service.refund.RefundService;
+import com.wechat.pay.java.service.refund.model.RefundNotification;
 import com.wechat.pay.java.service.refund.model.AmountReq;
 import com.wechat.pay.java.service.refund.model.CreateRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -198,6 +199,28 @@ public class WechatPayService {
         } catch (Exception e) {
             log.error("解析微信支付回调失败", e);
             throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "支付回调验签失败");
+        }
+    }
+
+    /** 解析并验签微信退款结果通知。 */
+    public RefundNotification parseRefundNotification(String serial, String timestamp, String nonce,
+                                                       String signature, String signType, String body) {
+        if (!enabled) {
+            throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "微信支付未配置");
+        }
+        try {
+            RequestParam requestParam = new RequestParam.Builder()
+                    .serialNumber(serial)
+                    .timestamp(timestamp)
+                    .nonce(nonce)
+                    .signature(signature)
+                    .signType(signType)
+                    .body(body)
+                    .build();
+            return new NotificationParser(getConfig()).parse(requestParam, RefundNotification.class);
+        } catch (Exception e) {
+            log.error("解析微信退款回调失败", e);
+            throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "退款回调验签失败");
         }
     }
 

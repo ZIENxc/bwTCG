@@ -13,6 +13,7 @@ import com.tcg.common.entity.PointsRecord;
 import com.tcg.common.entity.User;
 import com.tcg.common.entity.UserAddress;
 import com.tcg.common.enums.OrderStatus;
+import com.tcg.common.enums.PayStatus;
 import com.tcg.common.enums.RefundStatus;
 import com.tcg.common.enums.PointsSourceType;
 import com.tcg.common.exception.BusinessException;
@@ -221,7 +222,7 @@ public class OrderServiceImpl implements OrderService {
             throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "支付金额与订单金额不一致");
         }
         if (Integer.valueOf(1).equals(order.getPayStatus())) {
-            if (transactionId == null || transactionId.equals(order.getTransactionId())) {
+            if (transactionId.equals(order.getTransactionId())) {
                 return;
             }
             throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "订单已绑定其他支付交易");
@@ -309,6 +310,55 @@ public class OrderServiceImpl implements OrderService {
         if (updated != 1) {
             throw new BusinessException(ResultCode.REFUND_PROCESSING);
         }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void completeRefund(Long orderId) {
+        Order order = orderMapper.selectById(orderId);
+        if (order == null) {
+            throw new BusinessException(ResultCode.ORDER_NOT_EXIST);
+        }
+        if (RefundStatus.SUCCESS.getCode().equals(order.getRefundStatus())) {
+            return;
+        }
+        int updated = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+                .eq(Order::getId, orderId)
+                .in(Order::getRefundStatus, RefundStatus.NONE.getCode(),
+                        RefundStatus.PENDING.getCode(), RefundStatus.PROCESSING.getCode())
+                .set(Order::getRefundStatus, RefundStatus.SUCCESS.getCode())
+                .set(Order::getPayStatus, PayStatus.REFUNDED.getCode())
+                .set(Order::getOrderStatus, OrderStatus.CANCELED.getCode()));
+        if (updated != 1) {
+            Order latest = orderMapper.selectById(orderId);
+            if (latest != null && RefundStatus.SUCCESS.getCode().equals(latest.getRefundStatus())) {
+                return;
+            }
+            throw new BusinessException(ResultCode.REFUND_NOT_ALLOWED, "订单退款状态已发生变化");
+        }
+        if (OrderStatus.UN_SHIPPED.getCode().equals(order.getOrderStatus())) {
+            for (OrderItem item : listItems(orderId)) {
+                productMapper.incrementStock(item.getProductId(), item.getQuantity());
+                if (item.getSpecId() != null) {
+                    productSpecMapper.incrementStock(item.getSpecId(), item.getQuantity());
+                }
+            }
+        }
+        refundOrderPoints(order);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void completeRefundByOrderNo(String orderNo, Long refundAmountCents) {
+        Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>()
+                .eq(Order::getOrderNo, orderNo));
+        if (order == null) {
+            throw new BusinessException(ResultCode.ORDER_NOT_EXIST);
+        }
+        if (refundAmountCents == null || toPaymentCents(order.getPayAmount()) != refundAmountCents) {
+            throw new BusinessException(ResultCode.REFUND_FAIL, "退款金额与订单不一致");
+        }
+        completeRefund(order.getId());
     }
 
     @Override
@@ -576,7 +626,7 @@ public class OrderServiceImpl implements OrderService {
             return;
         }
         if (userMapper.refundAvailablePoints(order.getUserId(), points) != 1) {
-            throw new BusinessException(ResultCode.SYSTEM_ERROR, "订单积分退回失败");
+            throw new BusinessException(ResultCode.FAIL, "订单积分退回失败");
         }
         User user = userMapper.selectById(order.getUserId());
         PointsRecord record = new PointsRecord();

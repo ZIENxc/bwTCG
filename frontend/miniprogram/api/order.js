@@ -36,6 +36,10 @@ function payOrder(id) {
   return post('/api/order/pay/' + id);
 }
 
+function queryPayment(id) {
+  return post('/api/order/payment/query/' + id);
+}
+
 /**
  * 取消订单
  * @param {number|string} id - 订单ID
@@ -54,6 +58,7 @@ module.exports = {
   getOrderList,
   getOrderDetail,
   payOrder,
+  queryPayment,
   cancelOrder,
   requestRefund
 };

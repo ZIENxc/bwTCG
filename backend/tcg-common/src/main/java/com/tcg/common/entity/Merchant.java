@@ -48,6 +48,18 @@ public class Merchant extends BaseEntity {
     @TableField("phone")
     private String phone;
 
+    @TableField("logo")
+    private String logo;
+
+    @TableField("email")
+    private String email;
+
+    @TableField("introduction")
+    private String introduction;
+
+    @TableField("business_hours")
+    private String businessHours;
+
     /**
      * 登录账号
      */

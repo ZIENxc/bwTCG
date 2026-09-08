@@ -4,6 +4,7 @@
  */
 const orderApi = require('../../../api/order.js');
 const util = require('../../../utils/util.js');
+const payment = require('../../../utils/payment.js');
 
 Page({
   data: {
@@ -114,27 +115,19 @@ Page({
     }
     orderApi.payOrder(this.data.id).then((res) => {
       const data = res.data || {};
-      if (data.payParams) {
-        this.invokeWxPay(data.payParams);
+      if (data.paymentParams) {
+        this.invokeWechatPay(data.paymentParams);
       } else {
         util.toast(data.message || '支付功能暂未配置');
       }
     }).catch(() => {});
   },
 
-  invokeWxPay(payParams) {
-    wx.requestPayment({
-      timeStamp: payParams.timeStamp,
-      nonceStr: payParams.nonceStr,
-      package: payParams.package,
-      signType: payParams.signType || 'MD5',
-      paySign: payParams.paySign,
-      success: () => {
+  invokeWechatPay(paymentParams) {
+    payment.requestPayment(paymentParams).then(() => {
         util.toast('支付已提交，正在确认');
         this.waitForPayment(6);
-      },
-      fail: () => util.toast('支付已取消')
-    });
+      }).catch((error) => util.toast(error.message || '支付已取消'));
   },
 
   waitForPayment(attempts) {
@@ -144,9 +137,8 @@ Page({
       return;
     }
     setTimeout(() => {
-      orderApi.getOrderDetail(this.data.id).then((res) => {
-        const detail = res.data || {};
-        if (Number(detail.payStatus) === 1) {
+      orderApi.queryPayment(this.data.id).then((res) => {
+        if (res.data && res.data.paid) {
           this.loadDetail();
           util.toast('支付成功', 'success');
           return;

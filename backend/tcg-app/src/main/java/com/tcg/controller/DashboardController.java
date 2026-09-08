@@ -10,7 +10,6 @@ import com.tcg.common.entity.CheckIn;
 import com.tcg.common.entity.Enrollment;
 import com.tcg.common.entity.Order;
 import com.tcg.common.entity.Product;
-import com.tcg.common.entity.User;
 import com.tcg.common.enums.OrderStatus;
 import com.tcg.common.enums.PayStatus;
 import com.tcg.common.enums.RefundStatus;
@@ -102,7 +101,8 @@ public class DashboardController {
         stats.setTotalMembers(userMapper.selectCount(new QueryWrapper<>()));
         stats.setRefundingOrders(orderMapper.selectCount(new QueryWrapper<Order>()
                 .eq("merchant_id", merchantId)
-                .eq("refund_status", RefundStatus.PENDING.getCode())));
+                .in("refund_status", RefundStatus.PENDING.getCode(),
+                        RefundStatus.PROCESSING.getCode())));
         stats.setWeekCheckins(countWeekCheckins(activityIds, weekStart));
 
         return R.ok(stats);

@@ -72,6 +72,9 @@ public class JwtInterceptor implements HandlerInterceptor {
             if (isMerchantApi(request) && userType != UserType.MERCHANT) {
                 throw new BusinessException(ResultCode.FORBIDDEN, "普通用户无权访问商家管理接口");
             }
+            if (!isMerchantApi(request) && userType == UserType.MERCHANT) {
+                throw new BusinessException(ResultCode.FORBIDDEN, "商家账号无权访问用户业务接口");
+            }
             context.setUserType(userType);
 
             // 根据用户类型设置不同的ID字段

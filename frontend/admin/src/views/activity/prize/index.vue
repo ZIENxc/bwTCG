@@ -99,7 +99,7 @@
         <el-form-item label="奖品图片">
           <el-upload
             class="avatar-uploader"
-            action="/api/upload"
+            action="/api/merchant/upload"
             :show-file-list="false"
             :on-success="handleUploadSuccess"
             :before-upload="beforeUpload"

@@ -5,7 +5,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.result.ResultCode;
 import lombok.extern.slf4j.Slf4j;
-import okhttp3.*;
+import okhttp3.HttpUrl;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
+import okhttp3.ResponseBody;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -85,7 +89,11 @@ public class WxApiUtil {
                 throw new BusinessException(ResultCode.WX_LOGIN_FAIL, "微信登录接口调用失败");
             }
 
-            String responseBody = response.body().string();
+            ResponseBody responseBodyContent = response.body();
+            if (responseBodyContent == null) {
+                throw new BusinessException(ResultCode.WX_LOGIN_FAIL, "微信登录接口响应为空");
+            }
+            String responseBody = responseBodyContent.string();
             JsonNode jsonNode = objectMapper.readTree(responseBody);
 
             // 检查微信返回的错误码

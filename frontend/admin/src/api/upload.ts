@@ -5,7 +5,7 @@ export function uploadImage(file: File) {
   const data = new FormData()
   data.append('file', file)
   return request<{ url: string }>({
-    url: '/upload',
+    url: '/merchant/upload',
     method: 'post',
     data,
     headers: { 'Content-Type': 'multipart/form-data' }

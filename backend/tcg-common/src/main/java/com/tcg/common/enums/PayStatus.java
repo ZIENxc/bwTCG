@@ -20,7 +20,12 @@ public enum PayStatus {
     /**
      * 已支付
      */
-    PAID(1, "已支付");
+    PAID(1, "已支付"),
+
+    /**
+     * 已退款
+     */
+    REFUNDED(2, "已退款");
 
     /**
      * 状态码

@@ -13,7 +13,7 @@ import java.util.Map;
 
 /** 统一图片上传接口，服务端负责保管 COS 凭证。 */
 @RestController
-@RequestMapping("/api/upload")
+@RequestMapping("/api/merchant/upload")
 @RequiredArgsConstructor
 public class UploadController {
 

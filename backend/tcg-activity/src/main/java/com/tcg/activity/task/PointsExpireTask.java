@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.tcg.activity.mapper.PointsRecordMapper;
 import com.tcg.common.entity.PointsRecord;
+import com.tcg.common.entity.User;
 import com.tcg.user.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /** 每日凌晨处理已到期积分。 */
 @Slf4j
@@ -40,16 +43,33 @@ public class PointsExpireTask {
             }
 
             int changed = 0;
-            for (PointsRecord record : records) {
-                int updated = pointsRecordMapper.update(null, new LambdaUpdateWrapper<PointsRecord>()
-                        .eq(PointsRecord::getId, record.getId())
-                        .eq(PointsRecord::getExpired, 0)
-                        .set(PointsRecord::getExpired, 1));
-                if (updated == 1 && record.getPoints() != null && record.getPoints() > 0) {
-                    userMapper.decrementAvailablePoints(record.getUserId(), record.getPoints());
-                    changed++;
-                    total++;
+            Map<Long, List<PointsRecord>> recordsByUser = records.stream()
+                    .collect(Collectors.groupingBy(PointsRecord::getUserId));
+            for (Map.Entry<Long, List<PointsRecord>> entry : recordsByUser.entrySet()) {
+                User user = userMapper.selectForUpdate(entry.getKey());
+                if (user == null) {
+                    continue;
                 }
+                long expiringPoints = 0;
+                int changedForUser = 0;
+                for (PointsRecord record : entry.getValue()) {
+                    int updated = pointsRecordMapper.update(null, new LambdaUpdateWrapper<PointsRecord>()
+                            .eq(PointsRecord::getId, record.getId())
+                            .eq(PointsRecord::getExpired, 0)
+                            .set(PointsRecord::getExpired, 1));
+                    if (updated == 1) {
+                        expiringPoints += record.getPoints();
+                        changedForUser++;
+                    }
+                }
+                long protectedPoints = pointsRecordMapper.sumActivePositivePoints(entry.getKey(), now);
+                int deduction = calculateExpiringDeduction(
+                        user.getAvailablePoints(), protectedPoints, expiringPoints);
+                if (deduction > 0) {
+                    userMapper.decrementAvailablePoints(entry.getKey(), deduction);
+                }
+                changed += changedForUser;
+                total += changedForUser;
             }
             if (changed == 0) {
                 log.warn("积分到期任务未能更新记录，停止本轮处理: batchSize={}", records.size());
@@ -59,5 +79,12 @@ public class PointsExpireTask {
         if (total > 0) {
             log.info("积分到期处理完成: count={}", total);
         }
+    }
+
+    static int calculateExpiringDeduction(Integer availablePoints, long protectedPoints,
+                                           long expiringPoints) {
+        long available = availablePoints == null ? 0 : Math.max(availablePoints, 0);
+        long remainingFromExpiringBatches = Math.max(available - protectedPoints, 0);
+        return Math.toIntExact(Math.min(expiringPoints, remainingFromExpiringBatches));
     }
 }

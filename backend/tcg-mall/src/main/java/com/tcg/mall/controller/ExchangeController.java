@@ -13,6 +13,7 @@ import com.tcg.mall.vo.ExchangeProductVO;
 import com.tcg.mall.vo.ExchangeRecordVO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,6 +29,7 @@ import java.util.Map;
 /** 商户积分商品及兑换订单管理接口。 */
 @RestController
 @RequestMapping("/api/merchant/exchange")
+@ConditionalOnProperty(prefix = "tcg.legacy-exchange", name = "enabled", havingValue = "true")
 @RequiredArgsConstructor
 public class ExchangeController {
 

@@ -43,4 +43,11 @@ public interface PointsRecordMapper extends BaseMapper<PointsRecord> {
             + "AND expire_time > NOW() AND expire_time < #{deadline} AND deleted = 0")
     int sumExpiringPoints(@Param("userId") Long userId,
                           @Param("deadline") LocalDateTime deadline);
+
+    /** 统计当前仍受保护的正向积分批次，用于按先进先出原则计算实际到期余额。 */
+    @Select("SELECT COALESCE(SUM(points), 0) FROM points_record "
+            + "WHERE user_id = #{userId} AND expired = 0 AND points > 0 "
+            + "AND (expire_time IS NULL OR expire_time > #{now}) AND deleted = 0")
+    long sumActivePositivePoints(@Param("userId") Long userId,
+                                 @Param("now") LocalDateTime now);
 }

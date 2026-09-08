@@ -16,6 +16,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
+
 /**
  * 商家服务实现类
  * 实现商家登录业务逻辑
@@ -57,7 +59,8 @@ public class MerchantServiceImpl implements MerchantService {
 
         // 2. 使用BCrypt验证密码
         boolean passwordValid = BCrypt.verifyer()
-                .verify(loginDTO.getPassword().getBytes(), merchant.getPassword().getBytes())
+                .verify(loginDTO.getPassword().getBytes(StandardCharsets.UTF_8),
+                        merchant.getPassword().getBytes(StandardCharsets.UTF_8))
                 .verified;
 
         if (!passwordValid) {

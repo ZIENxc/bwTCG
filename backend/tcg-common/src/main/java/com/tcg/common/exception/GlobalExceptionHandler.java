@@ -75,7 +75,9 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<R<Void>> handleTypeMismatchException(MethodArgumentTypeMismatchException e) {
-        String message = "参数类型错误: " + e.getName() + " 应为 " + e.getRequiredType().getSimpleName();
+        String requiredType = e.getRequiredType() == null
+                ? "有效类型" : e.getRequiredType().getSimpleName();
+        String message = "参数类型错误: " + e.getName() + " 应为 " + requiredType;
         log.warn(message);
         return ResponseEntity.ok(R.fail(ResultCode.PARAM_ERROR.getCode(), message));
     }

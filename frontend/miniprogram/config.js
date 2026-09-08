@@ -5,8 +5,8 @@
  */
 const DEFAULT_URLS = {
   develop: 'http://localhost:8080',
-  trial: '',
-  release: ''
+  trial: 'https://bwclub.cn',
+  release: 'https://bwclub.cn'
 };
 
 function getApiBaseUrl() {

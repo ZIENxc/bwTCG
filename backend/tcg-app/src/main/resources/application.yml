@@ -26,9 +26,9 @@ spring:
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/tcg_card_shop?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-    username: root
-    password: 123456
+    url: ${TCG_DB_URL:jdbc:mysql://localhost:3306/tcg_card_shop?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${TCG_DB_USERNAME:root}
+    password: ${TCG_DB_PASSWORD:}
     druid:
       initial-size: 5
       min-idle: 5
@@ -45,7 +45,7 @@ spring:
     redis:
       host: localhost
       port: 6379
-      password:
+      password: ${TCG_REDIS_PASSWORD:}
       database: 0
       timeout: 5000ms
       lettuce:
@@ -78,6 +78,10 @@ mybatis-plus:
 
 # 自定义配置
 tcg:
+  # 独立积分商城已合并至普通商品，旧兑换接口默认关闭，仅用于历史数据兼容。
+  legacy-exchange:
+    enabled: false
+
   messaging:
     # 本地未启动RabbitMQ时保持关闭；部署环境设置TCG_MESSAGING_ENABLED=true启用。
     enabled: ${TCG_MESSAGING_ENABLED:false}
@@ -85,13 +89,13 @@ tcg:
 
   # JWT配置
   jwt:
-    secret: tcg-card-shop-jwt-secret-key-2024-default-secret-key-for-signing-tokens
-    expire-seconds: 604800  # 7天
+    secret: ${TCG_JWT_SECRET}
+    expire-seconds: ${TCG_JWT_EXPIRE_SECONDS:7200}
 
   # 微信小程序配置
   wechat:
-    app-id: wx6bb6a227b8091746
-    app-secret: 765a9ca79ff03445f58a9e23372b15ee
+    app-id: ${TCG_WECHAT_APP_ID:}
+    app-secret: ${TCG_WECHAT_APP_SECRET:}
     # 订阅消息模板ID
     subscribe:
       enrollment-success: YOUR_TEMPLATE_ID_1
@@ -103,25 +107,25 @@ tcg:
   # 微信支付配置
   wechat-pay:
     enabled: ${TCG_WECHAT_PAY_ENABLED:false}
-    mch-id: your-mch-id
-    app-id: your-wechat-app-id
-    merchant-serial-number: your-merchant-serial-number
+    mch-id: ${TCG_WECHAT_PAY_MCH_ID:}
+    app-id: ${TCG_WECHAT_PAY_APP_ID:}
+    merchant-serial-number: ${TCG_WECHAT_PAY_MERCHANT_SERIAL_NUMBER:}
     merchant-private-key: ${TCG_WECHAT_PAY_PRIVATE_KEY:}
-    api-v3-key: your-api-v3-key
-    notify-url: https://your-domain.com/api/wx-pay/notify
-    refund-notify-url: https://your-domain.com/api/wx-pay/refund/notify
+    api-v3-key: ${TCG_WECHAT_PAY_API_V3_KEY:}
+    notify-url: ${TCG_WECHAT_PAY_NOTIFY_URL:}
+    refund-notify-url: ${TCG_WECHAT_PAY_REFUND_NOTIFY_URL:}
 
   # 腾讯云COS配置
   cos:
-    secret-id: your-secret-id
-    secret-key: your-secret-key
-    region: ap-shanghai
-    bucket: your-bucket-name
-    cdn-domain: https://your-cdn-domain
+    secret-id: ${TCG_COS_SECRET_ID:}
+    secret-key: ${TCG_COS_SECRET_KEY:}
+    region: ${TCG_COS_REGION:ap-shanghai}
+    bucket: ${TCG_COS_BUCKET:}
+    cdn-domain: ${TCG_COS_CDN_DOMAIN:}
 
   # 跨域配置
   cors:
-    allowed-origins: "*"
+    allowed-origins: ${TCG_CORS_ALLOWED_ORIGINS:http://localhost:5173}
 
 # Swagger/Knife4j配置
 springdoc:

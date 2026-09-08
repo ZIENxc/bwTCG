@@ -30,7 +30,12 @@ public enum RefundStatus {
     /**
      * 退款拒绝
      */
-    REJECTED(3, "退款拒绝");
+    REJECTED(3, "退款拒绝"),
+
+    /**
+     * 已提交支付渠道，等待退款结果
+     */
+    PROCESSING(4, "退款处理中");
 
     /**
      * 状态码

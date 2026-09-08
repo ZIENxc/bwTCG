@@ -6,7 +6,9 @@ import com.tcg.common.entity.Merchant;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.result.R;
 import com.tcg.common.result.ResultCode;
+import com.tcg.user.dto.MerchantShopDTO;
 import com.tcg.user.mapper.MerchantMapper;
+import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 /**
@@ -44,16 +47,14 @@ public class MerchantSettingsController {
      */
     @GetMapping("/shop/info")
     @Operation(summary = "获取店铺信息", description = "获取当前登录商家的店铺详细信息")
-    public R<Merchant> getShopInfo() {
+    public R<MerchantShopDTO> getShopInfo() {
         Long merchantId = UserContext.getUserId();
         log.info("获取店铺信息: merchantId={}", merchantId);
         Merchant merchant = merchantMapper.selectById(merchantId);
         if (merchant == null) {
             throw new BusinessException(ResultCode.USER_NOT_EXIST);
         }
-        // 密码为敏感信息，返回前置空
-        merchant.setPassword(null);
-        return R.ok(merchant);
+        return R.ok(toShopDTO(merchant));
     }
 
     /**
@@ -65,15 +66,36 @@ public class MerchantSettingsController {
      */
     @PutMapping("/shop/info")
     @Operation(summary = "更新店铺信息", description = "商家更新店铺名称、地址、经纬度及联系电话等信息")
-    public R<Void> updateShopInfo(@RequestBody Merchant merchant) {
+    public R<Void> updateShopInfo(@Valid @RequestBody MerchantShopDTO request) {
         Long merchantId = UserContext.getUserId();
         log.info("更新店铺信息: merchantId={}", merchantId);
+        Merchant merchant = new Merchant();
         merchant.setId(merchantId);
-        // 禁止通过此接口修改密码与登录账号
-        merchant.setPassword(null);
-        merchant.setUsername(null);
+        merchant.setName(request.getShopName().trim());
+        merchant.setLogo(request.getLogo());
+        merchant.setPhone(request.getPhone());
+        merchant.setEmail(request.getEmail());
+        merchant.setAddress(request.getAddress());
+        merchant.setIntroduction(request.getIntroduction());
+        merchant.setBusinessHours(request.getBusinessHours());
+        merchant.setLatitude(request.getLatitude());
+        merchant.setLongitude(request.getLongitude());
         merchantMapper.updateById(merchant);
         return R.ok();
+    }
+
+    private MerchantShopDTO toShopDTO(Merchant merchant) {
+        MerchantShopDTO result = new MerchantShopDTO();
+        result.setShopName(merchant.getName());
+        result.setLogo(merchant.getLogo());
+        result.setPhone(merchant.getPhone());
+        result.setEmail(merchant.getEmail());
+        result.setAddress(merchant.getAddress());
+        result.setIntroduction(merchant.getIntroduction());
+        result.setBusinessHours(merchant.getBusinessHours());
+        result.setLatitude(merchant.getLatitude());
+        result.setLongitude(merchant.getLongitude());
+        return result;
     }
 
     /**
@@ -103,6 +125,9 @@ public class MerchantSettingsController {
         Long merchantId = UserContext.getUserId();
         String oldPassword = toStringValue(body.get("oldPassword"));
         String newPassword = toStringValue(body.get("newPassword"));
+        if (newPassword.length() < 8 || newPassword.length() > 72) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "新密码长度必须为8到72个字符");
+        }
         log.info("修改密码: merchantId={}", merchantId);
 
         Merchant merchant = merchantMapper.selectById(merchantId);
@@ -112,7 +137,8 @@ public class MerchantSettingsController {
 
         // 校验原密码
         boolean valid = BCrypt.verifyer()
-                .verify(oldPassword.getBytes(), merchant.getPassword().getBytes())
+                .verify(oldPassword.getBytes(StandardCharsets.UTF_8),
+                        merchant.getPassword().getBytes(StandardCharsets.UTF_8))
                 .verified;
         if (!valid) {
             throw new BusinessException(ResultCode.PARAM_ERROR, "原密码错误");

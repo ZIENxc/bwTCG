@@ -25,5 +25,11 @@ public interface OrderService {
     /** 用户提交退款申请。 */
     void requestRefund(Long userId, Long orderId);
 
+    /** 支付机构确认退款成功后完成订单退款并退回本单积分。 */
+    void completeRefund(Long orderId);
+
+    /** 根据微信商户订单号完成退款并校验退款金额。 */
+    void completeRefundByOrderNo(String orderNo, Long refundAmountCents);
+
     void cancel(Long userId, Long orderId);
 }

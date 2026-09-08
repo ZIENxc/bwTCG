@@ -1,8 +1,10 @@
 package com.tcg.mall.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.tcg.common.context.UserContext;
 import com.tcg.common.entity.Order;
+import com.tcg.common.enums.OrderStatus;
 import com.tcg.common.enums.PayStatus;
 import com.tcg.common.enums.RefundStatus;
 import com.tcg.common.exception.BusinessException;
@@ -83,6 +85,7 @@ public class MerchantOrderController {
     @Operation(summary = "获取订单详情", description = "根据订单ID获取订单详细信息")
     public R<OrderVO> getOrder(@Parameter(description = "订单ID") @PathVariable Long id) {
         log.info("获取订单详情: id={}", id);
+        requireOwnedOrder(id);
         return R.ok(orderService.getDetail(id));
     }
 
@@ -105,15 +108,25 @@ public class MerchantOrderController {
         String trackingNo = toStr(body.get("trackingNo"));
         log.info("订单发货: id={}, shippingCompany={}, trackingNo={}", id, shippingCompany, trackingNo);
 
-        Order order = orderMapper.selectById(id);
-        if (order == null) {
-            throw new BusinessException(ResultCode.ORDER_NOT_EXIST);
+        Order order = requireOwnedOrder(id);
+        if (!PayStatus.PAID.getCode().equals(order.getPayStatus())
+                || !OrderStatus.UN_SHIPPED.getCode().equals(order.getOrderStatus())
+                || !RefundStatus.NONE.getCode().equals(order.getRefundStatus())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "仅已付款、待发货且未申请退款的订单可以发货");
         }
-        order.setShippingCompany(shippingCompany);
-        order.setTrackingNo(trackingNo);
-        order.setOrderStatus(3); // 待收货
-        order.setShipTime(LocalDateTime.now());
-        orderMapper.updateById(order);
+        int updated = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+                .eq(Order::getId, id)
+                .eq(Order::getMerchantId, UserContext.getUserId())
+                .eq(Order::getPayStatus, PayStatus.PAID.getCode())
+                .eq(Order::getOrderStatus, OrderStatus.UN_SHIPPED.getCode())
+                .eq(Order::getRefundStatus, RefundStatus.NONE.getCode())
+                .set(Order::getShippingCompany, shippingCompany)
+                .set(Order::getTrackingNo, trackingNo)
+                .set(Order::getOrderStatus, OrderStatus.SHIPPED.getCode())
+                .set(Order::getShipTime, LocalDateTime.now()));
+        if (updated != 1) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "订单状态已变化，请刷新后重试");
+        }
         return R.ok();
     }
 
@@ -128,28 +141,42 @@ public class MerchantOrderController {
     @Operation(summary = "同意退款", description = "商家同意退款申请并发起微信退款")
     public R<Void> approveRefund(@Parameter(description = "订单ID") @PathVariable Long id) {
         log.info("同意退款: id={}", id);
-        Order order = orderMapper.selectById(id);
-        if (order == null) {
-            throw new BusinessException(ResultCode.ORDER_NOT_EXIST);
-        }
+        Order order = requireOwnedOrder(id);
         if (!PayStatus.PAID.getCode().equals(order.getPayStatus())
                 || !RefundStatus.PENDING.getCode().equals(order.getRefundStatus())) {
             throw new BusinessException(ResultCode.REFUND_NOT_ALLOWED);
         }
-        if (order.getPayAmount() == null || order.getPayAmount().signum() <= 0) {
+        if (order.getPayAmount() == null || order.getPayAmount().signum() < 0) {
             throw new BusinessException(ResultCode.REFUND_FAIL, "退款金额无效");
         }
-        final long refundAmount;
-        try {
-            refundAmount = order.getPayAmount().longValueExact();
-        } catch (ArithmeticException e) {
-            throw new BusinessException(ResultCode.REFUND_FAIL, "退款金额必须为整数分");
+        if (order.getPayAmount().signum() == 0) {
+            orderService.completeRefund(order.getId());
+            return R.ok();
         }
-        wechatPayService.refund(order.getOrderNo(), order.getTransactionId(), refundAmount,
-                "ORDREF" + order.getOrderNo(), "商城订单退款");
-        // 微信退款是异步完成的，收到退款通知前保持处理中状态。
-        order.setRefundStatus(RefundStatus.PENDING.getCode());
-        orderMapper.updateById(order);
+        long amount;
+        try {
+            amount = order.getPayAmount().longValueExact();
+        } catch (ArithmeticException e) {
+            throw new BusinessException(ResultCode.REFUND_FAIL, "退款金额精度无效");
+        }
+        int updated = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+                .eq(Order::getId, order.getId())
+                .eq(Order::getMerchantId, UserContext.getUserId())
+                .eq(Order::getRefundStatus, RefundStatus.PENDING.getCode())
+                .set(Order::getRefundStatus, RefundStatus.PROCESSING.getCode()));
+        if (updated != 1) {
+            throw new BusinessException(ResultCode.REFUND_PROCESSING);
+        }
+        try {
+            wechatPayService.refund(order.getOrderNo(), order.getTransactionId(), amount,
+                    "ORDREF" + order.getOrderNo(), "商城订单退款");
+        } catch (RuntimeException e) {
+            orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+                    .eq(Order::getId, order.getId())
+                    .eq(Order::getRefundStatus, RefundStatus.PROCESSING.getCode())
+                    .set(Order::getRefundStatus, RefundStatus.PENDING.getCode()));
+            throw e;
+        }
         return R.ok();
     }
 
@@ -164,13 +191,21 @@ public class MerchantOrderController {
     @Operation(summary = "拒绝退款", description = "商家拒绝退款申请，退款状态置为退款拒绝")
     public R<Void> rejectRefund(@Parameter(description = "订单ID") @PathVariable Long id) {
         log.info("拒绝退款: id={}", id);
-        Order order = orderMapper.selectById(id);
-        if (order == null) {
-            throw new BusinessException(ResultCode.ORDER_NOT_EXIST);
+        Order order = requireOwnedOrder(id);
+        if (!RefundStatus.PENDING.getCode().equals(order.getRefundStatus())) {
+            throw new BusinessException(ResultCode.REFUND_NOT_ALLOWED);
         }
-        order.setRefundStatus(3); // 退款拒绝
+        order.setRefundStatus(RefundStatus.REJECTED.getCode());
         orderMapper.updateById(order);
         return R.ok();
+    }
+
+    private Order requireOwnedOrder(Long id) {
+        Order order = orderMapper.selectById(id);
+        if (order == null || !UserContext.getUserId().equals(order.getMerchantId())) {
+            throw new BusinessException(ResultCode.ORDER_NOT_EXIST);
+        }
+        return order;
     }
 
     /**

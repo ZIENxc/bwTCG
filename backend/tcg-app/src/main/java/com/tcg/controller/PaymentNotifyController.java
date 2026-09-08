@@ -6,6 +6,8 @@ import com.tcg.common.result.ResultCode;
 import com.tcg.common.service.WechatPayService;
 import com.tcg.mall.service.OrderService;
 import com.wechat.pay.java.service.payments.model.Transaction;
+import com.wechat.pay.java.service.refund.model.RefundNotification;
+import com.wechat.pay.java.service.refund.model.Status;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -69,6 +71,43 @@ public class PaymentNotifyController {
         } catch (Exception e) {
             log.error("支付回调处理异常", e);
             throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "支付回调处理失败");
+        }
+    }
+
+    @PostMapping("/refund/notify")
+    public Map<String, Object> notifyRefund(HttpServletRequest request) throws IOException {
+        String body = new String(request.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        try {
+            RefundNotification notification = wechatPayService.parseRefundNotification(
+                    request.getHeader("Wechatpay-Serial"),
+                    request.getHeader("Wechatpay-Timestamp"),
+                    request.getHeader("Wechatpay-Nonce"),
+                    request.getHeader("Wechatpay-Signature"),
+                    request.getHeader("Wechatpay-Signature-Type"), body);
+            if (!Status.SUCCESS.equals(notification.getRefundStatus())) {
+                return Map.of("code", "SUCCESS", "message", "成功");
+            }
+            if (notification.getAmount() == null || notification.getAmount().getRefund() == null
+                    || !"CNY".equalsIgnoreCase(notification.getAmount().getCurrency())) {
+                throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "退款金额信息无效");
+            }
+            String outRefundNo = notification.getOutRefundNo();
+            if (outRefundNo != null && outRefundNo.startsWith("ORDREF")) {
+                orderService.completeRefundByOrderNo(notification.getOutTradeNo(),
+                        notification.getAmount().getRefund());
+            } else if (outRefundNo != null && outRefundNo.startsWith("ENRREF")) {
+                enrollmentService.completeRefundByOrderNo(notification.getOutTradeNo(),
+                        notification.getAmount().getRefund());
+            } else {
+                throw new BusinessException(ResultCode.PAYMENT_NOTIFY_FAIL, "未识别的退款单号");
+            }
+            return Map.of("code", "SUCCESS", "message", "成功");
+        } catch (BusinessException e) {
+            log.warn("退款回调处理失败: code={}, message={}", e.getCode(), e.getMessage());
+            return Map.of("code", "FAIL", "message", e.getMessage());
+        } catch (Exception e) {
+            log.error("退款回调处理异常", e);
+            return Map.of("code", "FAIL", "message", "退款回调处理失败");
         }
     }
 }

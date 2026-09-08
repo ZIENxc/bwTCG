@@ -392,6 +392,26 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 enrollment.getId(), enrollment.getOrderNo());
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void completeRefundByOrderNo(String orderNo, Long refundAmountCents) {
+        Enrollment enrollment = enrollmentMapper.selectOne(new LambdaQueryWrapper<Enrollment>()
+                .eq(Enrollment::getOrderNo, orderNo));
+        if (enrollment == null) {
+            throw new BusinessException(ResultCode.ENROLLMENT_NOT_EXIST);
+        }
+        if (refundAmountCents == null
+                || !refundAmountCents.equals(enrollment.getPaymentAmountCents())) {
+            throw new BusinessException(ResultCode.REFUND_FAIL, "报名退款金额不一致");
+        }
+        if (PayStatus.REFUNDED.getCode().equals(enrollment.getPaymentStatus())) {
+            return;
+        }
+        enrollment.setPaymentStatus(PayStatus.REFUNDED.getCode());
+        enrollment.setEnrollmentStatus(0);
+        enrollmentMapper.updateById(enrollment);
+    }
+
     private void validateEnrollmentWindow(Activity activity, LocalDateTime now) {
         if (activity.getEnrollStartTime() != null && now.isBefore(activity.getEnrollStartTime())) {
             throw new BusinessException(ResultCode.PARAM_ERROR, "报名尚未开始");

@@ -650,7 +650,7 @@ public class LotteryServiceImpl implements LotteryService {
             throw new BusinessException(ResultCode.PRIZE_NOT_EXIST);
         }
 
-        if (record.getStatus() != LotteryRecordStatus.PENDING_CLAIM.getCode()) {
+        if (!LotteryRecordStatus.PENDING_CLAIM.getCode().equals(record.getStatus())) {
             throw new BusinessException(ResultCode.PARAM_ERROR, "奖品状态异常，无法核销");
         }
 

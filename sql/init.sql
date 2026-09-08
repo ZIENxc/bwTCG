@@ -10,6 +10,8 @@ CREATE DATABASE IF NOT EXISTS tcg_card_shop
 
 USE tcg_card_shop;
 
+SET FOREIGN_KEY_CHECKS = 0;
+
 -- ============================================================
 -- 1. 商家表 (单商家配置)
 -- ============================================================
@@ -21,6 +23,10 @@ CREATE TABLE `merchant` (
     `latitude`      DECIMAL(10, 7)  NOT NULL                 COMMENT '纬度',
     `longitude`     DECIMAL(10, 7)  NOT NULL                 COMMENT '经度',
     `phone`         VARCHAR(20)     DEFAULT NULL             COMMENT '联系电话',
+    `logo`          VARCHAR(500)    DEFAULT NULL             COMMENT '店铺Logo',
+    `email`         VARCHAR(100)    DEFAULT NULL             COMMENT '联系邮箱',
+    `introduction`  VARCHAR(1000)   DEFAULT NULL             COMMENT '店铺简介',
+    `business_hours` VARCHAR(100)   DEFAULT NULL             COMMENT '营业时间',
     `username`      VARCHAR(50)     NOT NULL                 COMMENT '登录账号',
     `password`      VARCHAR(200)    NOT NULL                 COMMENT '登录密码(BCrypt加密)',
     `create_time`   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -121,7 +127,7 @@ CREATE TABLE `enrollment` (
     `activity_id`   BIGINT          NOT NULL                 COMMENT '活动ID',
     `user_id`       BIGINT          NOT NULL                 COMMENT '用户ID',
     `payment_amount_cents` BIGINT    NOT NULL DEFAULT 0       COMMENT '支付金额，单位：分',
-    `payment_status` TINYINT         NOT NULL DEFAULT 0       COMMENT '支付状态(0-未支付,1-已支付)',
+    `payment_status` TINYINT         NOT NULL DEFAULT 0       COMMENT '支付状态(0-未支付,1-已支付,2-已退款)',
     `enrollment_status` TINYINT      NOT NULL DEFAULT 1       COMMENT '报名状态(0-已取消,1-已报名,2-已签到)',
     `order_no`      VARCHAR(50)     DEFAULT NULL             COMMENT '微信支付订单号',
     `transaction_id` VARCHAR(50)    DEFAULT NULL             COMMENT '微信交易号',
@@ -326,6 +332,7 @@ CREATE TABLE `cart_item` (
 -- ============================================================
 -- 14. 订单表
 -- ============================================================
+DROP TABLE IF EXISTS `payment_record`;
 DROP TABLE IF EXISTS `order`;
 CREATE TABLE `order` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT '主键ID',
@@ -335,9 +342,9 @@ CREATE TABLE `order` (
     `total_amount`  DECIMAL(10, 2)  NOT NULL                 COMMENT '订单总金额',
     `pay_amount`    DECIMAL(10, 2)  NOT NULL                 COMMENT '实付金额',
     `points_used`   INT             NOT NULL DEFAULT 0       COMMENT '实际使用积分',
-    `pay_status`    TINYINT         NOT NULL DEFAULT 0       COMMENT '支付状态(0-未支付,1-已支付)',
+    `pay_status`    TINYINT         NOT NULL DEFAULT 0       COMMENT '支付状态(0-未支付,1-已支付,2-已退款)',
     `order_status`  TINYINT         NOT NULL DEFAULT 1       COMMENT '订单状态(0-已取消,1-待付款,2-待发货,3-待收货,4-已完成)',
-    `refund_status` TINYINT         NOT NULL DEFAULT 0       COMMENT '退款状态(0-无退款,1-退款申请中,2-退款成功,3-退款拒绝)',
+    `refund_status` TINYINT         NOT NULL DEFAULT 0       COMMENT '退款状态(0-无退款,1-待审核,2-退款成功,3-退款拒绝,4-处理中)',
     `shipping_type` TINYINT         NOT NULL DEFAULT 1       COMMENT '发货方式(1-快递,2-到店自提)',
     `shipping_company` VARCHAR(50)  DEFAULT NULL             COMMENT '物流公司',
     `tracking_no`   VARCHAR(100)    DEFAULT NULL             COMMENT '物流单号',
@@ -349,7 +356,7 @@ CREATE TABLE `order` (
     `pay_time`      DATETIME        DEFAULT NULL             COMMENT '支付时间',
     `ship_time`     DATETIME        DEFAULT NULL             COMMENT '发货时间',
     `receive_time`  DATETIME        DEFAULT NULL             COMMENT '收货时间',
-    `transaction_id` VARCHAR(50)    DEFAULT NULL             COMMENT '微信交易号',
+    `transaction_id` VARCHAR(64)    DEFAULT NULL             COMMENT '支付渠道交易号',
     `create_time`   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_time`   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     `deleted`       TINYINT         NOT NULL DEFAULT 0       COMMENT '逻辑删除(0-未删除,1-已删除)',
@@ -614,3 +621,5 @@ INSERT INTO `lottery_prize` (`id`, `merchant_id`, `name`, `image`, `description`
 -- 活动奖品关联初始数据 (活动1关联奖品)
 INSERT INTO `activity_prize` (`activity_id`, `prize_id`, `stock`) VALUES
 (1, 1, 1), (1, 2, 2), (1, 3, 5), (1, 4, 10), (1, 5, 100), (1, 6, 9999);
+
+SET FOREIGN_KEY_CHECKS = 1;

@@ -66,7 +66,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductDetailVO getProductDetail(Long productId) {
         Product product = productMapper.selectById(productId);
-        if (product == null) {
+        if (product == null || !Integer.valueOf(1).equals(product.getStatus())) {
             throw new BusinessException(ResultCode.PRODUCT_NOT_EXIST);
         }
         java.util.List<ProductSpec> productSpecs = productSpecMapper.selectList(

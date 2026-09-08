@@ -7,6 +7,7 @@ const orderApi = require('../../../api/order.js');
 const addressApi = require('../../../api/address.js');
 const userApi = require('../../../api/user.js');
 const util = require('../../../utils/util.js');
+const payment = require('../../../utils/payment.js');
 
 // 发货方式：1快递 2自提
 const SHIPPING_EXPRESS = 1;
@@ -205,8 +206,8 @@ Page({
       const data = res.data || {};
       // 清理购物车缓存
       wx.removeStorageSync('confirm_items');
-      if (data.payParams) {
-        this.invokeWxPay(data.payParams, data.orderId);
+      if (data.paymentParams) {
+        this.invokeWechatPay(data.paymentParams, data.orderId);
       } else if (Number(data.paymentStatus) === 0) {
         util.toast(data.message || '订单已创建，请稍后完成支付');
         setTimeout(() => {
@@ -241,25 +242,17 @@ Page({
   /**
    * 拉起微信支付
    */
-  invokeWxPay(payParams, orderId) {
-    wx.requestPayment({
-      timeStamp: payParams.timeStamp,
-      nonceStr: payParams.nonceStr,
-      package: payParams.package,
-      signType: payParams.signType || 'MD5',
-      paySign: payParams.paySign,
-      success: () => {
+  invokeWechatPay(paymentParams, orderId) {
+    payment.requestPayment(paymentParams).then(() => {
         util.toast('支付已提交，正在确认');
         setTimeout(() => {
           wx.redirectTo({ url: '/pages/order/detail/detail?id=' + orderId + '&poll=1' });
         }, 800);
-      },
-      fail: () => {
-        util.toast('支付已取消');
+      }).catch((error) => {
+        util.toast(error.message || '支付已取消');
         setTimeout(() => {
           wx.redirectTo({ url: '/pages/order/detail/detail?id=' + orderId });
         }, 800);
-      }
-    });
+      });
   }
 });

@@ -63,6 +63,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                         "/webjars/**",
                         // 支付回调
                         "/api/wx-pay/notify",
+                        "/api/wx-pay/refund/notify",
                         // 公共查询接口（活动列表、商品列表等可以根据实际情况放开）
                         "/api/activity/list",
                         "/api/activity/detail/**",

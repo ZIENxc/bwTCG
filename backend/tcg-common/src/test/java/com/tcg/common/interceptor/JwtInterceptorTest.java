@@ -61,6 +61,18 @@ class JwtInterceptorTest {
         assertEquals(UserType.USER, UserContext.getUserType());
     }
 
+    @Test
+    void shouldRejectMerchantTokenForUserApi() {
+        String token = jwtUtil.generateMerchantToken(9L, "shop-owner");
+        HttpServletRequest request = request("/api/order/list", token);
+
+        BusinessException exception = assertThrows(BusinessException.class,
+                () -> interceptor.preHandle(request, response, new Object()));
+
+        assertEquals(ResultCode.FORBIDDEN.getCode(), exception.getCode());
+        assertNull(UserContext.get());
+    }
+
     private HttpServletRequest request(String uri, String token) {
         HttpServletRequest request = mock(HttpServletRequest.class);
         when(request.getHeader("Authorization")).thenReturn("Bearer " + token);

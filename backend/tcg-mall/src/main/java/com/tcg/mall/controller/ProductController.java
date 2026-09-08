@@ -1,7 +1,6 @@
 package com.tcg.mall.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.tcg.common.context.UserContext;
 import com.tcg.common.entity.Product;
 import com.tcg.common.result.R;
 import com.tcg.mall.service.ProductService;
@@ -11,7 +10,11 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 商品控制器
@@ -66,53 +69,4 @@ public class ProductController {
         return R.ok(product);
     }
 
-    /**
-     * 创建商品（商家）
-     *
-     * @param product 商品信息
-     * @return 创建的商品
-     */
-    @PostMapping("/publish")
-    @Operation(summary = "发布商品", description = "商家发布新商品")
-    public R<Product> publishProduct(@RequestBody Product product) {
-        Long merchantId = UserContext.getUserId();
-        product.setMerchantId(merchantId);
-        log.info("发布商品: merchantId={}", merchantId);
-        Product created = productService.createProduct(product);
-        return R.ok(created);
-    }
-
-    /**
-     * 更新商品（商家）
-     *
-     * @param productId 商品ID
-     * @param product   商品信息
-     * @return 操作结果
-     */
-    @PutMapping("/update/{productId}")
-    @Operation(summary = "更新商品", description = "商家更新商品信息")
-    public R<Void> updateProduct(
-            @Parameter(description = "商品ID") @PathVariable Long productId,
-            @RequestBody Product product) {
-        log.info("更新商品: productId={}", productId);
-        productService.updateProduct(productId, product);
-        return R.ok();
-    }
-
-    /**
-     * 商品上架/下架（商家）
-     *
-     * @param productId 商品ID
-     * @param status    状态
-     * @return 操作结果
-     */
-    @PutMapping("/{productId}/status")
-    @Operation(summary = "更新商品状态", description = "商家上架或下架商品")
-    public R<Void> updateProductStatus(
-            @Parameter(description = "商品ID") @PathVariable Long productId,
-            @Parameter(description = "状态：0-下架，1-上架") @RequestParam Integer status) {
-        log.info("更新商品状态: productId={}, status={}", productId, status);
-        productService.updateProductStatus(productId, status);
-        return R.ok();
-    }
 }
