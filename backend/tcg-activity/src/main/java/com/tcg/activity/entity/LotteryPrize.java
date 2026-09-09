@@ -5,7 +5,6 @@ import com.tcg.common.entity.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-import java.math.BigDecimal;
 
 /**
  * 奖品实体类
@@ -43,11 +42,6 @@ public class LotteryPrize extends BaseEntity {
      * 库存数量
      */
     private Integer stock;
-
-    /**
-     * 中奖概率(0.0000-1.0000)
-     */
-    private BigDecimal winRate;
 
     /**
      * 奖品等级(1-特等奖,2-一等奖,3-二等奖,4-三等奖,5-参与奖)

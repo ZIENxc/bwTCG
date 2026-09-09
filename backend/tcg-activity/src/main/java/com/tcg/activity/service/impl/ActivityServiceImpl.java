@@ -8,6 +8,7 @@ import com.tcg.activity.dto.ActivityDTO;
 import com.tcg.activity.mapper.ActivityMapper;
 import com.tcg.activity.mapper.LotteryRecordMapper;
 import com.tcg.activity.service.ActivityService;
+import com.tcg.activity.service.EnrollmentService;
 import com.tcg.activity.vo.ActivityVO;
 import com.tcg.common.entity.Activity;
 import com.tcg.common.enums.ActivityStatus;
@@ -23,6 +24,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 活动服务实现类
@@ -38,6 +40,7 @@ public class ActivityServiceImpl implements ActivityService {
 
     private final ActivityMapper activityMapper;
     private final LotteryRecordMapper lotteryRecordMapper;
+    private final EnrollmentService enrollmentService;
 
     /**
      * 分页查询活动列表
@@ -127,7 +130,11 @@ public class ActivityServiceImpl implements ActivityService {
     @Transactional(rollbackFor = Exception.class)
     public void updateMerchantActivity(Long merchantId, Long activityId, ActivityDTO request) {
         validateActivity(request);
-        requireMerchantActivity(merchantId, activityId);
+        Activity existing = requireMerchantActivity(merchantId, activityId);
+        if (activityMapper.selectEnrollmentCount(activityId) > 0
+                && !Objects.equals(existing.getFeeCents(), request.getFeeCents())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "活动已有报名记录，不允许修改报名费");
+        }
         Activity activity = toActivity(request);
         int updated = activityMapper.update(null, new LambdaUpdateWrapper<Activity>()
                 .eq(Activity::getId, activityId)
@@ -161,27 +168,35 @@ public class ActivityServiceImpl implements ActivityService {
     @Transactional(rollbackFor = Exception.class)
     public void cancelMerchantActivity(Long merchantId, Long activityId) {
         Activity activity = requireMerchantActivity(merchantId, activityId);
-        if (ActivityStatus.FINISHED.getCode().equals(activity.getStatus())
-                || ActivityStatus.CANCELED.getCode().equals(activity.getStatus())) {
+        if (ActivityStatus.FINISHED.getCode().equals(activity.getStatus())) {
             throw new BusinessException("当前活动状态不允许取消");
         }
-        activityMapper.update(null, new LambdaUpdateWrapper<Activity>()
-                .eq(Activity::getId, activityId)
-                .eq(Activity::getMerchantId, merchantId)
-                .set(Activity::getStatus, ActivityStatus.CANCELED.getCode()));
+        if (!ActivityStatus.CANCELED.getCode().equals(activity.getStatus())) {
+            activityMapper.update(null, new LambdaUpdateWrapper<Activity>()
+                    .eq(Activity::getId, activityId)
+                    .eq(Activity::getMerchantId, merchantId)
+                    .set(Activity::getStatus, ActivityStatus.CANCELED.getCode()));
+        }
+        enrollmentService.refundAllForCanceledActivity(activityId);
         log.info("活动取消成功: merchantId={}, activityId={}", merchantId, activityId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteMerchantActivity(Long merchantId, Long activityId) {
-        Activity activity = requireMerchantActivity(merchantId, activityId);
-        if (ActivityStatus.ONGOING.getCode().equals(activity.getStatus())) {
-            throw new BusinessException(ResultCode.PARAM_ERROR, "进行中的活动不允许删除");
-        }
+        requireMerchantActivity(merchantId, activityId);
         activityMapper.delete(new LambdaQueryWrapper<Activity>()
                 .eq(Activity::getId, activityId)
                 .eq(Activity::getMerchantId, merchantId));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void restoreMerchantActivity(Long merchantId, Long activityId) {
+        if (activityMapper.selectDeletedMerchantActivity(merchantId, activityId) == null
+                || activityMapper.restoreDeletedActivity(merchantId, activityId) != 1) {
+            throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
+        }
     }
 
     private Activity requireMerchantActivity(Long merchantId, Long activityId) {

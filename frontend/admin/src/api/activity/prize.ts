@@ -20,7 +20,6 @@ export interface Prize {
   image?: string
   description?: string
   stock: number
-  winRate?: number
   level: number
   sortOrder?: number
   status: number
@@ -42,7 +41,6 @@ export interface PrizeForm {
   image?: string
   description?: string
   stock: number
-  winRate?: number
   level: number
   sortOrder?: number
   status: number

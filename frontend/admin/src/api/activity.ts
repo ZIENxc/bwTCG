@@ -137,6 +137,14 @@ export function deleteActivity(id: string) {
   })
 }
 
+/** 恢复已逻辑删除的活动。 */
+export function restoreActivity(id: string) {
+  return request<void>({
+    url: `/merchant/activity/${id}/restore`,
+    method: 'put'
+  })
+}
+
 /** 开奖接口 */
 export function openLottery(activityId: string) {
   return request<WinnerVO[]>({

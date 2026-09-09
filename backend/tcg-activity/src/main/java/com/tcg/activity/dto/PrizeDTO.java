@@ -4,7 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
-import java.math.BigDecimal;
 
 /**
  * 奖品创建/更新请求DTO
@@ -42,11 +41,6 @@ public class PrizeDTO {
      */
     @NotNull(message = "库存数量不能为空")
     private Integer stock;
-
-    /**
-     * 中奖概率(0.0000-1.0000)
-     */
-    private BigDecimal winRate;
 
     /**
      * 奖品等级(1-特等奖,2-一等奖,3-二等奖,4-三等奖,5-参与奖)

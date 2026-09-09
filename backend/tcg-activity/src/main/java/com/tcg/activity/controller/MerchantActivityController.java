@@ -79,4 +79,11 @@ public class MerchantActivityController {
         activityService.deleteMerchantActivity(UserContext.getUserId(), id);
         return R.ok();
     }
+
+    @PutMapping("/{id}/restore")
+    @Operation(summary = "恢复已删除活动")
+    public R<Void> restoreActivity(@PathVariable Long id) {
+        activityService.restoreMerchantActivity(UserContext.getUserId(), id);
+        return R.ok();
+    }
 }

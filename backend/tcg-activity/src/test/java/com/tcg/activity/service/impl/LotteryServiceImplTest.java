@@ -15,13 +15,10 @@ import com.tcg.common.entity.Activity;
 import com.tcg.common.messaging.DomainEventPublisher;
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -52,54 +49,11 @@ class LotteryServiceImplTest {
     }
 
     @Test
-    void selectPrizeNormalizesConfiguredRates() {
-        LotteryPrize firstPrize = prize(10, "0.1000");
-        LotteryPrize secondPrize = prize(10, "0.2000");
-        Random random = randomReturning(0.75);
-
-        LotteryPrize result = lotteryService.selectPrize(List.of(firstPrize, secondPrize), random);
-
-        assertEquals(secondPrize, result);
-    }
-
-    @Test
-    void selectPrizeSkipsPrizeWithoutStock() {
-        LotteryPrize unavailablePrize = prize(0, "0.8000");
-        LotteryPrize availablePrize = prize(1, "0.2000");
-        Random random = randomReturning(0.15);
-
-        LotteryPrize result = lotteryService.selectPrize(List.of(unavailablePrize, availablePrize), random);
-
-        assertEquals(availablePrize, result);
-    }
-
-    @Test
-    void selectPrizeReturnsNullOnlyWhenAllStockIsEmpty() {
-        Random random = randomReturning(0.5);
-
-        LotteryPrize result = lotteryService.selectPrize(List.of(prize(0, "0.3000")), random);
-
-        assertNull(result);
-    }
-
-    @Test
-    void selectPrizeFallsBackToRemainingStockWhenRatesAreZero() {
-        LotteryPrize firstPrize = prize(1, "0");
-        LotteryPrize secondPrize = prize(2, "0");
-        Random random = mock(Random.class);
-        when(random.nextLong(3L)).thenReturn(2L);
-
-        LotteryPrize result = lotteryService.selectPrize(List.of(firstPrize, secondPrize), random);
-
-        assertEquals(secondPrize, result);
-    }
-
-    @Test
     void getPrizeByIdIncludesEnabledStatus() {
         LotteryPrizeMapper prizeMapper = mock(LotteryPrizeMapper.class);
         LotteryServiceImpl service = new LotteryServiceImpl(
                 prizeMapper, null, null, null, null, null, null, null, null);
-        LotteryPrize prize = prize(1, "0.3000");
+        LotteryPrize prize = prize(1);
         prize.setId(1L);
         prize.setMerchantId(9L);
         prize.setStatus(1);
@@ -123,7 +77,7 @@ class LotteryServiceImplTest {
         activity.setMerchantId(9L);
         activity.setType(2);
         activity.setLotteryDrawn(0);
-        LotteryPrize prize = prize(5, "0.3000");
+        LotteryPrize prize = prize(5);
         prize.setId(22L);
         prize.setMerchantId(9L);
         when(activityService.getActivityDetail(11L)).thenReturn(activity);
@@ -188,7 +142,7 @@ class LotteryServiceImplTest {
         activity.setMerchantId(9L);
         activity.setType(2);
         activity.setLotteryDrawn(0);
-        LotteryPrize availablePrize = prize(2, "1");
+        LotteryPrize availablePrize = prize(2);
         availablePrize.setId(22L);
         availablePrize.setName("测试奖品");
         List<LotteryRecord> registrations = List.of(
@@ -210,10 +164,9 @@ class LotteryServiceImplTest {
         verify(recordMapper, times(3)).updateById(org.mockito.ArgumentMatchers.any(LotteryRecord.class));
     }
 
-    private LotteryPrize prize(int stock, String winRate) {
+    private LotteryPrize prize(int stock) {
         LotteryPrize prize = new LotteryPrize();
         prize.setStock(stock);
-        prize.setWinRate(new BigDecimal(winRate));
         return prize;
     }
 
@@ -225,11 +178,5 @@ class LotteryServiceImplTest {
         record.setType(1);
         record.setStatus(0);
         return record;
-    }
-
-    private Random randomReturning(double ticket) {
-        Random random = mock(Random.class);
-        when(random.nextDouble()).thenReturn(ticket);
-        return random;
     }
 }

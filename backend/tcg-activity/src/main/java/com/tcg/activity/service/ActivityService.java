@@ -54,6 +54,8 @@ public interface ActivityService {
 
     void deleteMerchantActivity(Long merchantId, Long activityId);
 
+    void restoreMerchantActivity(Long merchantId, Long activityId);
+
     /**
      * 查询积分排行榜
      *

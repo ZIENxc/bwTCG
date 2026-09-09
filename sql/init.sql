@@ -549,7 +549,6 @@ CREATE TABLE `lottery_prize` (
     `image`         VARCHAR(500)    DEFAULT NULL             COMMENT '奖品图片URL',
     `description`   TEXT            DEFAULT NULL             COMMENT '奖品描述',
     `stock`         INT             NOT NULL DEFAULT 0       COMMENT '库存数量',
-    `win_rate`      DECIMAL(5, 4)   NOT NULL DEFAULT 0.0000  COMMENT '中奖概率(0.0000-1.0000)',
     `level`         TINYINT         NOT NULL DEFAULT 3       COMMENT '奖品等级(1-特等奖,2-一等奖,3-二等奖,4-三等奖,5-参与奖)',
     `sort_order`    INT             NOT NULL DEFAULT 0       COMMENT '排序号(用于九宫格布局)',
     `status`        TINYINT         NOT NULL DEFAULT 1       COMMENT '状态(0-禁用,1-启用)',
@@ -610,16 +609,15 @@ CREATE TABLE `lottery_record` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='抽奖记录表';
 
 -- 奖品初始数据
-INSERT INTO `lottery_prize` (`id`, `merchant_id`, `name`, `image`, `description`, `stock`, `win_rate`, `level`, `sort_order`) VALUES
-(1, 1, '限量闪卡-烈焰龙', 'https://example.com/prize1.jpg', 'TCG限定版稀有闪卡', 1, 0.0100, 1, 4),
-(2, 1, '高端卡盒', 'https://example.com/prize2.jpg', '包含50张卡牌的高端卡盒', 2, 0.0500, 2, 2),
-(3, 1, '基础卡包', 'https://example.com/prize3.jpg', '包含5张随机卡牌', 5, 0.1500, 3, 6),
-(4, 1, '纪念钥匙扣', 'https://example.com/prize4.jpg', 'TCG主题钥匙扣', 10, 0.3000, 4, 0),
-(5, 1, '积分50点', NULL, '直接获得50积分', 100, 0.0000, 5, 8),
-(6, 1, '谢谢参与', NULL, '下次再来哦', 9999, 0.4900, 5, NULL);
+INSERT INTO `lottery_prize` (`id`, `merchant_id`, `name`, `image`, `description`, `stock`, `level`, `sort_order`) VALUES
+(1, 1, '限量闪卡-烈焰龙', 'https://example.com/prize1.jpg', 'TCG限定版稀有闪卡', 1, 1, 4),
+(2, 1, '高端卡盒', 'https://example.com/prize2.jpg', '包含50张卡牌的高端卡盒', 2, 2, 2),
+(3, 1, '基础卡包', 'https://example.com/prize3.jpg', '包含5张随机卡牌', 5, 3, 6),
+(4, 1, '纪念钥匙扣', 'https://example.com/prize4.jpg', 'TCG主题钥匙扣', 10, 4, 0),
+(5, 1, '积分50点', NULL, '直接获得50积分', 100, 5, 8);
 
 -- 活动奖品关联初始数据 (活动1关联奖品)
 INSERT INTO `activity_prize` (`activity_id`, `prize_id`, `stock`) VALUES
-(1, 1, 1), (1, 2, 2), (1, 3, 5), (1, 4, 10), (1, 5, 100), (1, 6, 9999);
+(1, 1, 1), (1, 2, 2), (1, 3, 5), (1, 4, 10), (1, 5, 100);
 
 SET FOREIGN_KEY_CHECKS = 1;

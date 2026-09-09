@@ -26,6 +26,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -410,6 +411,46 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         enrollment.setPaymentStatus(PayStatus.REFUNDED.getCode());
         enrollment.setEnrollmentStatus(0);
         enrollmentMapper.updateById(enrollment);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void refundAllForCanceledActivity(Long activityId) {
+        List<Enrollment> enrollments = enrollmentMapper.selectList(
+                new LambdaQueryWrapper<Enrollment>()
+                        .eq(Enrollment::getActivityId, activityId)
+                        .ne(Enrollment::getEnrollmentStatus, 0)
+                        .ne(Enrollment::getPaymentStatus, PayStatus.REFUNDED.getCode()));
+        for (Enrollment enrollment : enrollments) {
+            if (!PayStatus.PAID.getCode().equals(enrollment.getPaymentStatus())) {
+                enrollment.setEnrollmentStatus(0);
+                enrollmentMapper.updateById(enrollment);
+                continue;
+            }
+
+            long refundAmount = enrollment.getPaymentAmountCents() == null
+                    ? 0L : enrollment.getPaymentAmountCents();
+            try {
+                if (refundAmount > 0) {
+                    if (wechatPayService == null || !wechatPayService.isEnabled()) {
+                        throw new BusinessException(ResultCode.REFUND_FAIL, "微信退款未配置");
+                    }
+                    wechatPayService.refund(enrollment.getOrderNo(), enrollment.getTransactionId(),
+                            refundAmount, "ENRREF" + enrollment.getOrderNo(), "商家取消活动自动退款");
+                } else {
+                    enrollment.setPaymentStatus(PayStatus.REFUNDED.getCode());
+                }
+                enrollment.setEnrollmentStatus(0);
+                enrollmentMapper.updateById(enrollment);
+            } catch (Exception exception) {
+                log.error("活动取消自动退款失败，可重复取消活动重试: activityId={}, enrollmentId={}",
+                        activityId, enrollment.getId(), exception);
+            }
+        }
+        activityMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<Activity>()
+                        .eq(Activity::getId, activityId)
+                        .set(Activity::getCurrentParticipants, 0));
     }
 
     private void validateEnrollmentWindow(Activity activity, LocalDateTime now) {

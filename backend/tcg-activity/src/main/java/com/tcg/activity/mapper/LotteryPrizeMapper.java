@@ -28,7 +28,7 @@ public interface LotteryPrizeMapper extends BaseMapper<LotteryPrize> {
             + "INNER JOIN activity_prize ap ON p.id = ap.prize_id "
             + "WHERE ap.activity_id = #{activityId} "
             + "AND p.status = 1 AND ap.stock > 0 "
-            + "ORDER BY p.sort_order")
+            + "ORDER BY p.level ASC, p.sort_order ASC, p.id ASC")
     List<LotteryPrize> selectByActivityId(@Param("activityId") Long activityId);
 
     /**
@@ -41,6 +41,6 @@ public interface LotteryPrizeMapper extends BaseMapper<LotteryPrize> {
             + "INNER JOIN activity_prize ap ON p.id = ap.prize_id "
             + "WHERE ap.activity_id = #{activityId} "
             + "AND p.status = 1 "
-            + "ORDER BY p.sort_order")
+            + "ORDER BY p.level ASC, p.sort_order ASC, p.id ASC")
     List<LotteryPrize> selectDisplayByActivityId(@Param("activityId") Long activityId);
 }

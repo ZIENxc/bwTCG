@@ -2,7 +2,6 @@ package com.tcg.activity.vo;
 
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -39,11 +38,6 @@ public class PrizeVO {
      * 库存数量
      */
     private Integer stock;
-
-    /**
-     * 中奖概率
-     */
-    private BigDecimal winRate;
 
     /**
      * 奖品等级(1-特等奖,2-一等奖,3-二等奖,4-三等奖,5-参与奖)

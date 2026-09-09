@@ -22,6 +22,18 @@ import java.util.Map;
 @Mapper
 public interface ActivityMapper extends BaseMapper<Activity> {
 
+    @Select("SELECT * FROM activity WHERE id = #{activityId} AND merchant_id = #{merchantId} AND deleted = 1")
+    Activity selectDeletedMerchantActivity(@Param("merchantId") Long merchantId,
+                                            @Param("activityId") Long activityId);
+
+    @Update("UPDATE activity SET deleted = 0, update_time = NOW() "
+            + "WHERE id = #{activityId} AND merchant_id = #{merchantId} AND deleted = 1")
+    int restoreDeletedActivity(@Param("merchantId") Long merchantId,
+                               @Param("activityId") Long activityId);
+
+    @Select("SELECT COUNT(*) FROM enrollment WHERE activity_id = #{activityId} AND deleted = 0")
+    int selectEnrollmentCount(@Param("activityId") Long activityId);
+
     /**
      * 原子占用开奖执行权，避免定时任务和人工操作重复开奖。
      * 该更新与开奖逻辑处于同一事务，后续失败会自动回滚。

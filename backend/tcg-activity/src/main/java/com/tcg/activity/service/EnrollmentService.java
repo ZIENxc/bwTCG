@@ -61,6 +61,9 @@ public interface EnrollmentService {
     /** 处理微信退款成功通知。 */
     void completeRefundByOrderNo(String orderNo, Long refundAmountCents);
 
+    /** 活动由商家取消后，关闭全部报名并为已付款报名原路退款。 */
+    void refundAllForCanceledActivity(Long activityId);
+
     /**
      * 根据用户ID和活动ID查询报名记录
      *

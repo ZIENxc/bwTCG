@@ -58,11 +58,6 @@
             <span :class="{ 'text-danger': row.stock === 0 }">{{ row.stock ?? 0 }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="中奖概率" width="120" align="center">
-          <template #default="{ row }">
-            {{ row.winRate ? (row.winRate * 100).toFixed(2) + '%' : '-' }}
-          </template>
-        </el-table-column>
         <el-table-column label="排序" prop="sortOrder" width="80" align="center" />
         <el-table-column label="状态" width="100" align="center">
           <template #default="{ row }">
@@ -129,21 +124,9 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="库存数量" prop="stock">
               <el-input-number v-model="form.stock" :min="0" style="width: 100%" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="中奖概率">
-              <el-input-number
-                v-model="form.winRate"
-                :min="0"
-                :max="1"
-                :step="0.01"
-                :precision="4"
-                style="width: 100%"
-              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -218,7 +201,6 @@ const form = reactive<PrizeForm>({
   image: '',
   description: '',
   stock: 100,
-  winRate: 0.01,
   level: 3,
   sortOrder: 0,
   status: 1
@@ -296,7 +278,6 @@ function handleAdd(): void {
     image: '',
     description: '',
     stock: 100,
-    winRate: 0.01,
     level: 3,
     sortOrder: 0,
     status: 1
@@ -315,7 +296,6 @@ async function handleEdit(row: Prize): Promise<void> {
       image: detail.image,
       description: detail.description,
       stock: detail.stock,
-      winRate: detail.winRate,
       level: detail.level,
       sortOrder: detail.sortOrder ?? 0,
       status: detail.status
@@ -338,7 +318,6 @@ async function handleSubmit(): Promise<void> {
       image: form.image,
       description: form.description,
       stock: form.stock,
-      winRate: form.winRate,
       level: form.level,
       sortOrder: form.sortOrder,
       status: form.status

@@ -162,9 +162,6 @@
           <template #default="{ row }">{{ PRIZE_LEVEL_MAP[row.level] || '未知' }}</template>
         </el-table-column>
         <el-table-column label="库存" prop="stock" width="80" align="center" />
-        <el-table-column label="中奖概率" width="110" align="center">
-          <template #default="{ row }">{{ formatWinRate(row.winRate) }}</template>
-        </el-table-column>
         <el-table-column label="状态" width="90" align="center">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small">
@@ -173,12 +170,7 @@
           </template>
         </el-table-column>
       </el-table>
-      <div class="probability-summary">
-        已选 {{ configuredPrizeIds.length }} 项，概率合计
-        <strong :class="{ 'text-danger': selectedProbability > 1 }">
-          {{ (selectedProbability * 100).toFixed(2) }}%
-        </strong>
-      </div>
+      <div class="probability-summary">已选 {{ configuredPrizeIds.length }} 项奖品</div>
       <template #footer>
         <el-button @click="prizeDialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="prizeSaving" @click="savePrizeConfiguration">
@@ -254,7 +246,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onActivated, reactive, ref } from 'vue'
+import { onMounted, onActivated, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElLoading, ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Plus } from '@element-plus/icons-vue'
@@ -299,12 +291,6 @@ const prizeSaving = ref(false)
 const currentActivity = ref<Activity | null>(null)
 const availablePrizes = ref<Prize[]>([])
 const configuredPrizeIds = ref<string[]>([])
-const selectedProbability = computed(() => {
-  const selectedIds = new Set(configuredPrizeIds.value)
-  return availablePrizes.value
-    .filter((prize) => prize.id && selectedIds.has(String(prize.id)))
-    .reduce((sum, prize) => sum + Number(prize.winRate || 0), 0)
-})
 
 // 开奖相关
 const lotteryDialogVisible = ref(false)
@@ -359,10 +345,6 @@ function goEdit(id: string): void {
   router.push(`/activity/edit/${id}`)
 }
 
-function formatWinRate(winRate?: number): string {
-  return `${(Number(winRate || 0) * 100).toFixed(2)}%`
-}
-
 function togglePrize(prizeId: string, checked: unknown): void {
   if (checked) {
     if (!configuredPrizeIds.value.includes(prizeId)) {
@@ -391,10 +373,6 @@ async function handleConfigurePrizes(row: Activity): Promise<void> {
 
 async function savePrizeConfiguration(): Promise<void> {
   if (!currentActivity.value) return
-  if (selectedProbability.value > 1.000001) {
-    ElMessage.warning('所选奖品中奖概率总和不能超过 100%')
-    return
-  }
   const selectedIds = new Set(configuredPrizeIds.value)
   const unavailable = availablePrizes.value.filter(
     (prize) =>

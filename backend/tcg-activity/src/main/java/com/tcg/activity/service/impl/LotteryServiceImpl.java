@@ -35,7 +35,6 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -242,7 +241,10 @@ public class LotteryServiceImpl implements LotteryService {
                 continue;
             }
 
-            LotteryPrize wonPrize = selectPrize(prizes, random);
+            LotteryPrize wonPrize = prizes.stream()
+                    .filter(prize -> prize.getStock() != null && prize.getStock() > 0)
+                    .findFirst()
+                    .orElse(null);
             if (wonPrize == null) {
                 throw new BusinessException(ResultCode.NO_PRIZES, "奖品库存已发生变化，请重试");
             }
@@ -416,7 +418,6 @@ public class LotteryServiceImpl implements LotteryService {
         prize.setImage(prizeDTO.getImage());
         prize.setDescription(prizeDTO.getDescription());
         prize.setStock(prizeDTO.getStock());
-        prize.setWinRate(prizeDTO.getWinRate());
         prize.setLevel(prizeDTO.getLevel());
         prize.setSortOrder(prizeDTO.getSortOrder() != null ? prizeDTO.getSortOrder() : 0);
         prize.setStatus(prizeDTO.getStatus() != null ? prizeDTO.getStatus() : 1);
@@ -448,9 +449,6 @@ public class LotteryServiceImpl implements LotteryService {
         }
         if (prizeDTO.getStock() != null) {
             prize.setStock(prizeDTO.getStock());
-        }
-        if (prizeDTO.getWinRate() != null) {
-            prize.setWinRate(prizeDTO.getWinRate());
         }
         if (prizeDTO.getLevel() != null) {
             prize.setLevel(prizeDTO.getLevel());
@@ -487,20 +485,11 @@ public class LotteryServiceImpl implements LotteryService {
         List<Long> distinctPrizeIds = prizeIds == null
                 ? Collections.emptyList()
                 : new ArrayList<>(new LinkedHashSet<>(prizeIds));
-        BigDecimal totalWinRate = BigDecimal.ZERO;
         for (Long prizeId : distinctPrizeIds) {
             LotteryPrize prize = prizeMapper.selectById(prizeId);
             if (prize == null || !merchantId.equals(prize.getMerchantId())) {
                 throw new BusinessException(ResultCode.PRIZE_NOT_EXIST);
             }
-            BigDecimal winRate = prize.getWinRate() == null ? BigDecimal.ZERO : prize.getWinRate();
-            if (winRate.compareTo(BigDecimal.ZERO) < 0 || winRate.compareTo(BigDecimal.ONE) > 0) {
-                throw new BusinessException(ResultCode.PARAM_ERROR, "单个奖品中奖概率必须在0%到100%之间");
-            }
-            totalWinRate = totalWinRate.add(winRate);
-        }
-        if (totalWinRate.compareTo(BigDecimal.ONE) > 0) {
-            throw new BusinessException(ResultCode.PARAM_ERROR, "活动奖品中奖概率总和不能超过100%");
         }
 
         activityPrizeMapper.deleteByActivityId(activityId);
@@ -661,47 +650,6 @@ public class LotteryServiceImpl implements LotteryService {
         log.info("核销奖品成功: merchantId={}, recordId={}, remark={}", merchantId, recordId, remark);
     }
 
-    /**
-     * 在仍有库存的奖品中按配置概率权重进行分配。
-     * 概率会按当前可用奖品重新归一化；未配置正权重时按剩余库存权重随机分配。
-     */
-    LotteryPrize selectPrize(List<LotteryPrize> prizes, Random random) {
-        List<LotteryPrize> availablePrizes = prizes.stream()
-                .filter(prize -> prize.getStock() != null && prize.getStock() > 0)
-                .collect(Collectors.toList());
-        if (availablePrizes.isEmpty()) {
-            return null;
-        }
-
-        BigDecimal totalRate = availablePrizes.stream()
-                .map(prize -> prize.getWinRate() == null ? BigDecimal.ZERO : prize.getWinRate())
-                .filter(rate -> rate.compareTo(BigDecimal.ZERO) > 0)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        if (totalRate.compareTo(BigDecimal.ZERO) <= 0) {
-            return selectPrizeByStock(availablePrizes, random);
-        }
-
-        BigDecimal ticket = BigDecimal.valueOf(random.nextDouble()).multiply(totalRate);
-        BigDecimal cumulativeRate = BigDecimal.ZERO;
-
-        for (LotteryPrize prize : availablePrizes) {
-            if (prize.getWinRate() == null || prize.getWinRate().compareTo(BigDecimal.ZERO) <= 0) {
-                continue;
-            }
-            cumulativeRate = cumulativeRate.add(prize.getWinRate());
-            if (ticket.compareTo(cumulativeRate) < 0) {
-                return prize;
-            }
-        }
-        for (int index = availablePrizes.size() - 1; index >= 0; index--) {
-            LotteryPrize prize = availablePrizes.get(index);
-            if (prize.getWinRate() != null && prize.getWinRate().compareTo(BigDecimal.ZERO) > 0) {
-                return prize;
-            }
-        }
-        return availablePrizes.get(0);
-    }
-
     private void validateLotteryActivity(Activity activity) {
         if (activity == null) {
             throw new BusinessException(ResultCode.ACTIVITY_NOT_EXIST);
@@ -725,18 +673,6 @@ public class LotteryServiceImpl implements LotteryService {
         }
     }
 
-    private LotteryPrize selectPrizeByStock(List<LotteryPrize> prizes, Random random) {
-        long totalStock = prizes.stream().mapToLong(LotteryPrize::getStock).sum();
-        long ticket = random.nextLong(totalStock);
-        for (LotteryPrize prize : prizes) {
-            if (ticket < prize.getStock()) {
-                return prize;
-            }
-            ticket -= prize.getStock();
-        }
-        return prizes.get(prizes.size() - 1);
-    }
-
     /**
      * 校验活动存在、属于当前商家且为抽奖活动。
      */
@@ -756,7 +692,6 @@ public class LotteryServiceImpl implements LotteryService {
         vo.setImage(prize.getImage());
         vo.setDescription(prize.getDescription());
         vo.setStock(prize.getStock());
-        vo.setWinRate(prize.getWinRate());
         vo.setLevel(prize.getLevel());
         vo.setLevelDesc(prize.getLevel() != null && PrizeLevel.getByCode(prize.getLevel()) != null
                 ? PrizeLevel.getByCode(prize.getLevel()).getDescription() : "");
