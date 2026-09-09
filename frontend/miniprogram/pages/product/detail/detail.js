@@ -50,10 +50,11 @@ Page({
    * 首图解码完成后再一次性展示详情，避免底栏早于主体内容出现。
    */
   showDetailAfterImageReady(detail) {
-    const images = detail.images || [];
-    const firstImage = images.length > 0
-      ? (images[0].url || images[0])
-      : detail.coverImage;
+    const images = Array.isArray(detail.images) && detail.images.length > 0
+      ? detail.images.filter((image) => image && (image.url || image))
+      : [detail.coverImage].filter(Boolean);
+    detail.images = images;
+    const firstImage = images.length > 0 ? (images[0].url || images[0]) : '';
     let completed = false;
     const showDetail = () => {
       if (completed) {

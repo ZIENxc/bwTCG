@@ -2,7 +2,7 @@
 <view class="page" wx:if="{{detail}}">
   <!-- 图片轮播 -->
   <swiper class="swiper" indicator-dots="{{true}}" autoplay="{{true}}" circular="{{true}}" bindchange="onSwiperChange">
-    <swiper-item wx:for="{{detail.images || [detail.coverImage]}}" wx:key="index">
+    <swiper-item wx:for="{{detail.images}}" wx:key="index">
       <image
         class="swiper-img"
         src="{{item.url || item}}"
