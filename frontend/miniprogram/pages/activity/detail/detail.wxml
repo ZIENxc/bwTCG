@@ -72,7 +72,7 @@
 
   <view class="actions safe-bottom">
     <button class="utility-btn" bindtap="onRanking"><text class="utility-icon">榜</text><text>排行</text></button>
-    <button class="utility-btn" bindtap="onCheckin" wx:if="{{detail.status === 2}}"><text class="utility-icon">签</text><text>签到</text></button>
+    <button class="utility-btn" bindtap="onCheckin" wx:if="{{detail.status === 2 && detail.enrolled}}"><text class="utility-icon">签</text><text>签到</text></button>
     <button
       class="btn btn-ghost cancel-btn"
       bindtap="onCancelEnrollment"

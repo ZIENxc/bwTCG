@@ -1,8 +1,10 @@
 package com.tcg.activity.controller;
 
-import com.tcg.activity.service.CheckInService;
 import com.tcg.activity.service.ActivityService;
+import com.tcg.activity.service.CheckInService;
+import com.tcg.activity.service.CheckinActivityService;
 import com.tcg.activity.service.EnrollmentService;
+import com.tcg.activity.vo.CheckinActivityVO;
 import com.tcg.common.context.UserContext;
 import com.tcg.common.entity.Activity;
 import com.tcg.common.entity.Enrollment;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** 用户端活动签到接口。 */
@@ -32,9 +35,15 @@ public class CheckInController {
 
     private final EnrollmentService enrollmentService;
     private final CheckInService checkInService;
+    private final CheckinActivityService checkinActivityService;
     private final ActivityService activityService;
     private final CheckinCodeUtil checkinCodeUtil;
     private final QrCodeUtil qrCodeUtil;
+
+    @GetMapping("/activities")
+    public R<List<CheckinActivityVO>> activities() {
+        return R.ok(checkinActivityService.listUserActivities(UserContext.getUserId()));
+    }
 
     @GetMapping("/info")
     public R<Map<String, Object>> info(@RequestParam Long activityId) {

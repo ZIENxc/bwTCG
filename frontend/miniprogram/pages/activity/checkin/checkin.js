@@ -9,6 +9,8 @@ const util = require('../../../utils/util.js');
 Page({
   data: {
     activityId: '',
+    selectionMode: false,
+    activityList: [],
     // 签到码（用于生成二维码展示，被商户扫描）
     checkinCode: '',
     // 二维码图片地址（后端生成）
@@ -27,7 +29,31 @@ Page({
       activityId: options.id || '',
       checkinCode: ''
     });
-    this.loadCheckinInfo();
+    if (this.data.activityId) {
+      this.loadCheckinInfo();
+    } else {
+      this.loadCheckinActivities();
+    }
+  },
+
+  /**
+   * 首页直接进入签到时，先展示当前用户已付款且处于签到时段的报名活动。
+   */
+  loadCheckinActivities() {
+    this.setData({ loading: true, loadError: false, selectionMode: true });
+    return activityApi.getCheckinActivities().then((res) => {
+      const list = (res.data || []).map((item) => {
+        return Object.assign({}, item, {
+          startTimeText: util.formatTime(item.startTime, 'MM-DD HH:mm'),
+          statusText: Number(item.checkinStatus) === 1 ? '已签到' : '待签到'
+        });
+      });
+      this.setData({ activityList: list });
+    }).catch(() => {
+      this.setData({ loadError: true });
+    }).finally(() => {
+      this.setData({ loading: false });
+    });
   },
 
   /**
@@ -119,7 +145,19 @@ Page({
     });
   },
 
+  onSelectActivity(e) {
+    const activityId = e.currentTarget.dataset.id;
+    if (!activityId) return;
+    wx.redirectTo({
+      url: '/pages/activity/checkin/checkin?id=' + activityId
+    });
+  },
+
   onRetry() {
-    this.loadCheckinInfo();
+    if (this.data.activityId) {
+      this.loadCheckinInfo();
+    } else {
+      this.loadCheckinActivities();
+    }
   }
 });

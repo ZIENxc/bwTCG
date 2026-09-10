@@ -1,5 +1,17 @@
 .page { min-height: 100vh; padding: 28rpx 20rpx 60rpx; }
 .flow-head { display: flex; flex-direction: column; padding: 0 4rpx 28rpx; }.flow-kicker { color: var(--accent); font-size: 18rpx; font-weight: 600; letter-spacing: 3rpx; }.flow-title { margin-top: 6rpx; color: var(--text-primary); font-size: 36rpx; font-weight: 700; }
+.selection-desc { margin-top: 12rpx; color: var(--text-minor); font-size: 22rpx; }
+.activity-options { display: flex; flex-direction: column; gap: 18rpx; }
+.activity-option { display: flex; min-height: 124rpx; align-items: center; padding: 22rpx 20rpx; border: 1rpx solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-card); box-shadow: var(--shadow-card); transition: transform .15s ease, opacity .15s ease; }
+.activity-option-active { transform: scale(.985); opacity: .84; }
+.activity-option-main { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.activity-option-title { overflow: hidden; color: var(--text-primary); font-size: 28rpx; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.activity-option-meta { overflow: hidden; margin-top: 10rpx; color: var(--text-minor); font-size: 21rpx; text-overflow: ellipsis; white-space: nowrap; }
+.activity-option-status { flex-shrink: 0; margin-left: 16rpx; padding: 5rpx 12rpx; color: var(--accent-light); font-size: 20rpx; border: 1rpx solid rgba(216,171,89,.28); border-radius: 999rpx; background: rgba(216,171,89,.08); }
+.activity-option-status.status-1 { color: var(--success); border-color: rgba(99,198,149,.28); background: rgba(99,198,149,.08); }
+.activity-option-arrow { margin-left: 12rpx; color: var(--accent); font-size: 36rpx; }
+.empty-activities { display: flex; min-height: 440rpx; align-items: center; justify-content: center; flex-direction: column; padding: 40rpx; border: 1rpx dashed var(--border-color); border-radius: var(--radius-lg); background: var(--bg-card); }
+.empty-title { color: var(--text-secondary); font-size: 28rpx; font-weight: 600; }.empty-desc { max-width: 480rpx; margin-top: 12rpx; color: var(--text-minor); font-size: 22rpx; line-height: 1.6; text-align: center; }
 .steps { display: flex; align-items: flex-start; margin-top: 26rpx; padding: 0 12rpx; }.step { display: flex; align-items: center; flex-direction: column; color: var(--text-minor); font-size: 19rpx; white-space: nowrap; }.step text { display: flex; width: 38rpx; height: 38rpx; align-items: center; justify-content: center; margin-bottom: 7rpx; border: 1rpx solid var(--border-color); border-radius: 50%; background: var(--bg-soft); }.step.active { color: var(--accent-light); }.step.active text { color: #251d12; font-weight: 700; border-color: var(--accent); background: var(--accent); }.step-line { flex: 1; height: 1rpx; margin: 19rpx 10rpx 0; background: var(--border-color); }
 .qr-card,.card { margin-bottom: 20rpx; padding: 24rpx; border: 1rpx solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-card); box-shadow: var(--shadow-card); }
 .card-head { display: flex; align-items: flex-start; justify-content: space-between; }.card-head>view:first-child { display: flex; flex-direction: column; }.card-title { color: var(--text-primary); font-size: 29rpx; font-weight: 600; }.card-desc { margin-top: 5rpx; color: var(--text-minor); font-size: 22rpx; }.card-badge { padding: 3rpx 10rpx; color: var(--text-minor); font-size: 18rpx; border: 1rpx solid var(--border-color); border-radius: 999rpx; }

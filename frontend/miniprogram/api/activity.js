@@ -64,6 +64,14 @@ function getCheckinInfo(activityId) {
 }
 
 /**
+ * 获取当前用户可进入的签到活动
+ * @returns {Promise}
+ */
+function getCheckinActivities() {
+  return get('/api/checkin/activities');
+}
+
+/**
  * 积分排行榜
  * @param {Object} [params] - { type: 'week'|'month'|'all', activityId }
  * @returns {Promise}
@@ -81,5 +89,6 @@ module.exports = {
   refundEnrollment,
   checkin,
   getCheckinInfo,
+  getCheckinActivities,
   getRanking
 };

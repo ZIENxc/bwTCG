@@ -30,7 +30,6 @@ Page({
     quickEntries: [
       { icon: '/images/icons/feature-event.png', tone: 'gold', text: '赛事活动', path: '/pages/activity/list/list' },
       { icon: '/images/icons/feature-shop.png', tone: 'blue', text: '卡牌商城', path: '/pages/product/list/list' },
-      { icon: '/images/icons/feature-points.png', tone: 'purple', text: '积分好礼', path: '/pages/exchange/list/list' },
       { icon: '/images/icons/feature-checkin.png', tone: 'green', text: '活动签到', path: '/pages/activity/checkin/checkin' }
     ],
     loading: false
