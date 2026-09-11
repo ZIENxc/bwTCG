@@ -516,21 +516,21 @@ INSERT INTO `product_category` (`merchant_id`, `name`, `sort_order`) VALUES
 
 -- 商品初始数据
 INSERT INTO `product` (`id`, `merchant_id`, `category_id`, `name`, `cover_image`, `images`, `description`, `base_price`, `total_stock`, `status`, `is_multi_spec`) VALUES
-(1, 1, 1, 'TCG闪卡-烈焰龙', 'https://example.com/product1_cover.jpg', '[\"https://example.com/product1_1.jpg\",\"https://example.com/product1_2.jpg\",\"https://example.com/product1_3.jpg\"]', '稀有度SR的烈焰龙闪卡，收藏必备', 199.00, 50, 1, 1),
-(2, 1, 2, 'TCG基础卡包(5张)', 'https://example.com/product2_cover.jpg', '[\"https://example.com/product2_1.jpg\",\"https://example.com/product2_2.jpg\"]', '包含5张随机卡牌的基础卡包', 50.00, 200, 1, 0),
-(3, 1, 3, 'TCG高端卡盒(50张)', 'https://example.com/product3_cover.jpg', '[\"https://example.com/product3_1.jpg\",\"https://example.com/product3_2.jpg\",\"https://example.com/product3_3.jpg\"]', '包含50张卡牌的高端卡盒，有几率获得稀有卡', 488.00, 30, 1, 1),
-(4, 1, 4, 'TCG卡套(50张)', 'https://example.com/product4_cover.jpg', '[\"https://example.com/product4_1.jpg\",\"https://example.com/product4_2.jpg\"]', '高品质卡套，保护你的卡牌', 35.00, 500, 1, 1),
-(5, 1, 4, 'TCG卡垫', 'https://example.com/product5_cover.jpg', '[\"https://example.com/product5_1.jpg\",\"https://example.com/product5_2.jpg\"]', '精美图案卡垫，提升对战体验', 88.00, 100, 1, 0);
+(1, 1, 1, 'TCG闪卡-烈焰龙', 'https://example.com/product1_cover.jpg', '[\"https://example.com/product1_1.jpg\",\"https://example.com/product1_2.jpg\",\"https://example.com/product1_3.jpg\"]', '稀有度SR的烈焰龙闪卡，收藏必备', 19900, 50, 1, 1),
+(2, 1, 2, 'TCG基础卡包(5张)', 'https://example.com/product2_cover.jpg', '[\"https://example.com/product2_1.jpg\",\"https://example.com/product2_2.jpg\"]', '包含5张随机卡牌的基础卡包', 5000, 200, 1, 0),
+(3, 1, 3, 'TCG高端卡盒(50张)', 'https://example.com/product3_cover.jpg', '[\"https://example.com/product3_1.jpg\",\"https://example.com/product3_2.jpg\",\"https://example.com/product3_3.jpg\"]', '包含50张卡牌的高端卡盒，有几率获得稀有卡', 48800, 30, 1, 1),
+(4, 1, 4, 'TCG卡套(50张)', 'https://example.com/product4_cover.jpg', '[\"https://example.com/product4_1.jpg\",\"https://example.com/product4_2.jpg\"]', '高品质卡套，保护你的卡牌', 3500, 500, 1, 1),
+(5, 1, 4, 'TCG卡垫', 'https://example.com/product5_cover.jpg', '[\"https://example.com/product5_1.jpg\",\"https://example.com/product5_2.jpg\"]', '精美图案卡垫，提升对战体验', 8800, 100, 1, 0);
 
 -- 商品规格初始数据
 INSERT INTO `product_spec` (`product_id`, `spec_name`, `price`, `stock`, `sku_code`) VALUES
-(1, '版本A-标准版', 199.00, 30, 'CARD-FLAME-A'),
-(1, '版本B-限定版', 399.00, 20, 'CARD-FLAME-B'),
-(3, '标准版', 488.00, 20, 'BOX-STD'),
-(3, '豪华版', 688.00, 10, 'BOX-DLX'),
-(4, '透明色', 35.00, 200, 'SLEEVE-CLEAR'),
-(4, '黑色', 35.00, 200, 'SLEEVE-BLACK'),
-(4, '彩色混装', 45.00, 100, 'SLEEVE-COLOR');
+(1, '版本A-标准版', 19900, 30, 'CARD-FLAME-A'),
+(1, '版本B-限定版', 39900, 20, 'CARD-FLAME-B'),
+(3, '标准版', 48800, 20, 'BOX-STD'),
+(3, '豪华版', 68800, 10, 'BOX-DLX'),
+(4, '透明色', 3500, 200, 'SLEEVE-CLEAR'),
+(4, '黑色', 3500, 200, 'SLEEVE-BLACK'),
+(4, '彩色混装', 4500, 100, 'SLEEVE-COLOR');
 
 -- 兑换商品初始数据
 INSERT INTO `exchange_product` (`merchant_id`, `name`, `image`, `description`, `points_required`, `stock`, `status`) VALUES

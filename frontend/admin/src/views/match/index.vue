@@ -18,7 +18,7 @@
       </el-select>
     </el-card>
 
-    <el-card shadow="never" v-if="activityId">
+    <el-card v-if="activityId" shadow="never">
       <template #header>
         <div class="card-header">
           <span>排名录入</span>
@@ -54,7 +54,13 @@
         </el-table-column>
         <el-table-column label="操作" width="100">
           <template #default="{ $index }">
-            <el-button type="danger" size="small" :icon="Delete" circle @click="removeRank($index)" />
+            <el-button
+              type="danger"
+              size="small"
+              :icon="Delete"
+              circle
+              @click="removeRank($index)"
+            />
           </template>
         </el-table-column>
       </el-table>

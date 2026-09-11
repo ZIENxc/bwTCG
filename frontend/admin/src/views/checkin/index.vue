@@ -25,10 +25,19 @@
           clearable
           @keyup.enter="handleCheckinByCode"
         />
-        <el-button type="primary" :icon="CircleCheck" :disabled="!activityId" @click="handleCheckinByCode">
+        <el-button
+          type="primary"
+          :icon="CircleCheck"
+          :disabled="!activityId"
+          @click="handleCheckinByCode"
+        >
           核销
         </el-button>
-        <el-tag v-if="lastResult" :type="lastResult.success ? 'success' : 'danger'" class="result-tag">
+        <el-tag
+          v-if="lastResult"
+          :type="lastResult.success ? 'success' : 'danger'"
+          class="result-tag"
+        >
           {{ lastResult.message }}
         </el-tag>
       </div>
@@ -46,10 +55,16 @@
       <template #header>
         <div class="card-header">
           <span>报名名单</span>
-          <el-select v-model="query.status" placeholder="全部状态" clearable style="width: 140px" @change="loadData">
-            <el-option label="已报名" :value="0" />
-            <el-option label="已签到" :value="1" />
-            <el-option label="缺席" :value="2" />
+          <el-select
+            v-model="query.status"
+            placeholder="全部状态"
+            clearable
+            style="width: 140px"
+            @change="loadData"
+          >
+            <el-option label="已取消" :value="0" />
+            <el-option label="已报名" :value="1" />
+            <el-option label="已签到" :value="2" />
           </el-select>
         </div>
       </template>
@@ -60,7 +75,9 @@
         <el-table-column label="核销码" prop="checkCode" width="140" />
         <el-table-column label="状态" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="statusType(row.enrollmentStatus)">{{ statusText(row.enrollmentStatus) }}</el-tag>
+            <el-tag :type="statusType(row.enrollmentStatus)">{{
+              statusText(row.enrollmentStatus)
+            }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="报名时间" width="180">
@@ -72,18 +89,16 @@
         <el-table-column label="操作" width="160" fixed="right">
           <template #default="{ row }">
             <el-button
-              v-if="row.enrollmentStatus !== 2"
+              v-if="row.enrollmentStatus === EnrollmentStatus.REGISTERED"
               size="small"
               type="primary"
-              :disabled="!activityId"
+              :disabled="!activityId || row.paymentStatus !== 1"
               @click="handleCheckinById(row as Enrollment)"
-            >手动核销</el-button>
-            <el-button
-              v-else
-              size="small"
-              type="warning"
-              @click="handleRevoke(row as Enrollment)"
-            >撤销</el-button>
+              >手动核销</el-button
+            >
+            <el-button v-else size="small" type="warning" @click="handleRevoke(row as Enrollment)"
+              >撤销</el-button
+            >
           </template>
         </el-table-column>
       </el-table>
@@ -114,19 +129,25 @@ import {
   type EnrollmentQuery,
   type CheckinResult
 } from '@/api/checkin'
+import { ActivityStatus } from '@/api/activity'
 import { formatDateTime } from '@/utils/format'
 import Pagination from '@/components/Pagination.vue'
 
 const activities = ref<Activity[]>([])
-const activityId = ref<number | undefined>(undefined)
+const activityId = ref<string | undefined>(undefined)
 const checkCode = ref('')
 const lastResult = ref<CheckinResult | null>(null)
-const stats = ref<{ total: number; checked: number; unchecked: number; checkinRate: number } | null>(null)
+const stats = ref<{
+  total: number
+  checked: number
+  unchecked: number
+  checkinRate: number
+} | null>(null)
 
 const loading = ref(false)
 const tableData = ref<Enrollment[]>([])
 const total = ref(0)
-const query = reactive<EnrollmentQuery>({ activityId: 0, page: 1, size: 10, status: undefined })
+const query = reactive<EnrollmentQuery>({ activityId: '', page: 1, size: 10, status: undefined })
 
 // 状态文案与标签类型
 const STATUS_TEXT: Record<number, string> = { 0: '已取消', 1: '已报名', 2: '已签到' }
@@ -143,11 +164,12 @@ async function loadActivities(): Promise<void> {
   const res = await getActivityList({ page: 1, size: 100 })
   // 仅展示报名中或进行中的活动
   activities.value = res.records.filter(
-    (a) => a.status === EnrollmentStatus.REGISTERED || a.status === 1 || a.status === 2
+    (activity) =>
+      activity.status === ActivityStatus.ENROLLING || activity.status === ActivityStatus.ONGOING
   )
 }
 
-function handleActivityChange(val: number): void {
+function handleActivityChange(val: string): void {
   query.activityId = val
   query.page = 1
   loadData()
@@ -199,7 +221,7 @@ async function handleCheckinByCode(): Promise<void> {
 // 手动核销单条
 async function handleCheckinById(row: Enrollment): Promise<void> {
   try {
-    const res = await checkinById(Number(row.id))
+    const res = await checkinById(row.id)
     if (res.success) {
       ElMessage.success('核销成功')
       loadData()
@@ -215,8 +237,10 @@ async function handleCheckinById(row: Enrollment): Promise<void> {
 // 撤销核销
 async function handleRevoke(row: Enrollment): Promise<void> {
   try {
-    await ElMessageBox.confirm(`确定撤销「${row.nickname}」的签到记录吗？`, '提示', { type: 'warning' })
-    await revokeCheckin(Number(row.id))
+    await ElMessageBox.confirm(`确定撤销「${row.nickname}」的签到记录吗？`, '提示', {
+      type: 'warning'
+    })
+    await revokeCheckin(row.id)
     ElMessage.success('已撤销')
     loadData()
     loadStats()

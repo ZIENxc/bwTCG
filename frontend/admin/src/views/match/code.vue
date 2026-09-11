@@ -6,7 +6,12 @@
       </template>
 
       <div class="code-toolbar">
-        <el-select v-model="activityId" placeholder="选择进行中的活动" filterable style="width: 320px">
+        <el-select
+          v-model="activityId"
+          placeholder="选择进行中的活动"
+          filterable
+          style="width: 320px"
+        >
           <el-option v-for="a in activities" :key="a.id" :label="a.title" :value="a.id" />
         </el-select>
         <el-button type="primary" :loading="loading" :disabled="!activityId" @click="generateCode">
@@ -22,7 +27,9 @@
         <div class="code-info">
           <div class="info-title">{{ codeInfo.qrContent }}</div>
           <div class="info-sub">让参赛人员使用小程序扫描此二维码，记录本场参赛次数</div>
-          <div class="info-expire">剩余有效 <text class="countdown">{{ countdown }} 秒</text></div>
+          <div class="info-expire">
+            剩余有效 <text class="countdown">{{ countdown }} 秒</text>
+          </div>
           <el-button class="refresh-btn" size="small" @click="generateCode">重新生成</el-button>
         </div>
       </div>
@@ -40,7 +47,12 @@ import { getFinishedActivities, getDynamicCode } from '@/api/match'
 const activities = ref<Array<{ id: number; title: string }>>([])
 const activityId = ref<number | undefined>(undefined)
 const loading = ref(false)
-const codeInfo = ref<{ code: string; qrContent: string; qrCodeUrl: string; expiresAt: number } | null>(null)
+const codeInfo = ref<{
+  code: string
+  qrContent: string
+  qrCodeUrl: string
+  expiresAt: number
+} | null>(null)
 const countdown = ref(0)
 let timer: number | undefined
 
@@ -56,7 +68,10 @@ async function generateCode(): Promise<void> {
     countdown.value = Math.max(0, Math.round((codeInfo.value.expiresAt - Date.now()) / 1000))
     if (timer) clearInterval(timer)
     timer = window.setInterval(() => {
-      countdown.value = Math.max(0, Math.round(((codeInfo.value?.expiresAt || 0) - Date.now()) / 1000))
+      countdown.value = Math.max(
+        0,
+        Math.round(((codeInfo.value?.expiresAt || 0) - Date.now()) / 1000)
+      )
       if (countdown.value <= 0) {
         if (timer) clearInterval(timer)
       }

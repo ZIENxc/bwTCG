@@ -56,6 +56,7 @@
     </view>
   </view>
 
+  <view class="loading-tip" wx:elif="{{loadError}}" bindtap="loadList">订单加载失败，点击重试</view>
   <empty wx:elif="{{!loading}}" text="暂无订单"></empty>
 
   <view class="loading-tip" wx:if="{{loading}}">加载中...</view>

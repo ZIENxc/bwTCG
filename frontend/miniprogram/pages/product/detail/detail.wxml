@@ -76,6 +76,7 @@
   </view>
   <view class="skeleton-action-bar"></view>
 </view>
+<view class="loading-tip" wx:elif="{{loadError}}" bindtap="loadDetail">商品信息加载失败，点击重试</view>
 <view class="loading-tip" wx:else>商品不存在</view>
 
 <!-- 规格选择弹窗 -->

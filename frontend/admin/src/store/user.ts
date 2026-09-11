@@ -3,7 +3,13 @@
  */
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { login as loginApi, getMerchantInfo, logout as logoutApi, type LoginParams, type MerchantInfo } from '@/api/auth'
+import {
+  login as loginApi,
+  getMerchantInfo,
+  logout as logoutApi,
+  type LoginParams,
+  type MerchantInfo
+} from '@/api/auth'
 import { getToken, setToken, removeToken } from '@/utils/auth'
 
 export const useUserStore = defineStore('user', () => {

@@ -4,10 +4,12 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.tcg.common.context.UserContext;
 import com.tcg.common.entity.Product;
+import com.tcg.common.entity.ProductSpec;
 import com.tcg.common.exception.BusinessException;
 import com.tcg.common.result.R;
 import com.tcg.common.result.ResultCode;
 import com.tcg.mall.mapper.ProductMapper;
+import com.tcg.mall.mapper.ProductSpecMapper;
 import com.tcg.mall.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -41,6 +43,7 @@ import java.util.Map;
 public class MerchantProductController {
 
     private final ProductMapper productMapper;
+    private final ProductSpecMapper productSpecMapper;
     private final ProductService productService;
 
     /**
@@ -88,6 +91,9 @@ public class MerchantProductController {
         if (product == null || !UserContext.getUserId().equals(product.getMerchantId())) {
             throw new BusinessException(ResultCode.PRODUCT_NOT_EXIST);
         }
+        product.setSpecs(productSpecMapper.selectList(new LambdaQueryWrapper<ProductSpec>()
+                .eq(ProductSpec::getProductId, id)
+                .orderByAsc(ProductSpec::getId)));
         return R.ok(product);
     }
 

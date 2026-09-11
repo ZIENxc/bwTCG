@@ -16,7 +16,12 @@
         style="max-width: 760px"
       >
         <el-form-item label="商品名称" prop="name">
-          <el-input v-model="form.name" placeholder="请输入商品名称" maxlength="100" show-word-limit />
+          <el-input
+            v-model="form.name"
+            placeholder="请输入商品名称"
+            maxlength="100"
+            show-word-limit
+          />
         </el-form-item>
 
         <el-form-item label="商品分类" prop="category">
@@ -52,7 +57,10 @@
           </el-radio-group>
         </el-form-item>
 
-        <el-form-item v-if="form.pointsPaymentMode > 0" :label="form.pointsPaymentMode === 2 ? '每件所需积分' : '每件积分上限'">
+        <el-form-item
+          v-if="form.pointsPaymentMode > 0"
+          :label="form.pointsPaymentMode === 2 ? '每件所需积分' : '每件积分上限'"
+        >
           <el-input-number v-model="form.maxPointsPerItem" :min="1" :max="99999999" />
           <span class="form-tip">1 积分抵扣 1 分人民币，运费不参与抵扣</span>
         </el-form-item>
@@ -68,7 +76,12 @@
         </el-form-item>
 
         <el-form-item label="商品描述">
-          <el-input v-model="form.description" type="textarea" :rows="5" placeholder="商品详情说明" />
+          <el-input
+            v-model="form.description"
+            type="textarea"
+            :rows="5"
+            placeholder="商品详情说明"
+          />
         </el-form-item>
 
         <el-form-item label="商品规格">
@@ -163,7 +176,7 @@ async function loadDetail(): Promise<void> {
   if (!isEdit.value) return
   const data = await getProductDetail(route.params.id as string)
   form.name = data.name
-  form.category = data.categoryId ? (ID_CATEGORY_MAP[data.categoryId] || 'other') : 'other'
+  form.category = data.categoryId ? ID_CATEGORY_MAP[data.categoryId] || 'other' : 'other'
   form.coverImage = data.coverImage || ''
   form.images = data.images || []
   form.priceYuan = Number(formatPrice(data.basePrice))
@@ -174,7 +187,7 @@ async function loadDetail(): Promise<void> {
   form.description = data.description || ''
   form.pointsPaymentMode = data.pointsPaymentMode || 0
   form.maxPointsPerItem = data.maxPointsPerItem || 0
-  form.specs = []
+  form.specs = data.specs || []
 }
 
 // 提交保存
@@ -197,7 +210,8 @@ async function handleSubmit(): Promise<void> {
         description: form.description,
         isMultiSpec: form.specs.length > 0 ? 1 : 0,
         pointsPaymentMode: form.pointsPaymentMode,
-        maxPointsPerItem: form.pointsPaymentMode > 0 ? form.maxPointsPerItem : 0
+        maxPointsPerItem: form.pointsPaymentMode > 0 ? form.maxPointsPerItem : 0,
+        specs: form.specs
       }
       if (isEdit.value) {
         await updateProduct(route.params.id as string, payload)

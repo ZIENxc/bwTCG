@@ -9,11 +9,11 @@
         <el-tab-pane label="店铺信息" name="shop">
           <el-form
             ref="shopFormRef"
+            v-loading="shopLoading"
             :model="shopForm"
             :rules="shopRules"
             label-width="120px"
             style="max-width: 640px"
-            v-loading="shopLoading"
           >
             <el-form-item label="店铺名称" prop="shopName">
               <el-input v-model="shopForm.shopName" placeholder="请输入店铺名称" />
@@ -34,10 +34,17 @@
               <el-input v-model="shopForm.address" placeholder="店铺地址" />
             </el-form-item>
             <el-form-item label="店铺简介">
-              <el-input v-model="shopForm.introduction" type="textarea" :rows="4" placeholder="店铺简介" />
+              <el-input
+                v-model="shopForm.introduction"
+                type="textarea"
+                :rows="4"
+                placeholder="店铺简介"
+              />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" :loading="shopSubmitting" @click="handleSaveShop">保存</el-button>
+              <el-button type="primary" :loading="shopSubmitting" @click="handleSaveShop"
+                >保存</el-button
+              >
             </el-form-item>
           </el-form>
         </el-tab-pane>
@@ -52,16 +59,33 @@
             style="max-width: 480px"
           >
             <el-form-item label="原密码" prop="oldPassword">
-              <el-input v-model="pwdForm.oldPassword" type="password" show-password placeholder="请输入原密码" />
+              <el-input
+                v-model="pwdForm.oldPassword"
+                type="password"
+                show-password
+                placeholder="请输入原密码"
+              />
             </el-form-item>
             <el-form-item label="新密码" prop="newPassword">
-              <el-input v-model="pwdForm.newPassword" type="password" show-password placeholder="请输入新密码" />
+              <el-input
+                v-model="pwdForm.newPassword"
+                type="password"
+                show-password
+                placeholder="请输入新密码"
+              />
             </el-form-item>
             <el-form-item label="确认新密码" prop="confirmPassword">
-              <el-input v-model="pwdForm.confirmPassword" type="password" show-password placeholder="请再次输入新密码" />
+              <el-input
+                v-model="pwdForm.confirmPassword"
+                type="password"
+                show-password
+                placeholder="请再次输入新密码"
+              />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" :loading="pwdSubmitting" @click="handleChangePassword">修改密码</el-button>
+              <el-button type="primary" :loading="pwdSubmitting" @click="handleChangePassword"
+                >修改密码</el-button
+              >
             </el-form-item>
           </el-form>
         </el-tab-pane>
@@ -148,10 +172,7 @@ const pwdRules: FormRules = {
     { required: true, message: '请输入新密码', trigger: 'blur' },
     { min: 8, max: 72, message: '密码长度须为 8 到 72 位', trigger: 'blur' }
   ],
-  confirmPassword: [
-    { required: true, message: '请确认新密码', trigger: 'blur' },
-    validateConfirm
-  ]
+  confirmPassword: [{ required: true, message: '请确认新密码', trigger: 'blur' }, validateConfirm]
 }
 
 async function handleChangePassword(): Promise<void> {

@@ -70,7 +70,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { Calendar, List, Goods, Trophy } from '@element-plus/icons-vue'
-import { getDashboardStats, getEnrollmentTrend, getSalesTrend, type DashboardStats, type TrendPoint } from '@/api/dashboard'
+import {
+  getDashboardStats,
+  getEnrollmentTrend,
+  getSalesTrend,
+  type DashboardStats,
+  type TrendPoint
+} from '@/api/dashboard'
 import { formatPrice } from '@/utils/format'
 
 const stats = ref<DashboardStats | null>(null)

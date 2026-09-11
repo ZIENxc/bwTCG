@@ -55,8 +55,7 @@ export default defineConfig(({ mode }) => {
         output: {
           // 分包策略，优化首屏加载
           manualChunks: {
-            vue: ['vue', 'vue-router', 'pinia'],
-            element: ['element-plus', '@element-plus/icons-vue']
+            vue: ['vue', 'vue-router', 'pinia']
           }
         }
       }

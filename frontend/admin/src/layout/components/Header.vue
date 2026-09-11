@@ -23,7 +23,9 @@
           <el-avatar :size="32" class="user-avatar">
             {{ avatarText }}
           </el-avatar>
-          <span class="user-name">{{ userStore.userInfo?.shopName || userStore.userInfo?.username || '商家' }}</span>
+          <span class="user-name">{{
+            userStore.userInfo?.shopName || userStore.userInfo?.username || '商家'
+          }}</span>
           <el-icon><CaretBottom /></el-icon>
         </span>
         <template #dropdown>
@@ -44,7 +46,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowRight, CaretBottom, Setting, SwitchButton, Fold, Expand } from '@element-plus/icons-vue'
+import {
+  ArrowRight,
+  CaretBottom,
+  Setting,
+  SwitchButton,
+  Fold,
+  Expand
+} from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'

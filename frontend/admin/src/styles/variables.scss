@@ -1,20 +1,20 @@
 /* SCSS 全局变量定义：主题色、尺寸、间距等 */
 
 /* 主题色 - 暗黑底 + 橙金强调 */
-$color-bg-primary: #1a1a1a;      // 深黑背景
-$color-bg-card: #2d2d2d;         // 卡片背景
-$color-bg-hover: #383838;        // 悬浮背景
-$color-bg-active: #3d3d3d;       // 选中背景
+$color-bg-primary: #1a1a1a; // 深黑背景
+$color-bg-card: #2d2d2d; // 卡片背景
+$color-bg-hover: #383838; // 悬浮背景
+$color-bg-active: #3d3d3d; // 选中背景
 
 /* 强调色 - 橙金色 */
-$color-accent: #e6a23c;          // 主强调色
-$color-accent-hover: #f0b65c;    // 强调色悬浮
-$color-accent-active: #cf8f2e;   // 强调色按下
+$color-accent: #e6a23c; // 主强调色
+$color-accent-hover: #f0b65c; // 强调色悬浮
+$color-accent-active: #cf8f2e; // 强调色按下
 
 /* 文字颜色 */
-$color-text-primary: #f0f0f0;    // 主文字
-$color-text-regular: #c0c0c0;    // 常规文字
-$color-text-secondary: #909090;  // 次要文字
+$color-text-primary: #f0f0f0; // 主文字
+$color-text-regular: #c0c0c0; // 常规文字
+$color-text-secondary: #909090; // 次要文字
 $color-text-placeholder: #707070; // 占位文字
 
 /* 边框颜色 */
@@ -28,9 +28,9 @@ $color-danger: #f56c6c;
 $color-info: #909399;
 
 /* 尺寸 */
-$sidebar-width: 220px;           // 侧边栏宽度
-$sidebar-collapsed-width: 64px;  // 折叠后宽度
-$header-height: 60px;            // 顶栏高度
+$sidebar-width: 220px; // 侧边栏宽度
+$sidebar-collapsed-width: 64px; // 折叠后宽度
+$header-height: 60px; // 顶栏高度
 
 /* 圆角 */
 $radius-sm: 4px;

@@ -52,13 +52,28 @@
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
             <div class="table-actions">
-              <el-button v-if="row.status === 2" size="small" type="primary" @click="openShipDialog(row as Order)">
+              <el-button
+                v-if="row.status === 2"
+                size="small"
+                type="primary"
+                @click="openShipDialog(row as Order)"
+              >
                 发货
               </el-button>
-              <el-button v-if="row.refundStatus === 1" size="small" type="success" @click="handleApproveRefund(row as Order)">
+              <el-button
+                v-if="row.refundStatus === 1"
+                size="small"
+                type="success"
+                @click="handleApproveRefund(row as Order)"
+              >
                 同意退款
               </el-button>
-              <el-button v-if="row.refundStatus === 1" size="small" type="danger" @click="openRejectDialog(row as Order)">
+              <el-button
+                v-if="row.refundStatus === 1"
+                size="small"
+                type="danger"
+                @click="openRejectDialog(row as Order)"
+              >
                 拒绝退款
               </el-button>
               <el-button size="small" @click="openDetailDialog(row as Order)">详情</el-button>
@@ -98,12 +113,19 @@
     <el-dialog v-model="rejectDialogVisible" title="拒绝退款" width="440px">
       <el-form :model="rejectForm" label-width="100px">
         <el-form-item label="拒绝原因">
-          <el-input v-model="rejectForm.reason" type="textarea" :rows="3" placeholder="请输入拒绝原因" />
+          <el-input
+            v-model="rejectForm.reason"
+            type="textarea"
+            :rows="3"
+            placeholder="请输入拒绝原因"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="rejectDialogVisible = false">取消</el-button>
-        <el-button type="danger" :loading="submitting" @click="handleRejectRefund">确认拒绝</el-button>
+        <el-button type="danger" :loading="submitting" @click="handleRejectRefund"
+          >确认拒绝</el-button
+        >
       </template>
     </el-dialog>
 
@@ -115,12 +137,20 @@
           {{ getStatusText(ORDER_STATUS_TEXT, currentOrder.status) }}
         </el-descriptions-item>
         <el-descriptions-item label="买家">{{ currentOrder.nickname }}</el-descriptions-item>
-        <el-descriptions-item label="实付金额">¥{{ formatPrice(currentOrder.actualAmount) }}</el-descriptions-item>
+        <el-descriptions-item label="实付金额"
+          >¥{{ formatPrice(currentOrder.actualAmount) }}</el-descriptions-item
+        >
         <el-descriptions-item label="收件人">{{ currentOrder.receiver }}</el-descriptions-item>
         <el-descriptions-item label="电话">{{ currentOrder.phone }}</el-descriptions-item>
-        <el-descriptions-item label="收货地址" :span="2">{{ currentOrder.addressText }}</el-descriptions-item>
-        <el-descriptions-item label="物流单号" :span="2">{{ currentOrder.trackingNo || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="备注" :span="2">{{ currentOrder.remark || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="收货地址" :span="2">{{
+          currentOrder.addressText
+        }}</el-descriptions-item>
+        <el-descriptions-item label="物流单号" :span="2">{{
+          currentOrder.trackingNo || '-'
+        }}</el-descriptions-item>
+        <el-descriptions-item label="备注" :span="2">{{
+          currentOrder.remark || '-'
+        }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
   </div>
@@ -138,7 +168,13 @@ import {
   type Order,
   type OrderQuery
 } from '@/api/order'
-import { formatDateTime, formatPrice, getStatusText, ORDER_STATUS_TEXT, ORDER_STATUS_TYPE } from '@/utils/format'
+import {
+  formatDateTime,
+  formatPrice,
+  getStatusText,
+  ORDER_STATUS_TEXT,
+  ORDER_STATUS_TYPE
+} from '@/utils/format'
 import Pagination from '@/components/Pagination.vue'
 
 const loading = ref(false)
@@ -210,7 +246,10 @@ async function handleShip(): Promise<void> {
   }
   submitting.value = true
   try {
-    await shipOrder(currentOrder.value!.id, { trackingNo: shipForm.trackingNo, company: shipForm.company })
+    await shipOrder(currentOrder.value!.id, {
+      trackingNo: shipForm.trackingNo,
+      company: shipForm.company
+    })
     ElMessage.success('发货成功')
     shipDialogVisible.value = false
     loadData()
@@ -222,7 +261,9 @@ async function handleShip(): Promise<void> {
 // 同意退款
 async function handleApproveRefund(row: Order): Promise<void> {
   try {
-    await ElMessageBox.confirm(`确定同意订单「${row.orderNo}」的退款吗？`, '提示', { type: 'warning' })
+    await ElMessageBox.confirm(`确定同意订单「${row.orderNo}」的退款吗？`, '提示', {
+      type: 'warning'
+    })
     await approveRefund(row.id)
     ElMessage.success('已同意退款')
     loadData()

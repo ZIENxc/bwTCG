@@ -42,10 +42,7 @@
         <el-table-column label="说明" prop="description" min-width="180" show-overflow-tooltip />
         <el-table-column label="状态" width="120" align="center">
           <template #default="{ row }">
-            <el-switch
-              v-model="row.enabled"
-              @change="handleToggle(row as PointsRule)"
-            />
+            <el-switch v-model="row.enabled" @change="handleToggle(row as PointsRule)" />
           </template>
         </el-table-column>
         <el-table-column label="更新时间" width="180">

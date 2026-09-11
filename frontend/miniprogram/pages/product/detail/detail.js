@@ -17,6 +17,7 @@ Page({
     // 规格选择
     specs: [],          // 规格组列表
     selectedSpecs: {},  // 已选规格 { specId: optionId }
+    loadError: false,
     selectedSpecText: '',
     quantity: 1,
     priceText: '0.00',
@@ -37,12 +38,12 @@ Page({
     if (!this.data.id) {
       return;
     }
-    this.setData({ loading: true });
+    this.setData({ loading: true, loadError: false });
     productApi.getProductDetail(this.data.id).then((res) => {
       const detail = res.data || {};
       this.showDetailAfterImageReady(detail);
     }).catch(() => {
-      this.setData({ loading: false });
+      this.setData({ loading: false, loadError: true });
     });
   },
 
@@ -172,7 +173,8 @@ Page({
    */
   onPlus() {
     const detail = this.data.detail || {};
-    const maxStock = detail.totalStock || 0;
+    const selectedSku = this.getSelectedSku();
+    const maxStock = selectedSku ? selectedSku.stock : (detail.totalStock || 0);
     let max = maxStock;
     if (detail.purchaseLimit > 0) {
       max = Math.min(max, detail.purchaseLimit);
@@ -228,15 +230,23 @@ Page({
    * 获取当前选中规格ID
    */
   getSelectedSpecId() {
+    const sku = this.getSelectedSku();
+    return sku ? sku.id : '';
+  },
+
+  /**
+   * 获取当前选中的 SKU。
+   */
+  getSelectedSku() {
     const detail = this.data.detail;
     if (!detail.skuList || !detail.skuList.length) {
-      return '';
+      return null;
     }
-    const keys = Object.keys(this.data.selectedSpecs).map((k) => this.data.selectedSpecs[k]);
-    const sku = detail.skuList.find((s) => {
-      return keys.every((key) => (s.specOptionIds || []).indexOf(key) > -1);
+    const keys = Object.keys(this.data.selectedSpecs).map((key) => String(this.data.selectedSpecs[key]));
+    return detail.skuList.find((sku) => {
+      const optionIds = (sku.specOptionIds || []).map(String);
+      return keys.every((key) => optionIds.indexOf(key) > -1);
     });
-    return sku ? sku.id : '';
   },
 
   /**
@@ -258,7 +268,8 @@ Page({
    * 立即购买
    */
   doBuyNow() {
-    const specId = this.getSelectedSpecId();
+    const selectedSku = this.getSelectedSku();
+    const specId = selectedSku ? selectedSku.id : '';
     const detail = this.data.detail;
     const item = {
       productId: detail.id,
@@ -266,7 +277,7 @@ Page({
       quantity: this.data.quantity,
       name: detail.name,
       coverUrl: detail.coverUrl,
-      price: detail.basePrice,
+      price: selectedSku ? selectedSku.price : detail.basePrice,
       specText: this.data.selectedSpecText,
       supportExpress: detail.supportExpress !== 0,
       supportPickup: detail.supportPickup !== 0,

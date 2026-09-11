@@ -10,20 +10,14 @@
 
     <el-table :data="specs" border class="spec-table">
       <el-table-column label="规格名称" min-width="120">
-        <template #default="{ row, $index }">
-          <el-input v-model="row.name" placeholder="如：版本" @input="emitChange" />
-        </template>
-      </el-table-column>
-
-      <el-table-column label="规格值" min-width="120">
         <template #default="{ row }">
-          <el-input v-model="row.value" placeholder="如：简中首刷" @input="emitChange" />
+          <el-input v-model="row.specName" placeholder="如：简中首刷版" @input="emitChange" />
         </template>
       </el-table-column>
 
       <el-table-column label="SKU编码" min-width="140">
         <template #default="{ row }">
-          <el-input v-model="row.sku" placeholder="可选" @input="emitChange" />
+          <el-input v-model="row.skuCode" placeholder="可选" @input="emitChange" />
         </template>
       </el-table-column>
 
@@ -95,9 +89,8 @@ watch(
 // 添加一行空规格
 function addSpec(): void {
   specs.value.push({
-    name: '',
-    value: '',
-    sku: '',
+    specName: '',
+    skuCode: '',
     priceYuan: 0,
     stock: 0
   })
@@ -113,9 +106,9 @@ function removeSpec(index: number): void {
 // 变更时将元转回分并同步给父组件
 function emitChange(): void {
   const result: ProductSpec[] = specs.value.map((row) => ({
-    name: row.name,
-    value: row.value,
-    sku: row.sku,
+    id: row.id,
+    specName: row.specName,
+    skuCode: row.skuCode,
     price: yuanToFen(row.priceYuan),
     stock: row.stock
   }))

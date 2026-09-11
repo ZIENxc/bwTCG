@@ -72,7 +72,9 @@
         <el-table-column label="操作" width="150" fixed="right" align="center">
           <template #default="{ row }">
             <el-button size="small" @click="handleEdit(row as Prize)">编辑</el-button>
-            <el-button size="small" type="danger" @click="handleDelete(row as Prize)">删除</el-button>
+            <el-button size="small" type="danger" @click="handleDelete(row as Prize)"
+              >删除</el-button
+            >
           </template>
         </el-table-column>
       </el-table>
@@ -86,10 +88,20 @@
     </el-card>
 
     <!-- 新增/编辑弹窗 -->
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="600px" :close-on-click-modal="false">
+    <el-dialog
+      v-model="dialogVisible"
+      :title="dialogTitle"
+      width="600px"
+      :close-on-click-modal="false"
+    >
       <el-form ref="formRef" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="奖品名称" prop="name">
-          <el-input v-model="form.name" placeholder="请输入奖品名称" maxlength="50" show-word-limit />
+          <el-input
+            v-model="form.name"
+            placeholder="请输入奖品名称"
+            maxlength="50"
+            show-word-limit
+          />
         </el-form-item>
         <el-form-item label="奖品图片">
           <el-upload

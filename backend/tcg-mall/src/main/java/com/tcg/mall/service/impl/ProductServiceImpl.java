@@ -16,6 +16,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 /**
  * 商品服务实现类
  * 实现商品管理业务逻辑
@@ -134,9 +137,8 @@ public class ProductServiceImpl implements ProductService {
         if (product.getTotalStock() == null) {
             product.setTotalStock(0);
         }
-        if (product.getIsMultiSpec() == null) {
-            product.setIsMultiSpec(0);
-        }
+        List<ProductSpec> specs = product.getSpecs() == null ? List.of() : product.getSpecs();
+        applySpecSummary(product, specs);
         if (product.getPurchaseLimit() == null) {
             product.setPurchaseLimit(0);
         }
@@ -156,6 +158,8 @@ public class ProductServiceImpl implements ProductService {
         product.setName(product.getName().trim());
 
         productMapper.insert(product);
+        saveSpecs(product.getId(), specs);
+        product.setSpecs(specs);
         log.info("商品创建成功: productId={}", product.getId());
         return product;
     }
@@ -177,12 +181,21 @@ public class ProductServiceImpl implements ProductService {
             throw new BusinessException(ResultCode.PRODUCT_NOT_EXIST);
         }
 
+        List<ProductSpec> specs = product.getSpecs();
+        if (specs != null) {
+            applySpecSummary(product, specs);
+        }
         validateProductValues(product, false);
         if (product.getName() != null) {
             product.setName(product.getName().trim());
         }
         product.setId(productId);
         productMapper.updateById(product);
+        if (specs != null) {
+            productSpecMapper.delete(new LambdaQueryWrapper<ProductSpec>()
+                    .eq(ProductSpec::getProductId, productId));
+            saveSpecs(productId, specs);
+        }
         log.info("商品更新成功: productId={}", productId);
     }
 
@@ -252,6 +265,48 @@ public class ProductServiceImpl implements ProductService {
         if (product.getPointsPaymentMode() != null && product.getPointsPaymentMode() > 0
                 && (product.getMaxPointsPerItem() == null || product.getMaxPointsPerItem() <= 0)) {
             throw new BusinessException(ResultCode.PARAM_ERROR, "支持积分的商品必须配置积分额度");
+        }
+    }
+
+    private void applySpecSummary(Product product, List<ProductSpec> specs) {
+        validateSpecs(specs);
+        product.setIsMultiSpec(specs.isEmpty() ? 0 : 1);
+        if (!specs.isEmpty()) {
+            product.setTotalStock(specs.stream().mapToInt(ProductSpec::getStock).sum());
+            BigDecimal lowestPrice = specs.stream()
+                    .map(ProductSpec::getPrice)
+                    .min(BigDecimal::compareTo)
+                    .orElse(product.getBasePrice());
+            product.setBasePrice(lowestPrice);
+        }
+    }
+
+    private void validateSpecs(List<ProductSpec> specs) {
+        for (ProductSpec spec : specs) {
+            if (spec == null || spec.getSpecName() == null || spec.getSpecName().trim().isEmpty()) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "商品规格名称不能为空");
+            }
+            if (spec.getPrice() == null || spec.getPrice().signum() < 0) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "商品规格价格不正确");
+            }
+            if (spec.getStock() == null || spec.getStock() < 0) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "商品规格库存不正确");
+            }
+        }
+    }
+
+    private void saveSpecs(Long productId, List<ProductSpec> specs) {
+        for (ProductSpec spec : specs) {
+            spec.setId(null);
+            spec.setProductId(productId);
+            spec.setSpecName(spec.getSpecName().trim());
+            if (spec.getSkuCode() != null) {
+                spec.setSkuCode(spec.getSkuCode().trim());
+            }
+            spec.setDeleted(null);
+            spec.setCreateTime(null);
+            spec.setUpdateTime(null);
+            productSpecMapper.insert(spec);
         }
     }
 }

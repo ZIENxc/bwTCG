@@ -21,7 +21,8 @@ Page({
     list: [],
     page: 1,
     hasMore: true,
-    loading: false
+    loading: false,
+    loadError: false
   },
 
   onLoad(options) {
@@ -51,7 +52,7 @@ Page({
       return;
     }
     const page = reset ? 1 : this.data.page;
-    this.setData({ loading: true });
+    this.setData({ loading: true, loadError: false });
 
     const params = {
       page: page,
@@ -77,7 +78,9 @@ Page({
         page: page + 1,
         hasMore: newList.length >= PAGE_SIZE
       });
-    }).catch(() => {}).finally(() => {
+    }).catch(() => {
+      this.setData({ loadError: true });
+    }).finally(() => {
       this.setData({ loading: false });
     });
   },

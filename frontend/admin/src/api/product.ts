@@ -14,12 +14,11 @@ export type ProductCategory = 'card' | 'accessory' | 'booster' | 'other'
 
 /** 商品规格项 */
 export interface ProductSpec {
-  id?: number
-  name: string
-  value: string
+  id?: string
+  specName: string
   price: number // 单位分
   stock: number
-  sku?: string
+  skuCode?: string
 }
 
 /** 商品查询参数 */
@@ -46,6 +45,7 @@ export interface Product {
   supportPickup?: number
   pointsPaymentMode?: number
   maxPointsPerItem?: number
+  specs?: ProductSpec[]
   createdAt?: string
   updatedAt?: string
 }
@@ -66,6 +66,7 @@ export interface ProductForm {
   supportPickup?: number
   pointsPaymentMode?: number
   maxPointsPerItem?: number
+  specs: ProductSpec[]
 }
 
 /** 分页查询商品列表 */

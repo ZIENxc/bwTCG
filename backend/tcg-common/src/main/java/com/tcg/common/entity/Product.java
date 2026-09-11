@@ -107,4 +107,10 @@ public class Product extends BaseEntity {
      */
     @TableField("support_pickup")
     private Integer supportPickup;
+
+    /**
+     * 商品规格列表，仅用于管理端创建、编辑和详情回显，不映射 product 表字段。
+     */
+    @TableField(exist = false)
+    private List<ProductSpec> specs;
 }

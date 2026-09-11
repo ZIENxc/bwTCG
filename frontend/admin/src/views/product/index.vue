@@ -13,7 +13,12 @@
         @keyup.enter="handleSearch"
       />
       <el-select v-model="query.category" placeholder="商品分类" clearable style="width: 140px">
-        <el-option v-for="(label, value) in CATEGORY_TEXT" :key="value" :label="label" :value="value" />
+        <el-option
+          v-for="(label, value) in CATEGORY_TEXT"
+          :key="value"
+          :label="label"
+          :value="value"
+        />
       </el-select>
       <el-select v-model="query.status" placeholder="上下架" clearable style="width: 120px">
         <el-option label="上架" :value="1" />
@@ -50,7 +55,15 @@
         </el-table-column>
         <el-table-column label="配送" width="130" align="center">
           <template #default="{ row }">
-            {{ row.supportExpress === 0 && row.supportPickup === 0 ? '不支持' : (row.supportExpress === 0 ? '仅自提' : (row.supportPickup === 0 ? '仅快递' : '快递/自提')) }}
+            {{
+              row.supportExpress === 0 && row.supportPickup === 0
+                ? '不支持'
+                : row.supportExpress === 0
+                  ? '仅自提'
+                  : row.supportPickup === 0
+                    ? '仅快递'
+                    : '快递/自提'
+            }}
           </template>
         </el-table-column>
         <el-table-column label="状态" width="100" align="center">
@@ -68,8 +81,11 @@
                 size="small"
                 :type="row.status === 1 ? 'warning' : 'success'"
                 @click="handleToggleStatus(row as Product)"
-              >{{ row.status === 1 ? '下架' : '上架' }}</el-button>
-              <el-button size="small" type="danger" @click="handleDelete(row as Product)">删除</el-button>
+                >{{ row.status === 1 ? '下架' : '上架' }}</el-button
+              >
+              <el-button size="small" type="danger" @click="handleDelete(row as Product)"
+                >删除</el-button
+              >
             </div>
           </template>
         </el-table-column>
@@ -121,7 +137,7 @@ const CATEGORY_TEXT: Record<string, string> = {
 }
 
 function categoryIdText(categoryId?: number): string {
-  return categoryId ? (CATEGORY_ID_TEXT[categoryId] || '其他') : '其他'
+  return categoryId ? CATEGORY_ID_TEXT[categoryId] || '其他' : '其他'
 }
 
 const query = reactive<ProductQuery>({

@@ -5,14 +5,14 @@ import { request, type PageQuery, type PageResult } from './request'
 
 /** 报名状态 */
 export enum EnrollmentStatus {
-  REGISTERED = 0,
-  CHECKED_IN = 1,
-  ABSENT = 2
+  CANCELED = 0,
+  REGISTERED = 1,
+  CHECKED_IN = 2
 }
 
 /** 报名查询参数 */
 export interface EnrollmentQuery extends PageQuery {
-  activityId: number
+  activityId: string
   status?: number
 }
 
@@ -48,7 +48,7 @@ export function getEnrollmentList(params: EnrollmentQuery) {
 }
 
 /** 通过核销码核销 */
-export function checkinByCode(activityId: number, checkCode: string) {
+export function checkinByCode(activityId: string, checkCode: string) {
   return request<CheckinResult>({
     url: '/merchant/checkin/verify',
     method: 'post',
@@ -57,7 +57,7 @@ export function checkinByCode(activityId: number, checkCode: string) {
 }
 
 /** 通过报名记录 ID 手动核销 */
-export function checkinById(enrollmentId: number) {
+export function checkinById(enrollmentId: string) {
   return request<CheckinResult>({
     url: `/merchant/checkin/${enrollmentId}`,
     method: 'put'
@@ -65,7 +65,7 @@ export function checkinById(enrollmentId: number) {
 }
 
 /** 查询活动签到统计 */
-export function getCheckinStats(activityId: number) {
+export function getCheckinStats(activityId: string) {
   return request<{ total: number; checked: number; unchecked: number; checkinRate: number }>({
     url: '/merchant/checkin/stats',
     method: 'get',
@@ -74,7 +74,7 @@ export function getCheckinStats(activityId: number) {
 }
 
 /** 撤销核销 */
-export function revokeCheckin(enrollmentId: number) {
+export function revokeCheckin(enrollmentId: string) {
   return request<void>({
     url: `/merchant/checkin/${enrollmentId}/revoke`,
     method: 'put'

@@ -27,7 +27,12 @@
         </el-form-item>
 
         <el-form-item label="活动名称" prop="title">
-          <el-input v-model="form.title" placeholder="请输入活动名称" maxlength="50" show-word-limit />
+          <el-input
+            v-model="form.title"
+            placeholder="请输入活动名称"
+            maxlength="50"
+            show-word-limit
+          />
         </el-form-item>
 
         <el-form-item v-if="form.type === 1" label="赛制" prop="format">
@@ -49,8 +54,22 @@
 
         <el-form-item v-if="form.type === 1" label="经纬度" prop="locationCoordinate">
           <div class="coordinate-row">
-            <el-input-number v-model="form.latitude" :min="-90" :max="90" :precision="6" :controls="false" placeholder="纬度" />
-            <el-input-number v-model="form.longitude" :min="-180" :max="180" :precision="6" :controls="false" placeholder="经度" />
+            <el-input-number
+              v-model="form.latitude"
+              :min="-90"
+              :max="90"
+              :precision="6"
+              :controls="false"
+              placeholder="纬度"
+            />
+            <el-input-number
+              v-model="form.longitude"
+              :min="-180"
+              :max="180"
+              :precision="6"
+              :controls="false"
+              placeholder="经度"
+            />
           </div>
           <span class="form-tip">用于签到距离校验，请填写活动地点的准确坐标</span>
         </el-form-item>
@@ -106,11 +125,21 @@
         </el-form-item>
 
         <el-form-item label="活动描述">
-          <el-input v-model="form.description" type="textarea" :rows="5" placeholder="活动详情说明" />
+          <el-input
+            v-model="form.description"
+            type="textarea"
+            :rows="5"
+            placeholder="活动详情说明"
+          />
         </el-form-item>
 
         <el-form-item v-if="form.type === 1" label="奖品信息">
-          <el-input v-model="form.prizeInfo" type="textarea" :rows="3" placeholder="可选，填写活动奖励说明" />
+          <el-input
+            v-model="form.prizeInfo"
+            type="textarea"
+            :rows="3"
+            placeholder="可选，填写活动奖励说明"
+          />
         </el-form-item>
 
         <el-form-item v-if="form.type === 1" label="计入抽选次数">
@@ -139,7 +168,13 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { createActivity, updateActivity, getActivityDetail, ACTIVITY_TYPE, type ActivityForm } from '@/api/activity'
+import {
+  createActivity,
+  updateActivity,
+  getActivityDetail,
+  ACTIVITY_TYPE,
+  type ActivityForm
+} from '@/api/activity'
 import { yuanToFen } from '@/utils/format'
 import Upload from '@/components/Upload.vue'
 
@@ -237,23 +272,26 @@ const currentRules = computed<FormRules>(() => {
 })
 
 // 切换活动类型时，清理不相关字段
-watch(() => form.type, (newType) => {
-  if (newType === ACTIVITY_TYPE.LOTTERY) {
-    if (!form.drawTime) {
-      const enrollEnd = form.enrollRange?.[1] || new Date()
-      form.drawTime = new Date(enrollEnd.getTime() + HOUR_MS)
+watch(
+  () => form.type,
+  (newType) => {
+    if (newType === ACTIVITY_TYPE.LOTTERY) {
+      if (!form.drawTime) {
+        const enrollEnd = form.enrollRange?.[1] || new Date()
+        form.drawTime = new Date(enrollEnd.getTime() + HOUR_MS)
+      }
+      form.activityRange = null
+      form.location = ''
+    } else {
+      if (!form.activityRange) {
+        const enrollEnd = form.enrollRange?.[1] || new Date()
+        const activityStart = new Date(enrollEnd.getTime() + HOUR_MS)
+        form.activityRange = [activityStart, new Date(activityStart.getTime() + 3 * HOUR_MS)]
+      }
+      form.drawTime = null
     }
-    form.activityRange = null
-    form.location = ''
-  } else {
-    if (!form.activityRange) {
-      const enrollEnd = form.enrollRange?.[1] || new Date()
-      const activityStart = new Date(enrollEnd.getTime() + HOUR_MS)
-      form.activityRange = [activityStart, new Date(activityStart.getTime() + 3 * HOUR_MS)]
-    }
-    form.drawTime = null
   }
-})
+)
 
 function toDate(timestamp: number | undefined): Date | null {
   if (timestamp === undefined || timestamp === null) return null
